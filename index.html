@@ -5,8 +5,8 @@
   <meta name="google-adsense-account" content="ca-pub-3003678218319977" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>무료 재테크 계산기 모음 — 연금·세금·4대보험·FIRE 계산기 6종</title>
-  <meta name="description" content="은퇴 후 내 월급, 세금·건보료, 사업자 부가세·종소세, 사장님 총인건비, ISA 절세, FIRE·빚 상환까지 — 회원가입 없이 브라우저에서 바로 쓰는 무료 계산기 6종 모음입니다." />
-  <meta name="keywords" content="무료 계산기, 은퇴 계산기, 국민연금 계산기, 건보료 계산기, 세금 계산기, 부가세 계산기, 종합소득세 계산기, ISA 계산기, 총인건비 계산기, FIRE 계산기, 빚 상환 계산기" />
+  <meta name="description" content="은퇴 후 내 월급, 세금·건보료, 사업자 부가세·종소세, 사장님 총인건비, ISA 절세, FIRE·빚 상환까지 — 회원가입 없이 브라우저에서 바로 쓰는 무료 계산기 6종과 짧게 즐기는 무료 웹게임 3종 모음입니다." />
+  <meta name="keywords" content="무료 계산기, 은퇴 계산기, 국민연금 계산기, 건보료 계산기, 세금 계산기, 부가세 계산기, 종합소득세 계산기, ISA 계산기, 총인건비 계산기, FIRE 계산기, 빚 상환 계산기, 무료 웹게임, Arrow Out, 1분 투자 서바이벌, Coin Merge, 동전 합치기 게임" />
   <meta name="naver-site-verification" content="a1264dc1a057282e361509286e9bf4f687401c29" />
   <link rel="canonical" href="https://dkw-kr.github.io/" />
   <meta property="og:type" content="website" />
@@ -39,8 +39,10 @@
     .logo{width:34px;height:34px;border-radius:10px;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
     .brand{font-weight:800;font-size:15px;letter-spacing:-.01em;line-height:1.2}
     .brand-sub{font-size:11.5px;color:#94a3b8;line-height:1.3}
-    .header-link{margin-left:auto;font-size:12.5px;color:#cbd5e1;text-decoration:none;font-weight:600;white-space:nowrap}
+    .header-nav{margin-left:auto;display:flex;align-items:center;gap:14px}
+    .header-link{font-size:12.5px;color:#cbd5e1;text-decoration:none;font-weight:600;white-space:nowrap}
     .header-link:hover{color:#fff;text-decoration:underline}
+    .header-link[aria-current="page"]{color:#fff}
 
     .hero{padding:34px 0 8px;text-align:center}
     .eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;border:1px solid #bfdbfe}
@@ -83,6 +85,22 @@
     .meta{font-size:11px;color:var(--muted);line-height:1.4}
     .cta{font-size:12.5px;font-weight:800;color:var(--brand);white-space:nowrap}
 
+    /* 게임 섹션 */
+    .more-link{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--brand);text-decoration:none;white-space:nowrap}
+    .more-link:hover{text-decoration:underline}
+    .game-grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media (min-width:720px){.game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .game-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 13px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 26px -20px rgba(15,23,42,.25);transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;min-width:0}
+    .game-card:hover,.game-card:focus-visible{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 2px 4px rgba(15,23,42,.05),0 16px 32px -18px rgba(29,78,216,.35);outline:none}
+    .game-card .thumb{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0f172a;aspect-ratio:16/10}
+    .game-card .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+    .game-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+    .game-card h3{margin:2px 0 0;font-size:16px;line-height:1.35;letter-spacing:-.02em;font-weight:800}
+    .game-card p{margin:0;color:var(--ink2);font-size:12.5px;line-height:1.6}
+    .game-card .tag-puzzle{background:#f5f3ff;color:#6d28d9}
+    .game-card .tag-invest{background:#fff1f2;color:#be123c}
+    .game-card .tag-coin{background:#fefce8;color:#a16207}
+
     .guide{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px}
     .guide h2{margin:0 0 12px;font-size:17px;letter-spacing:-.02em}
     .guide-grid{display:grid;grid-template-columns:1fr;gap:12px}
@@ -111,7 +129,10 @@
         <div class="brand">무료 계산기 모음</div>
         <div class="brand-sub">dkw-kr.github.io · 회원가입 없이 바로 계산</div>
       </div>
-      <a class="header-link" href="#calculators">계산기 6종 →</a>
+      <nav class="header-nav" aria-label="사이트 메뉴">
+        <a class="header-link" href="#calculators">계산기</a>
+        <a class="header-link" href="/games/">게임</a>
+      </nav>
     </div>
   </header>
 
@@ -211,6 +232,41 @@
       Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
     </div>
 
+    <section id="games" aria-labelledby="games-title">
+      <div class="section-head">
+        <div>
+          <h2 id="games-title">🎮 게임 3종</h2>
+          <p class="hint">잠깐 쉬어가기 좋은 무료 웹게임 — 설치 없이 브라우저에서 바로 플레이하세요.</p>
+        </div>
+        <a class="more-link" href="/games/">게임 허브 전체 보기 →</a>
+      </div>
+      <div class="game-grid">
+        <a class="game-card" href="/games/arrow-escape/">
+          <div class="thumb"><img src="/games/img/arrow-escape.jpg" alt="Arrow Out · 길 터주기 퍼즐 플레이 화면" width="800" height="500" loading="lazy" /></div>
+          <div class="game-head"><span class="icon" aria-hidden="true">🧩</span><span class="tag tag-puzzle">퍼즐</span></div>
+          <h3>Arrow Out · 길 터주기 퍼즐</h3>
+          <p>화살표 블록을 탭해 막힌 길을 터 주는 정렬·탈출 퍼즐. 60개 스테이지를 차례로 풀어요.</p>
+          <div class="card-foot"><span class="meta">60 스테이지 · 진행 자동 저장</span><span class="cta">플레이 →</span></div>
+        </a>
+
+        <a class="game-card" href="/games/invest-survival/">
+          <div class="thumb"><img src="/games/img/invest-survival.jpg" alt="1분 투자 서바이벌 홈 화면" width="800" height="500" loading="lazy" /></div>
+          <div class="game-head"><span class="icon" aria-hidden="true">📈</span><span class="tag tag-invest">투자 시뮬레이션</span></div>
+          <h3>1분 투자 서바이벌 · 100만 원 → 1억</h3>
+          <p>10턴의 속보를 읽고 배율과 매수·숏·관망을 고르는 1분 투자 게임. 100만 원을 1억으로 불려 보세요.</p>
+          <div class="card-foot"><span class="meta">10턴 · 속보 100종 · 가상 게임</span><span class="cta">플레이 →</span></div>
+        </a>
+
+        <a class="game-card" href="/games/coin-merge/">
+          <div class="thumb"><img src="/games/img/coin-merge.jpg" alt="Coin Merge — Money Drop 시작 화면" width="800" height="500" loading="lazy" /></div>
+          <div class="game-head"><span class="icon" aria-hidden="true">🪙</span><span class="tag tag-coin">머지 퍼즐</span></div>
+          <h3>Coin Merge — Money Drop</h3>
+          <p>10원 동전을 떨어뜨려 같은 동전끼리 합치는 물리 머지 게임. 10단계 업그레이드로 황금 타워까지!</p>
+          <div class="card-foot"><span class="meta">10단계 업그레이드 · 최고 점수 저장</span><span class="cta">플레이 →</span></div>
+        </a>
+      </div>
+    </section>
+
     <section class="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">이용 전 알아두세요</h2>
       <div class="guide-grid">
@@ -245,15 +301,16 @@
 
   <footer class="site-footer">
     <div class="container">
-      <nav aria-label="계산기 바로가기">
+      <nav aria-label="사이트 바로가기">
         <a href="/isa-dividend-calc/">ISA 절세 시뮬레이터</a>
         <a href="/retirement-paycheck/">은퇴 후 내 월급 계산기</a>
         <a href="/tax-nhis-calculator/">세금·건보료 계산기</a>
         <a href="/biz-tax-jar/">사업자 세금통장</a>
         <a href="/employer-labor-cost-2026/">총인건비 키트</a>
         <a href="/fire-debt-simulator/">FIRE Simulator</a>
+        <a href="/games/">🎮 게임 3종</a>
       </nav>
-      <p>© 2026 무료 계산기 모음 (dkw-kr.github.io) · <a href="/privacy/">개인정보처리방침</a> · 본 사이트의 계산 결과는 참고용이며 투자·세무·법률 자문이 아닙니다.</p>
+      <p>© 2026 무료 계산기 모음 (dkw-kr.github.io) · <a href="/privacy/">개인정보처리방침</a> · 본 사이트의 계산 결과는 참고용이며 투자·세무·법률 자문이 아닙니다. 게임은 오락용입니다.</p>
     </div>
   </footer>
 

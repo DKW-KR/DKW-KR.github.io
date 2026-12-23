@@ -15,6 +15,19 @@
 | `/employer-labor-cost-2026/` | 2026 사장님 총인건비·노무 리스크 키트 | 세금·4대보험 |
 | `/fire-debt-simulator/` | FIRE & Debt-Free Simulator (English) | 글로벌 |
 
+### 무료 웹게임 (2026-12-23 추가)
+
+| 경로 | 게임 | 비고 |
+| --- | --- | --- |
+| `/games/` | 게임 허브 (게임 3종 카드·사용 방법) | 허브 `/`에 「🎮 게임」 섹션·상단/푸터 링크 추가 |
+| `/games/arrow-escape/` | Arrow Out · 길 터주기 퍼즐 | 단일 HTML, 외부 의존성 0 |
+| `/games/invest-survival/` | 1분 투자 서바이벌 · 100만 원 → 1억 | 단일 HTML, 가상 시뮬레이션 |
+| `/games/coin-merge/` | Coin Merge — Money Drop: 동전 합치기 퍼즐 | 단일 HTML |
+
+- 게임 페이지는 단일 HTML 원본(`downloads/games/*/index.html`)에 사이트 메타(캐노니컬·OG·AdSense)와 「← 게임 목록」 고정 오버레이 링크만 덧붙인 것입니다. 게임 코드 로직은 수정하지 않았습니다.
+- 허브 썸네일: `games/img/*.jpg` (800×500, 390×844 화면 캡처 기반 합성).
+- 게임 페이지의 AdSense 슬롯은 없습니다(전체 화면 게임 레이아웃 유지). 게임 내 광고 버튼은 현재 테스트 모달로 동작합니다.
+
 ## 광고 슬롯 활성화 방법
 
 현재 광고 자리는 **점선 자리 표시(`data-ad-slot="..."`)** 만 있고 실제 광고 스크립트는 넣지 않았습니다.
@@ -51,6 +64,7 @@
 | 페이지 | 슬롯 이름 | 비고 |
 | --- | --- | --- |
 | 허브 `/` | `hub-top`, `hub-mid`, `hub-footer` | 상단·중단·하단 3곳 |
+| 게임 허브 `/games/` | `games-top`, `games-footer` | 상단·하단 2곳 |
 | 모든 계산기 페이지 | `footer-banner` | 페이지 하단 1곳 |
 
 ### 2) Kakao AdFit

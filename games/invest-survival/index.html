@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-3003678218319977" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#060a13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1526'/%3E%3Cpath d='M12 44 L24 32 L34 38 L52 18' fill='none' stroke='%23ff425f' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>1분 투자 서바이벌 · 100만 원 → 1억</title>
+<meta name="description" content="1분 투자 서바이벌 — 10턴의 속보를 읽고 배율(1×·3×·5×)과 매수·숏·관망을 고르는 무료 투자 시뮬레이션 게임. 100만 원을 1억으로 불려 보세요. 실제 투자 손익과 무관한 가상 게임입니다.">
+  <link rel="canonical" href="https://dkw-kr.github.io/games/invest-survival/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="1분 투자 서바이벌 · 100만 원 → 1억" />
+  <meta property="og:description" content="1분 투자 서바이벌 — 10턴의 속보를 읽고 배율(1×·3×·5×)과 매수·숏·관망을 고르는 무료 투자 시뮬레이션 게임. 100만 원을 1억으로 불려 보세요. 실제 투자 손익과 무관한 가상 게임입니다." />
+  <meta property="og:url" content="https://dkw-kr.github.io/games/invest-survival/" />
+  <meta name="twitter:card" content="summary" />
+
+<style>
+:root{
+  --bg:#060a13;
+  --bg2:#0a1120;
+  --card:#0d1526;
+  --card2:#111c31;
+  --stroke:#1d2a46;
+  --stroke2:#26385c;
+  --txt:#eaf0ff;
+  --dim:#93a3c2;
+  --dim2:#61718f;
+  --up:#ff425f;
+  --up2:#ff7a8e;
+  --dn:#3f86ff;
+  --dn2:#7fb0ff;
+  --gold:#ffcf5c;
+  --mint:#2ad6a7;
+  --hold:#8b9bb8;
+  --r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Liberation Sans","DejaVu Sans",Arial,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04060c;font-family:var(--font);color:var(--txt);-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center}
+button{font-family:var(--font);color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.hide{display:none!important}
+
+/* ── 앱 프레임 ── */
+.app{
+  position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;
+  background:radial-gradient(120% 70% at 50% -10%,#132241 0%,#080e1b 46%,#05080f 100%);
+  overflow:hidden;isolation:isolate;
+}
+.app:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(90,130,220,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(90,130,220,.045) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(120% 80% at 50% 0%,#000 30%,transparent 78%)}
+.app:after{content:"";position:absolute;left:50%;top:-160px;width:520px;height:340px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(72,120,255,.24),transparent);filter:blur(10px);pointer-events:none;z-index:0}
+@media (min-width:760px){
+  body{background:radial-gradient(80% 70% at 50% 20%,#0b1424 0%,#04060c 70%)}
+  .app{height:min(calc(100dvh - 36px),900px);border-radius:30px;border:1px solid #1b2846;
+    box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 6px rgba(8,12,22,.9),0 0 90px rgba(40,80,200,.12)}
+}
+.screen{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .28s ease,transform .28s ease}
+.screen.active{opacity:1;transform:none;pointer-events:auto}
+.screen.leaving{opacity:0;transform:translateY(-8px)}
+
+/* ── 공통 ── */
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dim{color:var(--dim)}
+.tiny{font-size:11px}
+.spacer{flex:1}
+
+/* ── 홈 ── */
+#scrHome{
+  background:transparent;
+  justify-content:flex-start;
+  gap:14px;
+}
+.homeTop{padding:6px 4px 0;flex:0 0 auto}
+.logoRow{display:flex;align-items:center;gap:10px}
+.logoMark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(145deg,#1a2c50,#0e1729);border:1px solid #2a3f68;box-shadow:0 8px 24px rgba(40,90,220,.25),inset 0 1px 0 rgba(255,255,255,.06)}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.brand em{font-style:normal;color:var(--up)}
+.brandSub{margin-top:3px;font-size:12px;color:var(--dim);letter-spacing:.02em}
+.ticker{margin-top:12px;position:relative;overflow:hidden;white-space:nowrap;font-size:10.5px;color:var(--dim);
+  border-top:1px solid rgba(38,56,92,.55);border-bottom:1px solid rgba(38,56,92,.55);padding:7px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tkTrack{display:inline-flex;gap:18px;padding-left:6px;animation:tkMove 26s linear infinite;will-change:transform}
+.ticker b{font-weight:600}
+@keyframes tkMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk-up{color:var(--up)} .tk-dn{color:var(--dn)} .tk-flat{color:var(--dim)}
+.modeList{display:flex;flex-direction:column;gap:11px;flex:1 1 auto;min-height:0}
+.howTo{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.step{border-radius:12px;padding:9px 8px;background:rgba(255,255,255,.028);border:1px solid rgba(38,56,92,.6);text-align:center}
+.step em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-style:normal;font-size:10px;font-weight:900;
+  color:#bcd3ff;background:rgba(63,134,255,.16);border:1px solid rgba(63,134,255,.3);margin-bottom:5px}
+.step b{display:block;font-size:11.5px;font-weight:800;color:#dfe8f9}
+.step span{display:block;margin-top:2px;font-size:9.5px;color:var(--dim2);line-height:1.35}
+.homeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.homeGrid .statBox{padding:8px 6px}
+.homeGrid .statBox b{font-size:12.5px}
+.tipCard{border-radius:13px;padding:10px 12px;display:flex;gap:9px;align-items:flex-start;
+  background:linear-gradient(140deg,rgba(255,207,92,.09),rgba(255,207,92,.02));border:1px solid rgba(255,207,92,.2)}
+.tipCard b{font-size:11px;color:#ffe0a0;white-space:nowrap;font-weight:900}
+.tipCard p{margin:0;font-size:10.5px;line-height:1.5;color:#a9b6cd}
+.turnWrap{border-radius:13px;padding:9px 12px 8px;background:rgba(255,255,255,.028);border:1px solid rgba(38,56,92,.55)}
+.turnHead{display:flex;align-items:center;font-size:10px;color:var(--dim2);font-weight:700;letter-spacing:.02em}
+.turnHead span{margin-left:auto;color:#5e7093;font-weight:600}
+.turnBars{display:flex;align-items:center;gap:4px;height:44px;margin-top:3px}
+.turnBars i{flex:1;border-radius:3px;display:block;min-height:3px}
+.turnBars i.up{background:linear-gradient(180deg,#ff5a75,#c81f3a)}
+.turnBars i.dn{background:linear-gradient(180deg,#4a8dff,#1f5ed6)}
+.turnBars i.hold{background:#2b3a58}
+.turnBars i.bust{background:linear-gradient(180deg,#ffe08a,#e8a01a)}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ladder .lad{height:38px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:rgba(255,255,255,.026);border:1px solid rgba(38,56,92,.5);opacity:.55}
+.ladder .lad em{font-style:normal;font-size:8.5px;font-weight:800;color:#aebbd4;letter-spacing:-.02em;white-space:nowrap}
+.ladder .lad i{font-style:normal;font-size:14px;line-height:1;filter:grayscale(.5)}
+.ladder .lad.on{opacity:1;border-color:rgba(255,207,92,.6);background:linear-gradient(180deg,rgba(255,207,92,.16),rgba(255,207,92,.04));
+  box-shadow:0 0 0 1px rgba(255,207,92,.15),0 6px 18px rgba(255,180,40,.12)}
+.ladder .lad.on em{color:#ffe3a3}
+.ladder .lad.on i{filter:none}
+
+/* ── 결과: 턴별 선택형 해설 ── */
+#scrEnd{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#2a3c5e transparent}
+#scrEnd>*{flex:0 0 auto}
+#scrEnd>.spacer{flex:1 1 auto}
+#scrEnd::-webkit-scrollbar{width:4px}
+#scrEnd::-webkit-scrollbar-thumb{background:#2a3c5e;border-radius:99px}
+.turnBars{align-items:stretch}
+.turnBars button{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;
+  padding:0 1px 1px;border-radius:7px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,207,92,0);
+  transition:background .18s ease,box-shadow .18s ease}
+.turnBars button i{flex:0 0 auto;width:100%}
+.turnBars button em{font-style:normal;font-size:8.5px;font-weight:800;line-height:1;color:#5c6d8c;font-variant-numeric:tabular-nums}
+.turnBars button.on{background:rgba(255,207,92,.1);box-shadow:inset 0 0 0 1.5px rgba(255,207,92,.75)}
+.turnBars button.on em{color:#ffe3a3}
+.turnBars button.on i{filter:brightness(1.12) saturate(1.15)}
+.emojiRow button{display:grid;place-items:center;line-height:1;font-size:inherit;padding:2px 1px;border-radius:8px;background:transparent;
+  box-shadow:inset 0 0 0 1.5px rgba(255,207,92,0);transition:background .18s ease,box-shadow .18s ease}
+.emojiRow button.on{background:rgba(255,207,92,.12);box-shadow:inset 0 0 0 1.5px rgba(255,207,92,.75)}
+.exHint{display:flex;align-items:center;justify-content:center;gap:5px;min-height:24px;padding:2px 0 0;
+  font-size:10.5px;font-weight:600;color:#8b9cba;letter-spacing:-.01em}
+.exHint b{font-weight:900;color:#ffd98a}
+.exCard{position:relative;margin-top:3px;border-radius:12px;padding:9px 11px 10px;
+  background:linear-gradient(155deg,rgba(30,46,79,.95),rgba(10,17,30,.97));border:1px solid rgba(92,132,222,.45);
+  box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05);animation:exIn .2s ease}
+@keyframes exIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.exTop{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--dim2);font-weight:700;min-width:0}
+.exTurn{flex:0 0 auto;font-size:10px;font-weight:900;color:#cfe0ff;background:rgba(63,134,255,.17);
+  border:1px solid rgba(63,134,255,.34);border-radius:5px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.exTop .exSrc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exHead{margin-top:5px;font-size:12px;font-weight:800;line-height:1.35;color:#eef3ff;letter-spacing:-.01em}
+.exLine{margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;font-size:10.5px;font-weight:600;color:#aebdd8}
+.exPick{font-weight:900;color:#e8f0ff}
+.exLine .sep{color:#46577a}
+.exMove,.exPnl{font-weight:900;font-variant-numeric:tabular-nums}
+.exMove.up,.exPnl.up{color:var(--up2)}
+.exMove.dn,.exPnl.dn{color:var(--dn2)}
+.exMove.flat,.exPnl.flat{color:var(--hold)}
+.exWhy{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(92,132,222,.28);font-size:10.5px;line-height:1.55;font-weight:500;color:#c4d3ea}
+.exWhy b{display:inline;margin-right:3px;font-weight:900;color:#ffd98a}
+.exTag{margin-top:6px;font-size:10px;font-weight:800;line-height:1.4}
+.exTag.hit{color:#59ddb2}
+.exTag.miss{color:#ff9cae}
+.exTag.hold{color:#9db0d0}
+.exTag.bust{color:#ffcf5c}
+.footBlock{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.modeCard{position:relative;text-align:left;width:100%;flex:0 0 auto;border-radius:18px;padding:14px 15px 13px;
+  background:linear-gradient(160deg,rgba(23,36,62,.9),rgba(12,20,36,.92));border:1px solid var(--stroke);
+  box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden;
+  transition:transform .14s ease,border-color .2s}
+.modeCard:active{transform:scale(.984)}
+.modeCard:before{content:"";position:absolute;right:-40px;top:-46px;width:140px;height:140px;border-radius:50%;background:radial-gradient(closest-side,rgba(90,140,255,.18),transparent)}
+.modeCard.alt:before{background:radial-gradient(closest-side,rgba(255,120,80,.14),transparent)}
+.mcTop{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--dim)}
+.badgeLive{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-weight:700;font-size:10.5px;
+  color:#ffd7dd;background:rgba(255,66,95,.14);border:1px solid rgba(255,66,95,.35);letter-spacing:.02em}
+.badgeLive i{width:5px;height:5px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(255,66,95,.18);animation:pulse 1.6s infinite}
+.badgePrac{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-weight:700;font-size:10.5px;
+  color:#d6e5ff;background:rgba(63,134,255,.13);border:1px solid rgba(63,134,255,.35)}
+.badgeLock{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-weight:700;font-size:10.5px;
+  color:#ffe0a0;background:rgba(255,207,92,.13);border:1px solid rgba(255,207,92,.4);white-space:nowrap}
+.modeCard.locked{border-color:rgba(255,207,92,.3)}
+.modeCard.locked:before{background:radial-gradient(closest-side,rgba(255,207,92,.16),transparent)}
+.modeCard.locked .mcCta{color:#ffd98a}
+.modeCard.locked .mcCta:after{content:"🎁";color:#ffd98a}
+.mcDate{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim2)}
+.mcTitle{margin-top:9px;font-size:18.5px;font-weight:800;letter-spacing:-.02em}
+.mcDesc{margin-top:4px;font-size:12px;line-height:1.5;color:var(--dim);max-width:92%}
+.mcFoot{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim2)}
+.mcFoot b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.mcCta{margin-left:auto;font-size:12px;font-weight:800;color:#cfe0ff;display:flex;align-items:center;gap:4px}
+.mcCta:after{content:"→";color:#7fa6ff}
+.homeStats{display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;color:var(--dim2)}
+.homeStats b{color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
+.footNote{text-align:center;font-size:10.5px;color:#4c5b78;line-height:1.5}
+.muteRow{display:flex;justify-content:center}
+.miniBtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:11px;color:var(--dim);
+  border:1px solid rgba(38,56,92,.7);background:rgba(13,21,38,.6)}
+
+/* ── 게임 ── */
+#scrGame{padding-top:calc(10px + env(safe-area-inset-top));gap:8px}
+.hud{flex:0 0 auto;display:flex;flex-direction:column;gap:7px}
+.hudTop{display:flex;align-items:center;gap:8px}
+.turnChip{font-size:11px;color:var(--dim);border:1px solid rgba(38,56,92,.8);border-radius:999px;padding:3px 9px;background:rgba(13,21,38,.6)}
+.turnChip b{color:var(--txt);font-weight:800;font-variant-numeric:tabular-nums}
+.goalWrap{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:140px}
+.goalBar{flex:1;height:5px;border-radius:99px;background:#182238;overflow:hidden}
+.goalBar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#3f86ff,#7cc0ff 55%,var(--gold));transition:width .6s cubic-bezier(.2,.9,.2,1)}
+.goalTxt{font-size:10px;color:var(--dim2);white-space:nowrap}
+.goalTxt b{color:var(--gold);font-weight:700}
+.iconBtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:var(--dim);
+  border:1px solid rgba(38,56,92,.7);background:rgba(13,21,38,.6)}
+.capLine{display:flex;align-items:baseline;gap:8px}
+.capText{font-size:25px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;
+  text-shadow:0 0 22px rgba(120,160,255,.18)}
+.capText small{font-size:14px;font-weight:700;color:var(--dim);margin-left:2px}
+.capDelta{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:7px;background:rgba(255,66,95,.12);color:var(--up2)}
+.capDelta.dn{background:rgba(63,134,255,.13);color:var(--dn2)}
+.capDelta.flat{background:rgba(139,155,184,.12);color:var(--hold)}
+.streakChip{margin-left:auto;font-size:10.5px;font-weight:800;color:#ffd98a;background:rgba(255,207,92,.1);border:1px solid rgba(255,207,92,.28);border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+.chartwrap{position:relative;flex:1 1 auto;min-height:126px;border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg,rgba(15,25,44,.92),rgba(8,14,26,.94));border:1px solid var(--stroke);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chartTop{position:absolute;left:11px;top:9px;z-index:2;font-size:9.5px;letter-spacing:.08em;color:#5b6c8d;font-weight:700;pointer-events:none}
+.chartTop b{display:block;font-size:11px;letter-spacing:0;color:#8ea2c6;font-weight:700;margin-top:2px}
+.floatPnl{position:absolute;left:50%;bottom:11px;top:auto;transform:translate(-50%,12px) scale(.92);z-index:3;text-align:center;opacity:0;
+  pointer-events:none;transition:opacity .18s ease,transform .26s cubic-bezier(.2,1.3,.3,1);white-space:nowrap;
+  padding:7px 15px 8px;border-radius:13px;background:linear-gradient(180deg,rgba(15,24,42,.97),rgba(7,12,22,.98));
+  border:1px solid rgba(80,110,175,.45);box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.floatPnl.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.floatPnl b{display:block;font-size:23px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.floatPnl span{display:block;margin-top:1px;font-size:10.5px;font-weight:700;color:var(--dim)}
+.floatPnl em{display:block;margin-top:3px;font-style:normal;font-size:10px;font-weight:800;color:var(--gold)}
+.floatPnl.up b{color:#ff6b82;text-shadow:0 0 26px rgba(255,66,95,.55),0 4px 24px rgba(0,0,0,.8)}
+.floatPnl.dn b{color:#6ea7ff;text-shadow:0 0 26px rgba(63,134,255,.5),0 4px 24px rgba(0,0,0,.8)}
+.floatPnl.hold b{color:#c3cfe4}
+
+.news{flex:0 0 auto;position:relative;border-radius:var(--r);padding:11px 13px 9px;display:flex;flex-direction:column;
+  background:linear-gradient(155deg,rgba(25,38,64,.96),rgba(12,20,36,.98));border:1px solid var(--stroke2);
+  box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);height:172px;overflow:hidden}
+.news.in{animation:newsIn .34s cubic-bezier(.2,.9,.25,1)}
+.newsHead{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--dim2)}
+.live{display:inline-flex;align-items:center;gap:5px;font-weight:900;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#e5203c,#ff4d67);
+  padding:3px 7px;border-radius:5px;font-size:10px;box-shadow:0 2px 10px rgba(255,50,80,.35)}
+.live i{width:4px;height:4px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+.newsTag{color:#93b2ff;background:rgba(63,134,255,.1);border:1px solid rgba(63,134,255,.22);padding:2px 6px;border-radius:5px;font-weight:700}
+.newsSrc{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hintPill{margin-top:7px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cfe0ff;
+  background:linear-gradient(90deg,rgba(63,134,255,.18),rgba(63,134,255,.04));border:1px solid rgba(90,150,255,.35);
+  border-radius:8px;padding:5px 8px}
+.newsTitle{margin-top:9px;font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.newsBody{margin-top:6px;font-size:11.5px;line-height:1.55;color:#a9b8d4;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.newsFoot{margin-top:auto;padding-top:7px;display:flex;align-items:center;gap:8px;font-size:9.5px;color:var(--dim2);
+  border-top:1px solid rgba(70,96,140,.3)}
+.newsFoot .vol{display:flex;align-items:center;gap:5px}
+.newsFoot .vol b{font-weight:800;color:#c3d2ea}
+.dots{display:inline-flex;gap:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#2a3a58;display:block}
+.dots i.on{background:#7aa6ff;box-shadow:0 0 6px rgba(120,160,255,.6)}
+.dots i.on.hi{background:#ff8a6a;box-shadow:0 0 6px rgba(255,120,90,.55)}
+.newsFoot .vf{margin-left:auto;color:#5e7093}
+
+.cdRow{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:18px}
+.cdBar{flex:1;height:4px;border-radius:99px;background:#161f33;overflow:hidden}
+.cdBar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#4f8dff,#8fc0ff);transition:background .2s}
+.cdBar.hot i{background:linear-gradient(90deg,#ff8a3d,#ff425f)}
+.cdText{width:38px;text-align:right;font-size:11px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums}
+
+.multRow{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.mult{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;height:44px;border-radius:11px;
+  border:1px solid rgba(38,56,92,.85);background:rgba(13,21,38,.72);color:var(--dim);transition:.16s}
+.mult b{font-size:15px;font-weight:900;letter-spacing:-.02em;color:#c9d6ee}
+.mult span{font-size:10.5px;font-weight:700}
+.mult:after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:99px;background:transparent}
+.mult.on{border-color:rgba(110,160,255,.75);background:linear-gradient(180deg,rgba(60,110,220,.22),rgba(22,38,68,.6));
+  box-shadow:0 4px 18px rgba(50,110,255,.22),inset 0 1px 0 rgba(255,255,255,.07)}
+.mult.on b{color:#fff}
+.mult.on span{color:#bcd3ff}
+.mult.on:after{background:linear-gradient(90deg,#5a95ff,#9fc4ff)}
+.mult[data-mult="5"].on{border-color:rgba(255,120,90,.7);background:linear-gradient(180deg,rgba(220,80,60,.2),rgba(50,26,32,.55));box-shadow:0 4px 18px rgba(255,80,60,.18)}
+.mult[data-mult="5"].on span{color:#ffc3b6}
+.mult[data-mult="5"].on:after{background:linear-gradient(90deg,#ff6a4d,#ffb08f)}
+.mult:disabled{opacity:.5}
+
+.actRow{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.act{position:relative;height:66px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1px solid transparent;transition:transform .1s ease,filter .2s;overflow:hidden}
+.act:active{transform:scale(.97)}
+.act .ai{font-size:13px;line-height:1}
+.act b{font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.act .as{font-size:9.5px;font-weight:700;opacity:.72;letter-spacing:-.01em}
+.act.long{background:linear-gradient(180deg,#ff4a63,#d8203c);color:#fff;box-shadow:0 8px 22px rgba(230,30,60,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+.act.short{background:linear-gradient(180deg,#4288ff,#1f5ed6);color:#fff;box-shadow:0 8px 22px rgba(30,90,230,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.act.hold{background:linear-gradient(180deg,#232f48,#161f33);color:#d7e1f4;border-color:#33456a;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.act:disabled{opacity:.4;filter:saturate(.55);box-shadow:none}
+.mult:disabled{opacity:.8}
+.actRow.locked .act{pointer-events:none}
+
+.insiderRow{flex:0 0 auto;display:flex;justify-content:center;padding-bottom:1px}
+#insiderBtn{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#a9c4ff;
+  padding:6px 12px;border-radius:999px;border:1px solid rgba(90,140,255,.34);background:rgba(40,80,180,.14)}
+#insiderBtn em{font-style:normal;font-size:9.5px;font-weight:700;color:#7f96c0;background:rgba(0,0,0,.25);padding:1px 5px;border-radius:4px}
+#insiderBtn:disabled{opacity:.45}
+
+/* ── 결과 ── */
+#scrEnd{gap:9px;padding-top:calc(16px + env(safe-area-inset-top))}
+.endTop{text-align:center;padding-top:2px}
+.endBadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;
+  padding:4px 11px;border-radius:999px;border:1px solid rgba(38,56,92,.9);color:var(--dim);background:rgba(13,21,38,.7)}
+.endBadge.win{color:#ffe6a8;border-color:rgba(255,207,92,.5);background:rgba(255,207,92,.1)}
+.endBadge.lose{color:#ffb9c4;border-color:rgba(255,66,95,.4);background:rgba(255,66,95,.08)}
+.endTitle{margin:9px 0 0;font-size:12px;font-weight:700;color:var(--dim2);letter-spacing:.04em}
+.endCap{margin-top:2px;font-size:40px;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.06}
+.endCap small{font-size:19px;color:var(--dim);font-weight:800;margin-left:2px}
+.endDelta{margin-top:4px;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.endDelta.up{color:var(--up2)} .endDelta.dn{color:var(--dn2)} .endDelta.flat{color:var(--hold)}
+.endNote{font-size:11px;color:var(--dim2);margin-top:5px}
+.gradeCard{display:flex;align-items:center;gap:11px;border-radius:16px;padding:11px 13px;
+  background:linear-gradient(150deg,rgba(32,48,80,.9),rgba(13,21,38,.95));border:1px solid var(--stroke2);
+  box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
+.gradeCard:before{content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,207,92,.16),transparent)}
+.gradeEmoji{font-size:30px;line-height:1;width:44px;text-align:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.gradeName{font-size:16px;font-weight:900;letter-spacing:-.02em}
+.gradeDesc{margin-top:3px;font-size:10.5px;line-height:1.45;color:var(--dim)}
+.emojiRow{display:flex;align-items:center;justify-content:center;gap:3px;font-size:19px;letter-spacing:0;line-height:1.2;
+  padding:7px 6px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(38,56,92,.5)}
+.emojiRow span{filter:saturate(1.05)}
+.emojiRow .x{opacity:.28;filter:grayscale(1)}
+.endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.statBox{border-radius:11px;padding:7px 8px;background:rgba(255,255,255,.028);border:1px solid rgba(38,56,92,.55);text-align:center}
+.statBox span{display:block;font-size:9.5px;color:var(--dim2);font-weight:700}
+.statBox b{display:block;margin-top:2px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:#dbe6fb;letter-spacing:-.02em}
+.shareCard{position:relative;border-radius:14px;padding:10px 12px;background:linear-gradient(150deg,rgba(16,26,46,.95),rgba(9,15,27,.98));
+  border:1px dashed rgba(90,120,190,.5);font-size:11px;line-height:1.6;color:#c2d0e8}
+.shareCard .shTop{display:flex;align-items:center;gap:6px;font-weight:800;color:#e7eeff;font-size:11.5px}
+.shareCard .shTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shareCard .shEmoji{margin-top:4px;font-size:16px;letter-spacing:1px}
+.shareCard .shGrade{margin-top:2px;color:#ffd98a;font-weight:800}
+.shareCard .shTag{margin-top:3px;font-size:10px;color:var(--dim2)}
+.lastCard{display:flex;align-items:center;gap:10px;border-radius:13px;padding:9px 12px;
+  background:rgba(255,255,255,.028);border:1px solid rgba(38,56,92,.6)}
+.lastCard .lcIcon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:rgba(63,134,255,.12);border:1px solid rgba(63,134,255,.25)}
+.lastCard .lcBody{min-width:0}
+.lastCard b{display:block;font-size:10px;color:var(--dim2);font-weight:700}
+.lastCard span{display:block;font-size:11.5px;font-weight:800;color:#dbe6fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.lastCard .lcChevron{margin-left:auto;color:#5e7093;font-size:14px;font-weight:700}
+.shareCard .copyHint{flex:0 0 auto;margin-left:auto;font-size:9px;color:var(--dim2);border:1px solid rgba(90,120,190,.35);border-radius:5px;padding:2px 5px}
+.endBtns{display:flex;flex-direction:column;gap:8px}
+.primary{height:52px;border-radius:14px;font-size:15.5px;font-weight:900;letter-spacing:-.01em;color:#0a1020;
+  background:linear-gradient(180deg,#ffe08a,#ffc63d);box-shadow:0 10px 26px rgba(255,190,50,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.primary:active{transform:scale(.985)}
+.primary.blue{background:linear-gradient(180deg,#7fb4ff,#3f86ff);color:#fff;box-shadow:0 10px 26px rgba(50,120,255,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+.ghostBtn{height:44px;border-radius:12px;font-size:12.5px;font-weight:800;color:var(--dim);
+  background:rgba(13,21,38,.7);border:1px solid rgba(38,56,92,.8)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── 토스트 ── */
+#toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,12px);z-index:80;opacity:0;pointer-events:none;
+  background:rgba(20,30,52,.98);border:1px solid #34486f;color:#e9f0ff;font-size:12px;font-weight:700;
+  padding:9px 15px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.55);transition:.25s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 광고/모달 ── */
+.adLayer,.modalLayer{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(3,6,12,.82);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+/* 광고는 어떤 모달보다 위에 떠야 한다(구제금융·데일리 재도전 모달에서 호출됨) */
+.adLayer{z-index:70}
+.adLayer.on,.modalLayer.on{opacity:1;pointer-events:auto}
+.adCard,.modalCard{width:100%;max-width:330px;border-radius:20px;padding:20px 18px;text-align:center;
+  background:linear-gradient(165deg,#1a2740,#0b1322);border:1px solid #2c4166;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.adKicker{font-size:10px;font-weight:900;letter-spacing:.14em;color:#7f93b8}
+.adTitle{margin-top:8px;font-size:17px;font-weight:900;letter-spacing:-.02em}
+.adSub{margin-top:5px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.adBar{height:5px;border-radius:99px;background:#1a2740;margin-top:16px;overflow:hidden}
+.adBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5a95ff,#9fc4ff);border-radius:99px}
+.adTimer{margin-top:7px;font-size:10px;color:var(--dim2);font-variant-numeric:tabular-nums}
+.adPlay{font-size:34px;margin-top:2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.modalEmoji{font-size:38px;line-height:1}
+.modalTitle{margin-top:7px;font-size:22px;font-weight:900;letter-spacing:-.03em}
+.modalText{margin-top:7px;font-size:12px;color:var(--dim);line-height:1.6}
+.modalText b{color:#ffd98a}
+.modalBtns{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+
+/* ── 플래시 ── */
+#flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .16s ease}
+#flash.up{background:radial-gradient(70% 50% at 50% 42%,rgba(255,66,95,.34),transparent 72%)}
+#flash.dn{background:radial-gradient(70% 50% at 50% 42%,rgba(63,134,255,.32),transparent 72%)}
+#flash.on{opacity:1}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes newsIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+.shake{animation:shake .28s both}
+
+@media (max-height:730px){
+  .news{height:152px;padding:9px 12px}
+  .newsTitle{font-size:15.5px;margin-top:7px}
+  .newsBody{font-size:11px;-webkit-line-clamp:2}
+  .act{height:58px}
+  .act b{font-size:15px}
+  .mult{height:40px}
+  .capText{font-size:22px}
+  .brand{font-size:21px}
+  .endCap{font-size:30px}
+  .gradeCard{padding:9px 12px}
+}
+@media (max-height:700px){
+  #scrHome{gap:9px}
+  .mcDesc{display:none}
+  .modeCard{padding:11px 13px 10px}
+  .mcTitle{margin-top:5px;font-size:17px}
+  .mcFoot{margin-top:7px}
+  .step{padding:7px 6px}
+  .tipCard{display:none}
+  #scrHome .footNote{display:none}
+  #scrEnd{gap:6px;padding-top:calc(11px + env(safe-area-inset-top))}
+  .endCap{font-size:31px}
+  .endCap small{font-size:15px}
+  .endDelta{font-size:12px}
+  .endNote{font-size:10px;margin-top:3px}
+  .gradeCard{padding:8px 11px}
+  .gradeEmoji{font-size:23px;width:34px}
+  .gradeName{font-size:14px}
+  .gradeDesc{display:none}
+  .emojiRow{font-size:15px;padding:4px}
+  .statBox{padding:5px 6px}
+  .shareCard{padding:8px 10px;font-size:10.5px;line-height:1.45}
+  .shareCard .shTag{display:none}
+  .shareCard .shEmoji{font-size:14px;margin-top:2px}
+  .turnWrap{padding:6px 10px}
+  .turnBars{height:40px}
+  .exHint{min-height:20px;padding-top:1px;font-size:10px}
+  .exCard{padding:7px 9px 8px;margin-top:2px}
+  .exHead{font-size:11px;margin-top:4px;line-height:1.3}
+  .exLine{font-size:10px;margin-top:4px}
+  .exWhy{font-size:10px;line-height:1.45;margin-top:5px;padding-top:5px}
+  .exTag{font-size:9.5px;margin-top:4px}
+  .ladder{display:none}
+  .primary{height:44px;font-size:14.5px}
+  .ghostBtn{height:38px}
+}
+@media (max-height:640px){
+  .news{height:138px}
+  .newsBody{-webkit-line-clamp:2}
+  .insiderRow{padding-bottom:0}
+  #insiderBtn{font-size:10px;padding:4px 10px}
+  .chartwrap{min-height:100px}
+  .emojiRow{font-size:16px;padding:5px}
+  .endStats{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3003678218319977" crossorigin="anonymous"></script>
+</head>
+<body>
+<!-- 사이트로 돌아가기 (게임 코드와 무관한 고정 오버레이) -->
+<style>
+  #siteBackWrap{position:fixed;z-index:2147483000;display:flex;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+  #siteBackWrap a{pointer-events:auto;display:inline-flex;align-items:center;gap:3px;padding:5px 11px;border-radius:999px;background:rgba(10,17,32,.82);border:1px solid rgba(148,163,184,.45);color:#dbe4f0;font-size:11.5px;font-weight:700;line-height:1.25;letter-spacing:0;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.9}
+  #siteBackWrap a:hover,#siteBackWrap a:focus-visible{opacity:1;color:#fff;background:rgba(15,23,42,.95);outline:2px solid #93c5fd;outline-offset:1px;text-decoration:none}
+  #siteBackWrap a:active{transform:scale(.97)}
+  #siteBackWrap.sb-bc{left:0;right:0;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  #siteBackWrap.sb-br{right:max(8px,env(safe-area-inset-right,0px));bottom:max(6px,env(safe-area-inset-bottom,0px));justify-content:flex-end}
+  #siteBackWrap.sb-tc{left:0;right:0;justify-content:center;top:max(6px,env(safe-area-inset-top,0px))}
+  #siteBackWrap.sb-vr{right:0;top:50%;transform:translateY(-50%)}
+  #siteBackWrap.sb-vr a{writing-mode:vertical-rl;text-orientation:upright;padding:10px 4px 10px 5px;border-radius:10px 0 0 10px;border-right:0;font-size:11px;line-height:1.2;letter-spacing:.05em}
+  @media (min-width:700px){
+    #siteBackWrap.sb-br{right:calc((100vw - 430px)/2 + 12px)}
+    #siteBackWrap.sb-bc{top:max(6px,env(safe-area-inset-top,0px));bottom:auto}
+    #siteBackWrap.sb-vr{right:calc((100vw - 430px)/2 - 23px)}
+  }
+  @media print{#siteBackWrap{display:none}}
+</style>
+<div id="siteBackWrap" class="sb-vr"><a href="/games/" aria-label="게임 목록으로 돌아가기">← 게임 목록</a></div>
+
+<div class="app" id="app">
+  <div id="flash"></div>
+
+  <!-- ══════════ 홈 ══════════ -->
+  <section class="screen active" id="scrHome">
+    <div class="homeTop">
+      <div class="logoRow">
+        <div class="logoMark">📈</div>
+        <div>
+          <div class="brand">1분 투자 <em>서바이벌</em></div>
+          <div class="brandSub">100만 원 → 1억, 10턴의 승부</div>
+        </div>
+      </div>
+      <div class="ticker" id="ticker">
+        <div class="tkTrack">
+          <span>KOSPI <b class="tk-up">2,731 ▲0.8%</b></span>
+          <span>KOSDAQ <b class="tk-dn">812 ▼0.3%</b></span>
+          <span>USD/KRW <b class="tk-up">1,413 ▲0.4%</b></span>
+          <span>WTI <b class="tk-dn">68.2 ▼1.1%</b></span>
+          <span>KOSPI <b class="tk-up">2,731 ▲0.8%</b></span>
+          <span>KOSDAQ <b class="tk-dn">812 ▼0.3%</b></span>
+          <span>USD/KRW <b class="tk-up">1,413 ▲0.4%</b></span>
+          <span>WTI <b class="tk-dn">68.2 ▼1.1%</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modeList">
+      <button class="modeCard" id="btnDaily">
+        <div class="mcTop">
+          <span class="badgeLive"><i></i>데일리 챌린지</span>
+          <span class="badgeLock hide" id="dailyLockBadge">🔒 무료 완료</span>
+          <span class="mcDate" id="mcDate">12.06 (일)</span>
+        </div>
+        <div class="mcTitle">오늘의 장세</div>
+        <div class="mcDesc" id="mcDailyDesc">오늘의 속보 10건은 모두에게 똑같습니다. 같은 판, 같은 뉴스에서 겨루세요.</div>
+        <div class="mcFoot">
+          <span>오늘 최고 <b id="dailyBest">—</b></span>
+          <span class="mcCta" id="mcDailyCta">PLAY</span>
+        </div>
+      </button>
+
+      <button class="modeCard alt" id="btnPractice">
+        <div class="mcTop">
+          <span class="badgePrac">∞ 무한 연습</span>
+          <span class="mcDate">언제든 재도전</span>
+        </div>
+        <div class="mcTitle">무한 연습 모드</div>
+        <div class="mcDesc">매번 새로 뜨는 랜덤 속보. 감을 잡을 때까지 무한 반복하세요.</div>
+        <div class="mcFoot">
+          <span id="turnNote">10턴 · 턴당 5.0초</span>
+          <span class="mcCta">PLAY</span>
+        </div>
+      </button>
+
+      <div class="howTo">
+        <div class="step"><em>1</em><b>속보 확인</b><span id="turnHint">5.0초 안에 판단</span></div>
+        <div class="step"><em>2</em><b>배율 선택</b><span>1× · 3× · 5×</span></div>
+        <div class="step"><em>3</em><b>매수 · 숏</b><span>10턴 뒤 1억</span></div>
+      </div>
+
+      <div class="homeGrid">
+        <div class="statBox"><span>최고 자산</span><b id="homeBest">—</b></div>
+        <div class="statBox"><span>총 도전</span><b id="homePlays">0회</b></div>
+        <div class="statBox"><span>최고 수익률</span><b id="homeBestPct">—</b></div>
+      </div>
+
+      <div class="tipCard">
+        <b>💡 생존 팁</b>
+        <p>호재 뉴스에도 주가는 빠질 수 있습니다. 배율이 높을수록 한 번의 실수로 끝납니다.</p>
+      </div>
+
+      <div class="lastCard" id="lastCard">
+        <div class="lcIcon" id="lastEmoji">🎯</div>
+        <div class="lcBody"><b>최근 플레이</b><span id="lastDesc">아직 기록이 없어요 · 첫 판을 시작해 보세요</span></div>
+        <span class="lcChevron">›</span>
+      </div>
+
+      <div class="footBlock">
+        <div class="muteRow">
+          <button class="miniBtn" id="muteBtn">🔊 소리 켜짐 · 끄기</button>
+        </div>
+        <div class="footNote">
+          가상 시뮬레이션입니다. 실제 투자 손익과 무관합니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 게임 ══════════ -->
+  <section class="screen" id="scrGame">
+    <div class="hud">
+      <div class="hudTop">
+        <span class="turnChip">턴 <b id="turnNow">1</b>/10</span>
+        <div class="goalWrap">
+          <div class="goalBar"><i id="goalFill"></i></div>
+          <span class="goalTxt">목표 <b>1억</b> · <span id="goalPct">0%</span></span>
+        </div>
+        <button class="iconBtn" id="muteBtn2" aria-label="소리">🔊</button>
+      </div>
+      <div class="capLine">
+        <span class="capText num" id="capText">1,000,000<small>원</small></span>
+        <span class="capDelta flat" id="capDelta">대기</span>
+        <span class="streakChip hide" id="streakChip">🔥 2연승</span>
+      </div>
+    </div>
+
+    <div class="chartwrap" id="chartwrap">
+      <div class="chartTop">MY CAPITAL<b>내 자산 · KRW</b></div>
+      <canvas id="chart"></canvas>
+      <div class="floatPnl" id="floatPnl"></div>
+    </div>
+
+    <div class="news" id="newsCard">
+      <div class="newsHead">
+        <span class="live"><i></i>속보</span>
+        <span class="newsTag" id="newsTag">#금리</span>
+        <span class="newsSrc" id="newsSrc">한국은행 · 09:02</span>
+      </div>
+      <div class="hintPill hide" id="hintPill">📡 인사이더: 상승 우세 72%</div>
+      <div class="newsTitle" id="newsTitle">한은, 기준금리 0.25%p 전격 인하</div>
+      <div class="newsBody" id="newsBody">"물가 둔화 확신"… 시장 예상을 깬 깜짝 인하에 채권 랠리.</div>
+      <div class="newsFoot">
+        <span class="vol">예상 변동성 <span class="dots" id="volDots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><b id="volLabel">보통</b></span>
+        <span class="vf">관망 시 0%</span>
+      </div>
+    </div>
+
+    <div class="cdRow">
+      <div class="cdBar" id="cdBar"><i id="cdFill"></i></div>
+      <span class="cdText" id="cdText">5.0s</span>
+    </div>
+
+    <div class="multRow" id="multRow">
+      <button class="mult on" data-mult="1"><b>1×</b><span>안전</span></button>
+      <button class="mult" data-mult="3"><b>3×</b><span>야수</span></button>
+      <button class="mult" data-mult="5"><b>5×</b><span>풀매수</span></button>
+    </div>
+
+    <div class="actRow" id="actRow">
+      <button class="act short" data-dir="-1"><span class="ai">▼</span><b>숏</b><span class="as">하락 베팅</span></button>
+      <button class="act hold" data-dir="0"><span class="ai">■</span><b>관망</b><span class="as">0% · 쉬어가기</span></button>
+      <button class="act long" data-dir="1"><span class="ai">▲</span><b>매수</b><span class="as">상승 베팅</span></button>
+    </div>
+
+    <div class="insiderRow">
+      <button id="insiderBtn">📡 인사이더 힌트 <em>광고 1회</em></button>
+    </div>
+  </section>
+
+  <!-- ══════════ 결과 ══════════ -->
+  <section class="screen" id="scrEnd">
+    <div class="endTop">
+      <span class="endBadge" id="endBadge">🏁 장 마감</span>
+      <div class="endTitle">FINAL CAPITAL</div>
+      <div class="endCap num" id="endCap">1,000,000<small>원</small></div>
+      <div class="endDelta flat" id="endDelta">0%</div>
+      <div class="endNote" id="endNote"></div>
+    </div>
+
+    <div class="gradeCard">
+      <div class="gradeEmoji" id="gradeEmoji">🐜</div>
+      <div>
+        <div class="gradeName" id="gradeName">본전 지킨 개미</div>
+        <div class="gradeDesc" id="gradeDesc">살아남은 것이 곧 실력.</div>
+      </div>
+    </div>
+
+    <div class="emojiRow num" id="emojiRow">⚪⚪⚪⚪⚪⚪⚪⚪⚪⚪</div>
+
+    <div class="endStats">
+      <div class="statBox"><span>최고 자산</span><b id="statBest">—</b></div>
+      <div class="statBox"><span id="statDailyLabel">오늘 최고</span><b id="statDaily">—</b></div>
+      <div class="statBox"><span>총 도전</span><b id="statPlays">0회</b></div>
+    </div>
+
+    <div class="shareCard">
+      <span class="copyHint">공유 문구</span>
+      <div class="shTop"><span class="shTitle">📈 1분 투자 서바이벌 · <span id="shMode">오늘의 장세</span></span><span class="copyHint">복사</span></div>
+      <div class="num" id="shCap">최종 자산: 1,000,000원 (0%)</div>
+      <div class="shEmoji num" id="shEmoji">⚪⚪⚪⚪⚪⚪⚪⚪⚪⚪</div>
+      <div class="shGrade" id="shGrade">🐜 본전 지킨 개미</div>
+      <div class="shTag">100만 원 → 1억, 10턴의 승부. 너는 몇 등급?</div>
+    </div>
+
+    <div class="turnWrap">
+      <div class="turnHead">턴별 손익 <span id="turnMeta">10턴 · 배율 3×</span></div>
+      <div class="turnBars" id="turnBars"></div>
+      <div class="explainBox" id="explainBox"></div>
+    </div>
+
+    <div class="ladder" id="ladder"></div>
+
+    <div class="spacer" style="min-height:2px"></div>
+
+    <div class="endBtns">
+      <button class="primary blue" id="btnShare">📋 공유 카드 복사</button>
+      <div class="row2">
+        <button class="ghostBtn" id="btnHome">모드 선택</button>
+        <button class="primary" id="btnRetry">다시 도전</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+  <div class="adLayer" id="adLayer"></div>
+  <div class="modalLayer" id="modalLayer"></div>
+</div>
+
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════
+ * 1분 투자 서바이벌 — 단일 HTML5 프로토타입
+ * 외부 의존성 0 (CDN/폰트/이미지 없음) · 390×844 세로 기준 · 게임 화면은 스크롤 없음
+ * (결과 화면은 턴별 해설 카드를 열 때만 세로 스크롤)
+ * ══════════════════════════════════════════════════════════════════ */
+
+const START = 1000000;
+const GOAL = 100000000;
+const TURNS = 10;
+const TURN_MS = 5000;          /* 턴당 제한 시간 (5.0초) */
+const TURN_SEC = TURN_MS/1000;
+const BUST_LINE = 10000;   /* 이 아래로 떨어지면 사실상 전재산 증발(파산) */
+const LS_KEY = 'investSurvival.v1';
+
+/* ─────────────── 이벤트 풀 (100종) ─────────────── */
+/* id: 문제 ID(출제 이력·QA용 고정 식별자), pUp: 상승 확률, up/dn: 등락 폭 %, wild: 초고변동(최대 45%)
+   explain: 결과 화면 '턴별 경제 해설' — 보통 왜 그 방향인지 + 예외는 왜 나오는지
+   wild는 하락 풀 2종(bio-fail·taiwan-strait)에만 두어, 날짜 창이 겹쳐도 한 판에 1개까지만 나온다. */
+const EVENTS = [
+  {id:'rate-cut-oct', tag:'#금리', src:'한국은행', pUp:.72, up:[6,12], dn:[-4,-9],
+   head:'한은, 기준금리 0.25%p 전격 인하',
+   body:'"물가 둔화 확신"… 시장 예상을 깬 깜짝 인하에 채권 랠리. "이제 돈이 성장주로 간다"는 말까지 돕니다.',
+   explain:'금리가 내리면 예금에 두던 돈이 주식으로 움직이고, 미래 이익을 현재 가치로 깎는 할인율도 낮아져 성장주가 먼저 오릅니다. 다만 인하가 이미 예상에 다 반영돼 있었다면 "이제 다 왔다"는 차익실현 매물이 나와 오히려 밀릴 수 있습니다.'},
+  {id:'rate-hold-hawk', tag:'#금리', src:'연합인포맥스', pUp:.32, up:[3,7], dn:[-5,-10],
+   head:'금리 동결… 총재 "인하 시기상조"',
+   body:'매파적 한마디에 장중 금리가 급반등. "연내 인하" 기대가 꺾이며 성장주엔 찬바람이 붑니다.',
+   explain:'금리를 내리지 않고 "인하 시기상조"라고 하면 할인율이 낮아지지 않아, 이익이 먼 미래에 몰린 고평가 성장주부터 매물이 나옵니다. 다만 시장이 더 매파적일 것을 미리 각오했다면 "생각보다 덜 매파적"이라며 안도 매수가 붙는 예외가 있습니다.'},
+  {id:'cpi-miss-low', tag:'#물가', src:'통계청', pUp:.70, up:[5,11], dn:[-4,-8],
+   head:'소비자물가 2.1%… 예상치 2.5% 하회',
+   body:'2%대 진입에 인하 기대가 다시 점화. 위험자산 선호가 살아납니다.',
+   explain:'물가가 예상보다 낮으면 금리 인하 기대가 살아나 할인율이 내려가고, 그만큼 주식의 값어치가 올라갑니다. 예외는 물가 둔화가 경기 침체의 신호로 읽힐 때로, 그때는 "팔 물가"로 여겨져 하락합니다.'},
+  {id:'cpi-rebound', tag:'#물가', src:'블룸버그', pUp:.27, up:[4,8], dn:[-6,-11],
+   head:'물가 3.2% "깜짝 반등"… 인하 물 건너가나',
+   body:'물가가 다시 고개를 들자 "연내 인하 없다"는 관측이 힘을 받습니다.',
+   explain:'물가가 다시 오르면 "연내 인하 없다"는 관측이 힘을 받아 시장 금리가 오르고, 할인율이 높아진 만큼 주가는 눌립니다. 다만 물가 상승이 원자재·수출 호황에서 온 것이라면 기업 실적 기대가 그 부담을 덮어 오르는 예외가 있습니다.'},
+  {id:'us10y-49', tag:'#채권', src:'로이터', pUp:.29, up:[4,9], dn:[-6,-12],
+   head:'미 10년물 4.9% 돌파… "긴축의 역습"',
+   body:'글로벌 금리 상승에 할인율 압박. 고밸류 성장주부터 흔들립니다.',
+   explain:'세계 장기금리가 오르면 모든 자산의 할인율이 함께 올라, 이익이 먼 미래에 몰린 성장주가 가장 크게 눌립니다. 예외는 은행처럼 예대마진이 커지는 금융주로, 같은 뉴스가 이익이 되어 오르기도 합니다.'},
+  {id:'nvidia-earnings', tag:'#반도체', src:'CNBC', pUp:.70, up:[8,16], dn:[-7,-14],
+   head:'엔비디아 어닝 서프라이즈… 시간외 8% 급등',
+   body:'데이터센터 매출이 두 배로. 시간외에서 이미 8%가 뛰었습니다.',
+   explain:'반도체 대장주의 실적이 예상을 크게 넘으면 같은 업종의 실적 기대까지 함께 올라 업종 전체가 뛰고, 시간외 급등이 다음 날 시가에 반영됩니다. 다만 "이미 다 아는 호재"였으면 발표 직후 차익실현으로 밀리는 예외가 있습니다.'},
+  {id:'chip-export-control', tag:'#반도체', src:'산업통상부', pUp:.23, up:[5,10], dn:[-9,-16],
+   head:'미, 中 반도체 장비 추가 수출통제',
+   body:'장비·소재 수출길이 막히면 국내 반도체 밸류체인도 직격탄을 맞습니다.',
+   explain:'장비·소재 수출이 막히면 국내 반도체 기업의 증설과 매출 계획이 줄어 실적 전망이 낮아집니다. 다만 "중국을 막으면 우리가 반사이익"이라는 시각이 커질 때는 메모리 가격 상승 기대로 오르는 예외가 나옵니다.'},
+  {id:'tesla-fsd-china', tag:'#전기차', src:'머니투데이', pUp:.62, up:[9,18], dn:[-8,-15],
+   head:'中, 테슬라 완전자율주행(FSD) 전면 승인',
+   body:'규제가 풀린 중국 시장. 자율주행 관련주까지 온기가 번집니다.',
+   explain:'규제가 풀리면 그동안 막혀 있던 시장에서 새 매출이 생기고, 자율주행 부품·소프트웨어 기업까지 수주 기대가 붙습니다. 다만 승인만으로 실제 판매가 늘기까지 시간이 걸리면 "재료 소멸"로 되돌려지는 예외가 있습니다.'},
+  {id:'tesla-recall', tag:'#전기차', src:'로이터', pUp:.30, up:[5,11], dn:[-8,-15],
+   head:'테슬라 120만 대 리콜… "소프트웨어 결함"',
+   body:'대규모 리콜에 비용 충당금 우려가 커집니다. 시간외에서 매물이 나옵니다.',
+   explain:'대규모 리콜은 수리비·충당금으로 당장의 비용을 늘리고, 브랜드 신뢰가 상해 판매까지 줄일 수 있습니다. 다만 소프트웨어 수정으로 끝나는 리콜이면 비용이 작아 "생각보다 가볍다"는 반등이 나오는 예외가 있습니다.'},
+  {id:'samsung-buyback', tag:'#삼성', src:'한국거래소', pUp:.67, up:[5,10], dn:[-4,-8],
+   head:'삼성전자, 10조 원 자사주 소각 발표',
+   body:'유통주식의 3%를 태웁니다. "주주환원" 기대가 다시 뜨겁습니다.',
+   explain:'회사가 자기 주식을 사서 없애면 유통 주식 수가 줄어 주당 이익이 커지고, 주주환원 의지가 확인돼 기관 매수가 붙습니다. 다만 그 재원을 설비투자에서 빼앗는다는 우려가 나오면 "성장이 멈춘다"며 되돌려지기도 합니다.'},
+  {id:'samsung-strike', tag:'#삼성', src:'연합뉴스', pUp:.32, up:[4,9], dn:[-6,-11],
+   head:'삼성전자 첫 총파업… "HBM 라인 멈춘다"',
+   body:'생산 차질 우려에 투자심리가 위축됩니다. 협상 장기화 가능성도 거론됩니다.',
+   explain:'생산 라인이 멈추면 공급이 줄어 납기와 매출에 차질이 나고, 경쟁이 치열한 제품은 고객이 다른 회사로 옮겨갈 위험까지 생깁니다. 다만 파업이 짧은 협상으로 끝날 것이란 전망이 우세하면 낙폭은 제한되는 예외가 있습니다.'},
+  {id:'hynix-hbm4', tag:'#HBM', src:'전자신문', pUp:.71, up:[7,14], dn:[-6,-12],
+   head:'SK하이닉스, HBM4 12단 빅테크 전량 수주',
+   body:'"독점적 지위 재확인"이라는 평가. 목표가 줄줄이 상향됩니다.',
+   explain:'대형 고객의 물량을 독점하면 앞으로 몇 년치 매출이 확정되고, 목표주가 상향이 이어져 기관 매수가 몰립니다. 다만 증설 경쟁으로 공급이 늘면 가격이 내려갈 수 있어 "수주는 호재, 마진은 변수"라는 반론이 나오는 예외가 있습니다.'},
+  {id:'dividend-up', tag:'#배당', src:'금융감독원', pUp:.68, up:[4,9], dn:[-3,-7],
+   head:'깜짝 배당 확대… 주주환원 4조 원',
+   body:'배당성향 40%. 배당주로 자금이 몰리며 지수 하단을 받칩니다.',
+   explain:'배당이 늘면 주식을 들고 있는 것만으로 현금이 들어와, 예금·채권보다 매력이 커져 배당주에 자금이 몰립니다. 다만 배당 재원이 일회성 이익이라면 "내년엔 못 준다"는 우려로 오히려 팔리는 예외가 있습니다.'},
+  {id:'ipo-ttasang', tag:'#IPO', src:'아이뉴스24', pUp:.60, up:[6,12], dn:[-5,-10],
+   head:'대형 IPO 첫날 "따상"… 공모주 광풍 재점화',
+   body:'공모주 시장에 다시 열기가 붙었습니다. 유동성이 증시로 흘러듭니다.',
+   explain:'공모주가 크게 오르면 "새 주식으로 돈을 벌 수 있다"는 기대가 커져 대기자금이 증시로 들어옵니다. 다만 공모주 열기가 과열되면 기존 주식에서 자금을 빼가는 "유동성 빨대"가 되어, 지수는 오히려 눌리는 예외가 있습니다.'},
+  {id:'short-selling-resume', tag:'#공매도', src:'한국거래소', pUp:.34, up:[4,9], dn:[-7,-13],
+   head:'내일부터 전 종목 공매도 전면 재개',
+   body:'공매도 재개 첫날. 프로그램 매물이 쏟아질 수 있다는 경계감이 큽니다.',
+   explain:'공매도가 다시 열리면 하락에 베팅하는 매물과 프로그램 매도가 늘어 수급이 무거워집니다. 다만 공매도 잔고가 많던 종목은 빌린 주식을 되사는 "숏커버링" 매수로 오히려 급등하는 예외가 나옵니다.'},
+  {id:'foreign-buy-1t', tag:'#수급', src:'연합인포맥스', pUp:.68, up:[5,10], dn:[-4,-8],
+   head:'외국인, 코스피 1조 원 "사자"… 4일째 순매수',
+   body:'외국인이 4일 연속 매수 우위. 환율도 안정을 찾습니다.',
+   explain:'외국인 매수는 규모가 커서 지수 자체를 끌어올리고, 환율까지 안정되면 위험자산 선호가 더 강해집니다. 다만 매수세가 선물·ETF 같은 단기 자금이면 하루 이틀 만에 방향을 바꾸는 예외가 있습니다.'},
+  {id:'foreign-sell-2t', tag:'#수급', src:'연합인포맥스', pUp:.27, up:[4,8], dn:[-6,-12],
+   head:'외국인 "팔자" 2조 원… 환율도 출렁',
+   body:'2조 원 순매도에 지수와 환율이 함께 흔들립니다. "팔자"가 길어지는 모습.',
+   explain:'외국인이 대량으로 팔면 지수와 환율이 함께 흔들리고, 원화 약세가 다시 외국인 이탈을 부르는 악순환이 생깁니다. 다만 환율이 충분히 오르면 수출주에 저가 매수세가 들어와 지수가 버티는 예외가 있습니다.'},
+  {id:'fx-1450', tag:'#환율', src:'서울외환시장', pUp:.43, up:[5,10], dn:[-5,-10],
+   head:'원·달러 1,450원 돌파… 수출주만 웃는다',
+   body:'환율 1,450원. 수출주엔 호재, 내수·항공엔 부담. 방향이 갈리는 장세입니다.',
+   explain:'원화 가치가 떨어지면 달러로 받는 수출 기업의 원화 환산 매출이 늘어 수출주에 유리합니다. 반대로 원재료를 달러로 사오는 내수·항공·정유는 원가 부담이 커져, 지수 전체로는 방향이 갈리는 예외가 됩니다.'},
+  {id:'oil-mideast', tag:'#유가', src:'블룸버그', pUp:.34, up:[5,10], dn:[-6,-12],
+   head:'중동 긴장에 WTI 8% 폭등',
+   body:'정유주는 웃고 운송주는 울상. 원가 부담에 지수는 무거워집니다.',
+   explain:'유가가 뛰면 정유·에너지 기업의 판매 단가가 올라 이익이 늘지만, 운송·화학은 원가가 올라 지수 전체에는 부담입니다. 다만 유가 급등이 경기 호황에서 온 것이라면 에너지주 중심으로 지수가 오르는 예외가 있습니다.'},
+  {id:'oil-slump', tag:'#유가', src:'로이터', pUp:.47, up:[5,10], dn:[-5,-10],
+   head:'수요 우려에 WTI 8% 폭락… 항공주 반사이익',
+   body:'유가 폭락에 항공·운송주는 반사이익. 정유주는 고개를 숙입니다.',
+   explain:'유가가 떨어지면 항공·운송·화학의 원가가 내려 이익이 늘고, 소비 여력이 커져 내수주도 좋아집니다. 다만 수요 둔화가 원인이라면 "경기 침체" 신호로 읽혀 지수가 함께 밀리는 예외가 있습니다.'},
+  {id:'china-stimulus', tag:'#중국', src:'신화통신', pUp:.66, up:[6,12], dn:[-5,-10],
+   head:'중국, 5조 위안 경기부양책 전격 발표',
+   body:'대규모 부양책에 원자재·소재 업종으로 온기가 번집니다.',
+   explain:'중국이 돈을 풀어 건설·소비를 키우면 원자재·소재·화장품처럼 중국 매출 비중이 큰 업종의 수요가 늘어납니다. 다만 부양책이 이미 예고됐던 수준이면 발표 직후 차익실현이 나오는 예외가 있습니다.'},
+  {id:'china-default', tag:'#중국', src:'블룸버그', pUp:.25, up:[5,10], dn:[-7,-13],
+   head:'中 대형 건설사 디폴트… 부동산 위기 재점화',
+   body:'또 터진 부동산 디폴트. 리스크 오프에 안전자산으로 자금이 이동합니다.',
+   explain:'부동산 위기가 다시 터지면 중국 관련 매출이 줄고, 위험을 피하려는 돈이 안전자산으로 빠져나갑니다. 다만 "이번엔 정부가 막는다"는 기대가 크면 관련주가 오히려 반등하는 예외가 있습니다.'},
+  {id:'trade-deal', tag:'#무역', src:'로이터', pUp:.70, up:[7,13], dn:[-6,-12],
+   head:'미중 무역협상 극적 타결… 관세 3개월 유예',
+   body:'관세 3개월 유예. 무역갈등 완화 기대에 위험자산 랠리가 펼쳐집니다.',
+   explain:'관세가 유예되면 수출 물량과 마진이 회복되고, 공급망 불안이 줄어 위험자산 선호가 살아납니다. 다만 유예가 "3개월 뒤 다시 협상"이라면 기대가 오래가지 못해 되돌려지는 예외가 있습니다.'},
+  {id:'tariff-25', tag:'#관세', src:'연합뉴스', pUp:.22, up:[5,10], dn:[-8,-16],
+   head:'미, 한국산에 상호관세 25% 재부과',
+   body:'수출주 직격탄에 지수가 급락합니다. 환율은 반대로 튑니다.',
+   explain:'관세가 붙으면 같은 물건을 더 비싸게 팔아야 해 미국 내 판매가 줄고, 그만큼 수출 기업의 이익이 깎입니다. 다만 환율이 함께 오르면 원화 환산 매출이 일부 상쇄돼 낙폭이 줄어드는 예외가 있습니다.'},
+  {id:'powell-dovish', tag:'#연준', src:'CNBC', pUp:.70, up:[6,12], dn:[-5,-10],
+   head:'파월 "금리 인하 여지 충분"… 시장 환호',
+   body:'비둘기파 발언에 성장주 랠리가 재점화됩니다. 달러는 약세로.',
+   explain:'연준이 금리를 내릴 여지를 시사하면 달러가 약해지고 할인율이 낮아져, 신흥국 증시와 성장주로 글로벌 자금이 몰립니다. 다만 인하가 경기 둔화 때문에 나온 것이라면 "나쁜 인하"로 읽혀 하락하는 예외가 있습니다.'},
+  {id:'dot-hawk', tag:'#연준', src:'블룸버그', pUp:.30, up:[5,10], dn:[-6,-12],
+   head:'점도표 상향… "더 오래 긴축" 시사',
+   body:'"더 오래 긴축"에 금리 민감주부터 매물이 나옵니다.',
+   explain:'금리를 더 오래 높게 유지하면 할인율이 내려가지 않고, 이자 비용이 큰 기업과 성장주부터 매물이 나옵니다. 다만 물가가 잡히는 신호로도 읽히면 "긴축의 끝이 보인다"며 반등하는 예외가 있습니다.'},
+  {id:'bank-profit', tag:'#은행', src:'금융감독원', pUp:.64, up:[5,10], dn:[-4,-8],
+   head:'4대 은행 순익 사상 최대… 이자마진 "好好"',
+   body:'이자마진 개선에 순익이 사상 최대. 은행주에 "사자"가 몰립니다.',
+   explain:'예대마진이 벌어지면 은행의 이자이익이 늘고, 대손 비용이 줄면 순익이 커져 배당·자사주 여력까지 생깁니다. 다만 그 이자이익이 경기 둔화 속 대출 부실에서 온 것이면 "곧 충당금" 우려로 눌리는 예외가 있습니다.'},
+  {id:'bank-run', tag:'#은행', src:'연합뉴스', pUp:.25, up:[5,10], dn:[-8,-15],
+   head:'○○은행 "뱅크런" 루머… 당국 긴급 조사',
+   body:'예금 이탈 조짐에 당국이 긴급 진화에 나섰습니다. 금융주 전반이 흔들립니다.',
+   explain:'예금 인출이 시작되면 은행은 유동성을 확보하느라 자산을 헐값에 팔아야 하고, 한 번 깨진 신뢰는 회복이 느립니다. 다만 당국이 즉시 진화하고 예금자 보호가 확인되면 낙폭이 빠르게 되돌려지는 예외가 있습니다.'},
+  {id:'btc-200m', tag:'#코인', src:'코인데스크', pUp:.62, up:[10,20], dn:[-9,-18],
+   head:'비트코인 2억 원 돌파… "디지털 금" 재조명',
+   body:'비트코인 2억 원 돌파. 관련주까지 동반 급등하며 위험선호가 극에 달합니다.',
+   explain:'위험자산 선호가 극에 달하면 코인 관련주와 성장주까지 함께 뛰고, "디지털 금"이라는 이야기가 자금을 끌어옵니다. 다만 코인은 변동성이 커서 하루 만에 급반락하는 일이 많아, 추격 매수는 예외적으로 위험합니다.'},
+  {id:'btc-liquidation', tag:'#코인', src:'코인데스크', pUp:.28, up:[8,16], dn:[-9,-18],
+   head:'레버리지 청산 1조… 비트코인 12% 급락',
+   body:'청산 도미노에 위험자산 전반으로 매물이 쏟아집니다.',
+   explain:'레버리지 청산이 연쇄로 터지면 코인뿐 아니라 위험자산 전체에서 돈이 빠져나갑니다. 다만 청산이 끝나고 저가 매수가 들어오면 "과매도 반등"이 나오는 예외가 있습니다.'},
+  {id:'msci-developed', tag:'#지수', src:'MSCI', pUp:.72, up:[6,12], dn:[-5,-10],
+   head:'한국 증시, MSCI 선진국 편입 확정',
+   body:'패시브 자금 유입 기대가 폭발합니다. 외국인 매수세가 몰립니다.',
+   explain:'선진국 지수에 편입되면 그 지수를 따라 사는 글로벌 패시브 자금이 기계적으로 사들여 수급이 구조적으로 좋아집니다. 다만 편입 기대가 이미 주가에 반영됐다면 "재료 소멸"로 발표 후 차익실현이 나오는 예외가 있습니다.'},
+  {id:'futures-expiry', tag:'#선물', src:'한국거래소', pUp:.45, up:[6,14], dn:[-7,-15],
+   head:'선물옵션 동시만기… 프로그램 매매 폭주',
+   body:'동시만기일 프로그램 매매 폭주. 방향성 없는 급변동 장세입니다.',
+   explain:'만기일에는 프로그램 매매와 롤오버가 몰려 수급이 한쪽으로 쏠리며 지수가 급하게 흔들립니다. 특별한 재료가 없어도 위아래로 크게 출렁이기 때문에, 이 날은 방향을 맞히기 어려운 예외적인 장세입니다.'},
+  {id:'earnings-shock-60', tag:'#실적', src:'전자공시', pUp:.30, up:[5,10], dn:[-7,-13],
+   head:'3분기 영업익 60% 감소… "바닥은 없다"',
+   body:'어닝쇼크에 "바닥은 아직"이라는 분석이 지배적입니다.',
+   explain:'이익이 크게 줄면 주가의 근거인 실적이 무너져 목표주가와 투자 의견이 줄줄이 내려갑니다. 다만 이번 분기가 바닥이라는 신호(수주·가격 반등)가 함께 나오면 바닥 매수세가 붙어 오르는 예외가 있습니다.'},
+  {id:'sell-on-news', tag:'#실적', src:'머니투데이', pUp:.30, up:[4,8], dn:[-5,-11],
+   head:'실적은 최고인데 주가는 -5%… "재료 소멸"',
+   body:'최고 실적에도 차익실현 매물. "재료 소멸"이라는 말이 나옵니다.',
+   explain:'실적이 좋아도 그 기대가 이미 주가에 반영됐다면, 발표는 "팔 기회"가 되어 차익실현 매물이 나옵니다. 다만 다음 분기 가이던스가 더 좋으면 "재료 소멸"은 짧게 끝나고 반등하는 예외가 있습니다.'},
+  {id:'ma-premium', tag:'#M&A', src:'로이터', pUp:.67, up:[8,16], dn:[-7,-14],
+   head:'○○, 대규모 M&A 발표… 인수 프리미엄 40%',
+   body:'인수 프리미엄 40%. 피인수 기업은 급등, 인수자는 부담을 안습니다.',
+   explain:'인수 대상 기업은 프리미엄을 받아 급등하고, 시장 전체로는 M&A가 늘어난다는 기대가 붙습니다. 다만 인수하는 쪽은 인수 대금과 부채 부담을 안게 되어, 같은 뉴스에도 종목별로 방향이 갈리는 예외가 생깁니다.'},
+  {id:'chairman-warrant', tag:'#리스크', src:'연합뉴스', pUp:.24, up:[5,10], dn:[-8,-15],
+   head:'○○ 회장 구속영장… 지배구조 공백 우려',
+   body:'그룹주 전반이 흔들립니다. 사법 리스크가 투자심리를 눌러앉힙니다.',
+   explain:'오너 리스크가 커지면 투자와 의사결정이 멈추고 지배구조의 불확실성이 커져 그룹주 전체가 할인됩니다. 다만 영장이 기각되면 "불확실성 해소"로 급반등하는 예외가 있습니다.'},
+  {id:'bio-success', tag:'#바이오', src:'임상공시', pUp:.55, up:[15,35], dn:[-12,-25],
+   head:'임상 3상 성공률 98%… "기적의 신약"',
+   body:'"기적의 신약"에 매수 폭주. 상한가 행렬이 이어집니다.',
+   explain:'임상 성공은 수천억 원대 매출이 열리는 사건이라 주가가 몇 배씩 뛰고, 같은 질환 관련주까지 동반 급등합니다. 다만 기대가 지나치게 앞서 있던 종목은 발표 직후 차익실현으로 급락하는 예외가 있습니다.'},
+  {id:'bio-fail', tag:'#바이오', src:'임상공시', pUp:.18, up:[10,20], dn:[-15,-30], wild:true,
+   head:'3상 1차 평가변수 미달… 주주들 "패닉 셀"',
+   body:'1차 평가변수 미달. 주주들 "패닉 셀"에 하한가로 직행합니다.',
+   explain:'임상 실패는 그 신약의 가치가 사실상 0이 된다는 뜻이라 투자금이 한 번에 사라지고, 하한가까지 매물이 쏟아집니다. 다만 다른 파이프라인이 있거나 재시험 계획이 나오면 낙폭이 줄어드는 예외가 있습니다.'},
+  {id:'ev-subsidy', tag:'#전기차', src:'산업부', pUp:.65, up:[8,15], dn:[-7,-13],
+   head:'내년 전기차 보조금 100% 복원',
+   body:'보조금 100% 복원에 2차전지·완성차가 동반 강세를 보입니다.',
+   explain:'보조금이 돌아오면 소비자가 실제로 내는 가격이 내려 수요가 살아나고, 완성차·배터리·부품까지 수주 기대가 붙습니다. 다만 보조금에 "국산 부품 비율" 같은 조건이 달리면 수혜 업종이 갈려 예상과 다른 흐름이 나오는 예외가 있습니다.'},
+  {id:'fed-hike-hawk', tag:'#연준', src:'CNBC', pUp:.30, up:[5,10], dn:[-7,-13],
+   head:'연준 위원 "추가 인상 필요"… 시장 경직',
+   body:'"추가 인상 필요" 발언에 금리 민감주 매물이 쏟아집니다.',
+   explain:'금리를 더 올리면 할인율이 높아지고 이자 부담이 커져, 빚이 많고 밸류에이션이 높은 기업부터 매물이 나옵니다. 다만 그 발언이 소수 위원의 의견에 그치면 "이미 알던 얘기"라 낙폭이 제한되는 예외가 있습니다.'},
+  {id:'low-volume', tag:'#관망', src:'한국거래소', pUp:.50, up:[1,2.5], dn:[-1,-2.5],
+   head:'거래대금 연중 최저… "눈치보기 장세"',
+   body:'어느 쪽도 확신이 없는 장. 방향성 없는 눈치보기가 이어집니다.',
+   explain:'사는 사람도 파는 사람도 없으면 적은 물량에도 가격이 크게 출렁이고, 방향성은 예측하기 어려워집니다. 재료가 없어 호재·악재가 모두 희석되는 눈치보기 장세라 등락 폭 자체가 작아지는데, 다만 장중 예상 밖의 수급(외국인 선물 매도 등)이 들어오면 방향이 갑자기 갈리는 예외가 있습니다.'},
+  {id:'index-flat', tag:'#관망', src:'연합인포맥스', pUp:.50, up:[1.5,3], dn:[-1.5,-3],
+   head:'지수 옆걸음… 숨 고르기 장세',
+   body:'재료도 없다. 오늘은 쉬어가는 날이라는 분석이 우세합니다.',
+   explain:'재료가 소진되면 매수와 매도가 팽팽히 맞서 지수가 제자리에서 숨을 고릅니다. 이런 날은 어느 쪽을 골라도 등락이 작아 손익도 거의 나지 않는 것이 정상이고, 다만 작은 수급만으로도 방향이 한쪽으로 쏠리는 예외가 있어 결과가 갈리기도 합니다.'},
+  {id:'rights-issue', tag:'#증자', src:'전자공시', pUp:.22, up:[4,9], dn:[-7,-14],
+   head:'○○, 1.5조 원 유상증자 "깜짝" 결정',
+   body:'주주가치 희석 우려에 매물이 출회됩니다. "이럴 거면 왜"라는 반응.',
+   explain:'새 주식을 찍어 팔면 주식 수가 늘어 기존 주주의 지분 가치가 희석되고, 그 물량이 시장에 풀려 매물 부담이 생깁니다. 다만 조달한 돈이 확실한 성장 투자(공장·인수)라면 "희석보다 성장"으로 읽혀 오르는 예외가 있습니다.'},
+  {id:'buyback-300b', tag:'#자사주', src:'한국거래소', pUp:.66, up:[6,12], dn:[-5,-10],
+   head:'○○, 3천억 자사주 매입·소각',
+   body:'주주환원 신뢰가 회복됩니다. 기관 매수세가 따라붙습니다.',
+   explain:'회사가 자기 주식을 사서 없애면 주식 수가 줄어 주당 가치가 올라가고, 경영진의 자신감 신호로 기관 매수가 따라붙습니다. 다만 매입 규모가 작거나 실적이 나빠지면 그 효과는 며칠 만에 사라지는 예외가 있습니다.'},
+  /* ── v4 신규 52종: 금리·환율·반도체·국내증시·채권·부동산·연금세제·원자재 ── */
+  {id:'fomc-bigcut', tag:'#연준', src:'CNBC', pUp:.68, up:[7,13], dn:[-6,-11],
+   head:'연준, 0.5%p \'빅컷\'… "경착륙은 없다"',
+   body:'예상을 웃도는 빅컷. 위험자산 랠리와 달러 약세가 동시에 나타납니다.',
+   explain:'금리를 한 번에 크게 내리면 자금 조달 비용과 할인율이 빠르게 낮아져 주식·채권이 함께 오르고, 달러 약세로 신흥국 증시에 외국인 자금이 들어옵니다. 다만 빅컷이 "경기가 이미 나쁘다"는 신호로 읽히면, 안도 랠리가 하루 만에 되돌려지는 예외가 있습니다.'},
+  {id:'han-dovish', tag:'#금리', src:'한국은행', pUp:.62, up:[4,9], dn:[-4,-8],
+   head:'한은 총재 "물가 안정 확인되면 인하"',
+   body:'비둘기파 발언에 연내 인하 기대가 살아납니다. 채권 금리는 하락.',
+   explain:'인하 기대만으로도 시장 금리가 먼저 내려가, 빚이 많은 기업과 성장주의 할인율 부담이 줄어듭니다. 다만 총재가 "확인되면"이라는 조건을 붙였을 뿐이라, 다음 물가 지표가 나쁘면 기대가 하루 만에 꺾이는 예외가 있습니다.'},
+  {id:'cloud-earnings', tag:'#실적', src:'CNBC', pUp:.66, up:[6,12], dn:[-6,-11],
+   head:'MS·구글 클라우드 실적 \'깜짝\'… AI 투자 확대',
+   body:'클라우드 매출이 예상을 넘고, 내년 AI 설비투자까지 상향했습니다.',
+   explain:'클라우드 매출과 설비투자 확대는 AI 서버·메모리·전력설비까지 이어지는 공급망 전체의 수주를 키웁니다. 다만 설비투자가 늘어도 감가상각비가 먼저 쌓이면, 이익은 나중에 오고 주가는 잠시 눌리는 예외가 있습니다.'},
+  {id:'tsmc-guide', tag:'#반도체', src:'블룸버그', pUp:.65, up:[6,12], dn:[-6,-11],
+   head:'TSMC, 실적·가이던스 동시 상향… "AI 수요 폭발"',
+   body:'파운드리 가동률이 꽉 찼습니다. 국내 장비·소재주까지 온기가 번집니다.',
+   explain:'파운드리 대장의 가이던스 상향은 AI 칩 주문이 실제로 늘고 있다는 뜻이라, 장비·소재·후공정 기업의 수주 전망까지 함께 올라갑니다. 다만 상향 폭이 이미 시장 기대치에 들어 있었다면 "예상대로"라며 차익실현이 나오는 예외가 있습니다.'},
+  {id:'valueup-tax', tag:'#밸류업', src:'기획재정부', pUp:.63, up:[5,10], dn:[-5,-10],
+   head:'정부, 배당소득 분리과세 추진… "밸류업 가속"',
+   body:'배당에 붙는 세금 부담이 줄어듭니다. 저PBR 금융·지주주가 들썩입니다.',
+   explain:'배당소득을 금융소득 종합과세에서 떼어내면 고배당주의 세후 수익이 커져, 연금·외국인 자금이 배당주로 이동합니다. 다만 법 개정이 국회를 통과해야 하는 사안이라, 논의만 진전되고 표결이 미뤄지면 기대가 식는 예외가 있습니다.'},
+  {id:'kospi-3000', tag:'#지수', src:'한국거래소', pUp:.66, up:[6,12], dn:[-6,-11],
+   head:'코스피 3,000 첫 돌파… "새 역사"',
+   body:'지수 3,000선 안착. 개인·외국인 동반 매수에 거래대금도 폭증했습니다.',
+   explain:'지수가 사상 최고를 뚫으면 그동안 관망하던 자금이 뒤늦게 들어오는 추세 추종 매수가 붙어 상승이 증폭됩니다. 다만 신고가 부근에서는 차익실현 욕구도 커서, 하루 만에 급하게 되돌려지는 예외가 있습니다.'},
+  {id:'wgbi', tag:'#채권', src:'기획재정부', pUp:.64, up:[5,10], dn:[-5,-10],
+   head:'한국, WGBI 채권지수 편입 확정',
+   body:'글로벌 채권 펀드의 기계적 매수 기대. 원화와 국채가 함께 강해집니다.',
+   explain:'세계 채권지수에 편입되면 그 지수를 추종하는 펀드가 정해진 비중만큼 국채를 사야 해, 수급이 몇 년간 구조적으로 좋아집니다. 다만 실제 자금 유입은 몇 달에 걸쳐 나뉘어 들어와, 발표 당일 급등 뒤 숨 고르기가 나오는 예외가 있습니다.'},
+  {id:'nps-buy', tag:'#수급', src:'연합인포맥스', pUp:.62, up:[3,7], dn:[-3,-7],
+   head:'국민연금, 국내주식 비중 5%p 확대',
+   body:'연기금의 매수 여력이 커집니다. 대형주 중심으로 수급 기대가 붙습니다.',
+   explain:'연기금이 목표 비중을 올리면 매월 정해진 금액이 시장에 꾸준히 들어와 지수 하단을 받칩니다. 다만 목표 비중 변경이 서서히 집행되는 데다, 시장이 약세면 "연기금이 다 산다"는 기대가 오히려 역효과를 내는 예외가 있습니다.'},
+  {id:'btc-etf', tag:'#코인', src:'코인데스크', pUp:.60, up:[10,20], dn:[-9,-18],
+   head:'미 SEC, 비트코인 현물 ETF 승인',
+   body:'기관 자금의 코인 진입 길이 열렸습니다. 관련주가 일제히 급등합니다.',
+   explain:'현물 ETF가 승인되면 연기금·보험처럼 직접 코인을 살 수 없던 기관이 ETF로 편하게 담을 수 있어, 수요가 구조적으로 늘어납니다. 다만 승인이 이미 몇 달째 예고돼 왔다면 "재료 소멸"로 발표 직후 매물이 나오는 예외가 있습니다.'},
+  {id:'copper-high', tag:'#원자재', src:'로이터', pUp:.60, up:[5,11], dn:[-5,-10],
+   head:'구리값 사상 최고… "경기 회복 신호"',
+   body:'구리가 경기 바로미터로 불리는 이유가 다시 확인됩니다. 소재주 강세.',
+   explain:'구리는 건설·전기차·전력망에 모두 들어가, 경기가 살아나면 가장 먼저 수요가 늘어나는 원자재입니다. 다만 이번 상승이 공급 차질(광산 파업 등) 때문이라면 경기 회복이 아니라 원가 부담으로 읽혀, 소재주 외에는 눌리는 예외가 있습니다.'},
+  {id:'china-gdp', tag:'#중국', src:'신화통신', pUp:.64, up:[5,11], dn:[-5,-10],
+   head:'중국 3분기 GDP 5.2%… 예상 상회',
+   body:'부양책 효과가 숫자로 확인됐습니다. 중국 매출 비중 높은 업종이 강세.',
+   explain:'중국 성장률이 예상을 넘으면 화장품·소재·기계처럼 중국 매출 비중이 큰 기업의 실적 전망이 올라갑니다. 다만 성장이 수출이 아니라 정부 투자에서 나온 것이라면, 민간 소비 회복은 아직 아니라는 반론이 붙는 예외가 있습니다.'},
+  {id:'chip-export', tag:'#수출', src:'산업통상부', pUp:.68, up:[5,11], dn:[-5,-10],
+   head:'반도체 수출 20% 증가… 무역흑자 6개월째',
+   body:'수출이 견조합니다. 제조업 가동률과 기업 실적 기대가 함께 올라갑니다.',
+   explain:'반도체 수출은 한국 수출의 큰 축이라, 늘면 무역수지·성장률·기업 이익 전망이 한꺼번에 좋아집니다. 다만 증가분이 단가 상승이 아니라 물량 밀어내기에서 온 것이라면, 다음 달 가격 하락으로 이어지는 예외가 있습니다.'},
+  {id:'isa-expand', tag:'#절세', src:'금융위원회', pUp:.61, up:[4,9], dn:[-4,-8],
+   head:'ISA 납입한도 5천만 원으로 확대',
+   body:'절세 계좌에 넣을 돈이 늘어납니다. 증권사·운용사 수혜 기대.',
+   explain:'절세 계좌의 한도가 커지면 같은 세금으로 더 많은 투자를 할 수 있어, 개인 자금이 증시와 펀드로 유입됩니다. 다만 한도가 늘어도 당장 넣을 여윳돈이 없으면 효과가 몇 년에 걸쳐 나타나, 발표 당일 반응이 제한되는 예외가 있습니다.'},
+  {id:'ai-capex', tag:'#AI', src:'블룸버그', pUp:.63, up:[6,13], dn:[-6,-12],
+   head:'오픈AI, 100조 원 투자 유치… 국내 AI 인프라 수주',
+   body:'데이터센터 건설 발주가 국내 기업으로. 전력·냉각·서버주가 달립니다.',
+   explain:'AI 데이터센터는 전력·냉각·네트워크 장비를 대량으로 쓰기 때문에, 투자 유치 소식이 곧 국내 장비 기업의 수주로 이어집니다. 다만 계약이 아직 협상 단계라면, 최종 발주 규모가 줄어들며 기대가 되돌려지는 예외가 있습니다.'},
+  {id:'china-lpr', tag:'#중국', src:'로이터', pUp:.62, up:[5,10], dn:[-5,-10],
+   head:'중국, 대출우대금리(LPR) 10bp 인하',
+   body:'대출 금리를 낮춰 부동산·소비를 살립니다. 원자재 수요 기대가 살아납니다.',
+   explain:'중국이 대출 기준금리를 내리면 주택 구입과 기업 투자 비용이 줄어, 철강·화학·소재 수요가 살아납니다. 다만 인하 폭이 시장 기대(20~30bp)에 못 미치면 "이 정도로는 부족하다"며 오히려 실망 매물이 나오는 예외가 있습니다.'},
+  {id:'memory-price', tag:'#반도체', src:'트렌드포스', pUp:.68, up:[6,12], dn:[-6,-11],
+   head:'D램 고정가 4개월 연속 상승… "공급 부족"',
+   body:'메모리 가격이 오르면 그대로 이익이 됩니다. 삼성·하이닉스 목표가 줄상향.',
+   explain:'메모리는 가격이 오르면 원가가 그대로인 채 판가만 올라 이익 증가 폭이 가격 상승 폭보다 커집니다. 다만 가격 급등이 고객사의 재고 쌓기 때문이라면, 재고가 차는 순간 주문이 끊기며 급락하는 예외가 있습니다.'},
+  {id:'shipbuilding', tag:'#조선', src:'산업통상부', pUp:.64, up:[5,11], dn:[-5,-10],
+   head:'국내 조선 3사, 3년치 일감 확보… "슈퍼 사이클"',
+   body:'선가가 오르는데 일감까지 찼습니다. 조선·기자재주가 동반 강세입니다.',
+   explain:'수주잔고가 3년치 쌓이면 앞으로의 매출이 사실상 확정되고, 선가 상승분이 반영되면 마진까지 좋아집니다. 다만 인건비와 후판 가격이 함께 오르면 "일감은 많은데 남는 게 없다"는 우려로 눌리는 예외가 있습니다.'},
+  {id:'defense-export', tag:'#방산', src:'방위사업청', pUp:.66, up:[6,12], dn:[-6,-11],
+   head:'K-방산, 유럽에 10조 원 규모 추가 수주',
+   body:'대형 계약에 방산주가 일제히 뛰었습니다. 수주 잔고가 사상 최대입니다.',
+   explain:'방산은 한 번 수주하면 납기까지 수년간 매출이 나뉘어 들어와 실적의 가시성이 높습니다. 다만 계약이 정부 예산 승인에 걸려 있으면, 서명 전까지 일정이 미뤄지며 주가가 되돌려지는 예외가 있습니다.'},
+
+  {id:'boj-hike', tag:'#엔화', src:'니혼게이자이', pUp:.26, up:[5,10], dn:[-8,-15],
+   head:'일본은행, 금리 인상… 엔캐리 청산 시작',
+   body:'싼 엔화로 빌려 세계 자산에 투자하던 자금이 되돌아옵니다.',
+   explain:'금리가 낮은 엔화로 돈을 빌려 다른 나라 자산을 사던 엔캐리 거래가 청산되면, 그 자산을 팔아 엔화를 갚아야 해 전 세계 위험자산에 매물이 나옵니다. 다만 일본이 "추가 인상은 없다"고 선을 그으면, 청산이 짧게 끝나고 반등하는 예외가 있습니다.'},
+  {id:'us-downgrade', tag:'#신용', src:'로이터', pUp:.20, up:[5,10], dn:[-8,-15],
+   head:'미 신용등급 AA+로 강등… "재정 부채 우려"',
+   body:'세계 기축 통화국의 등급 강등. 금리와 달러가 함께 출렁입니다.',
+   explain:'국가 신용등급이 내려가면 그 나라 국채를 담보로 한 거래의 비용이 올라, 전 세계 조달 금리가 함께 뛰고 주식 할인율이 높아집니다. 다만 미국 국채는 위기 때 오히려 사는 최후의 안전자산이라, 강등에도 국채 금리가 내려가는 예외가 있습니다.'},
+  {id:'hy-spread', tag:'#회사채', src:'연합인포맥스', pUp:.28, up:[5,10], dn:[-6,-12],
+   head:'회사채 스프레드 급확대… "돈줄이 막혔다"',
+   body:'신용도 낮은 기업의 조달 금리가 급등합니다. 부동산 PF 우려도 재점화.',
+   explain:'회사채 금리와 국채 금리의 차이(스프레드)가 벌어지면 시장이 기업 부도를 더 걱정하기 시작했다는 뜻이라, 자금 조달이 어려워진 기업부터 주가가 눌립니다. 다만 확대가 부동산처럼 특정 업종에 국한되면, 다른 업종은 별 영향 없이 버티는 예외가 있습니다.'},
+  {id:'jgb-yield', tag:'#채권', src:'블룸버그', pUp:.26, up:[4,9], dn:[-6,-12],
+   head:'일본 10년물 국채 2% 돌파… 17년 만',
+   body:'세계 금리의 마지막 닻이 풀립니다. 글로벌 채권 금리가 동반 상승.',
+   explain:'일본은 오랫동안 금리를 눌러온 나라라, 그 국채 금리가 오르면 전 세계 자금의 기준점이 올라가 다른 나라 금리까지 끌어올립니다. 다만 일본 자금이 해외 채권에서 자국으로 돌아오는 성격이면, 우리 시장에는 외국인 매수로 나타나는 예외가 있습니다.'},
+  {id:'pf-crisis', tag:'#부동산', src:'금융감독원', pUp:.24, up:[5,10], dn:[-7,-13],
+   head:'부동산 PF 부실 2조 원… 저축은행 비상',
+   body:'브릿지론 만기가 몰립니다. 건설·금융주가 함께 흔들립니다.',
+   explain:'PF 부실은 건설사가 대출을 갚지 못하고 저축은행이 떠안는 구조라, 건설과 금융의 손실이 동시에 커집니다. 다만 정부가 사업장별로 정리를 지원하면 "한 번에 터지지 않는다"며 낙폭이 줄어드는 예외가 있습니다.'},
+  {id:'seoul-home', tag:'#부동산', src:'한국부동산원', pUp:.30, up:[4,9], dn:[-5,-10],
+   head:'서울 아파트 가격 하락 전환… 거래량 반토막',
+   body:'집값이 꺾이면 건설·가구·가전 수요까지 함께 식습니다.',
+   explain:'집값이 떨어지면 사려던 사람이 관망으로 돌아서 거래가 끊기고, 건설·인테리어·가전 등 연관 소비가 함께 줄어듭니다. 다만 금리 인하 기대가 함께 커지면 "지금이 바닥"이라는 매수세가 들어와 반등하는 예외가 있습니다.'},
+  {id:'bigtech-antitrust', tag:'#규제', src:'CNBC', pUp:.28, up:[5,10], dn:[-5,-11],
+   head:'미 법무부, 빅테크 3사 반독점 소송',
+   body:'플랫폼 분할 가능성까지 거론됩니다. 기술주 투자심리가 얼어붙습니다.',
+   explain:'반독점 소송은 광고·앱스토어 같은 핵심 수익원을 뜯어낼 수 있어, 빅테크의 성장 이야기 자체를 흔듭니다. 다만 소송이 수년 걸리는 일이라, 첫 발표 충격 뒤에는 "당장 실적엔 영향 없다"며 되돌려지는 예외가 있습니다.'},
+  {id:'apple-weak', tag:'#실적', src:'블룸버그', pUp:.30, up:[4,9], dn:[-5,-10],
+   head:'아이폰 신제품 판매 예상 밑돌아… "혁신 없다"',
+   body:'중국 판매가 부진합니다. 부품주까지 목표가가 내려갑니다.',
+   explain:'최종 소비재 판매가 부진하면 그 안에 들어가는 부품·장비 기업의 수주도 함께 줄어, 공급망 전체의 실적 전망이 낮아집니다. 다만 판매 부진이 신제품 출시 지연 때문이라면, 출시만 되면 수요가 몰려 반등하는 예외가 있습니다.'},
+  {id:'memory-inventory', tag:'#반도체', src:'트렌드포스', pUp:.30, up:[5,10], dn:[-6,-12],
+   head:'메모리 재고 20% 증가… "가격 꺾인다"',
+   body:'고객사가 쌓아둔 재고를 소화하느라 주문을 줄입니다.',
+   explain:'재고가 쌓이면 고객사가 먼저 재고를 쓰느라 새 주문을 줄이고, 그만큼 판가가 내려가 메모리 기업 이익이 빠르게 줄어듭니다. 다만 감산 발표가 함께 나오면 "공급이 줄어 가격이 버틴다"며 반등하는 예외가 있습니다.'},
+  {id:'merger-ratio', tag:'#M&A', src:'전자공시', pUp:.28, up:[5,10], dn:[-6,-12],
+   head:'합병비율 1:0.3 논란… 소액주주 "반대"',
+   body:'피합병 쪽 주주가 거세게 반발합니다. 거래소가 조회공시를 요구했습니다.',
+   explain:'합병비율이 불리하면 피합병 기업 주주의 지분 가치가 그만큼 깎여, 주주 반발과 가처분 신청으로 합병 일정이 흔들립니다. 다만 비율을 다시 산정하겠다는 발표가 나오면 "개선 기대"로 오히려 오르는 예외가 있습니다.'},
+  {id:'embezzle', tag:'#리스크', src:'연합뉴스', pUp:.18, up:[4,9], dn:[-10,-18],
+   head:'○○그룹 횡령 500억… 분식회계 의혹까지',
+   body:'신뢰가 무너지면 숫자를 다시 봐야 합니다. 그룹주가 일제히 급락합니다.',
+   explain:'횡령·분식회계는 그동안 믿어온 재무제표 자체를 못 믿게 만드는 사건이라, 실적과 무관하게 기업가치가 크게 할인됩니다. 다만 문제가 특정 자회사에 갇혀 있고 지주사와 분리된다는 점이 확인되면, 낙폭이 줄어드는 예외가 있습니다.'},
+  {id:'taiwan-strait', tag:'#지정학', src:'로이터', pUp:.18, up:[5,10], dn:[-8,-16], wild:true,
+   head:'대만해협 긴장 고조… "해상 물류 차질"',
+   body:'세계 물류의 길목이 막힐 수 있다는 공포. 위험자산에서 자금이 빠집니다.',
+   explain:'대만해협은 반도체와 컨테이너 물동량이 지나는 길목이라, 긴장이 높아지면 공급망 차질과 운임 급등이 동시에 걱정됩니다. 다만 실제 봉쇄가 아니라 훈련·발언 수준에 그치면, 며칠 만에 공포가 걷히며 급반등하는 예외가 있습니다.'},
+  {id:'strong-jobs', tag:'#고용', src:'CNBC', pUp:.30, up:[4,9], dn:[-5,-10],
+   head:'미 고용 서프라이즈… "금리 못 내린다"',
+   body:'일자리가 너무 잘 늘었습니다. 인하 기대가 뒤로 밀립니다.',
+   explain:'고용이 예상보다 강하면 경기는 괜찮다는 뜻이지만, 그만큼 물가 압력이 남아 금리 인하가 늦춰져 주식에는 부담이 됩니다. 다만 고용이 강하다는 것 자체가 "침체 없이 간다"는 신호로 읽혀, 지수가 버티거나 오르는 예외가 있습니다.'},
+  {id:'dollar-index', tag:'#환율', src:'블룸버그', pUp:.28, up:[4,9], dn:[-5,-10],
+   head:'달러인덱스 105 돌파… 신흥국 자금 이탈',
+   body:'달러가 강해지면 원화·신흥국 통화가 함께 밀립니다.',
+   explain:'달러가 강해지면 신흥국 통화 가치가 떨어지고, 그 나라 자산을 달러로 환산한 수익이 줄어 외국인 자금이 빠져나갑니다. 다만 달러 강세가 미국 경기 호황에서 온 것이면, 수출 비중이 큰 신흥국 증시는 오히려 오르는 예외가 있습니다.'},
+  {id:'export-drop', tag:'#수출', src:'산업통상부', pUp:.28, up:[4,9], dn:[-5,-10],
+   head:'수출 10개월 만에 감소… "주력 품목 부진"',
+   body:'반도체·자동차가 함께 줄었습니다. 성장률 전망이 낮아집니다.',
+   explain:'수출이 줄면 제조업 가동률과 기업 매출이 함께 내려가고, 성장률 전망까지 낮아져 지수 전체가 눌립니다. 다만 감소가 조업일수 부족(명절 연휴) 때문이라면, 다음 달에 되돌아오며 반등하는 예외가 있습니다.'},
+  {id:'tax-equity', tag:'#세금', src:'기획재정부', pUp:.30, up:[4,9], dn:[-5,-10],
+   head:'금투세 내년 시행 확정… "개미들 떠난다"',
+   body:'주식 수익에 세금이 붙습니다. 코스닥·중소형주부터 매물이 나옵니다.',
+   explain:'주식 양도차익에 세금이 붙으면 수익 실현 매물이 늘고, 특히 거래가 적은 중소형주부터 유동성이 마릅니다. 다만 시행 전에 비과세 한도나 손실 통산 규정이 보완되면 "생각보다 가볍다"며 낙폭이 줄어드는 예외가 있습니다.'},
+
+  {id:'cpi-inline', tag:'#물가', src:'블룸버그', pUp:.52, up:[3,7], dn:[-3,-7],
+   head:'미 CPI 2.4%… 예상치와 정확히 일치',
+   body:'놀랄 것도, 실망할 것도 없는 숫자. 시장은 다음 지표를 기다립니다.',
+   explain:'물가가 예상과 같으면 금리 전망이 그대로라, 새로운 재료가 없어 지수는 기존 흐름을 이어갑니다. 다만 세부 항목에서 주거비가 예상보다 올랐다면, 헤드라인과 다르게 금리 민감주가 흔들리는 예외가 있습니다.'},
+  {id:'opec-cut', tag:'#유가', src:'로이터', pUp:.46, up:[4,9], dn:[-4,-9],
+   head:'OPEC+ 감산 연장… 유가 배럴당 90달러',
+   body:'정유·에너지는 웃고 항공·운송은 울상. 지수는 방향이 갈립니다.',
+   explain:'감산으로 유가가 오르면 정유·에너지의 이익은 늘지만 운송·화학의 원가는 올라, 업종별로 방향이 갈립니다. 다만 감산 연장이 이미 예상됐다면 "재료 소멸"로 정유주도 차익실현이 나오는 예외가 있습니다.'},
+  {id:'gold-record', tag:'#금', src:'블룸버그', pUp:.45, up:[3,7], dn:[-3,-8],
+   head:'금값 온스당 3,000달러 사상 최고',
+   body:'안전자산으로 돈이 몰립니다. 주식에는 좋은 신호가 아닐 수 있습니다.',
+   explain:'금값이 오르는 건 그만큼 불확실성과 안전자산 선호가 커졌다는 뜻이라, 위험자산인 주식에는 부담입니다. 다만 금값 상승이 인플레이션 헤지 수요에서 온 것이라면, 물가와 함께 오르는 자원·소재주는 오히려 강세인 예외가 있습니다.'},
+  {id:'fed-hold', tag:'#연준', src:'CNBC', pUp:.55, up:[4,9], dn:[-4,-9],
+   head:'FOMC 동결… 점도표는 연내 1회 인하 유지',
+   body:'예상대로 동결. "연내 한 번은 내린다"는 점도표가 그대로였습니다.',
+   explain:'동결 자체는 새 정보가 아니지만, 점도표가 인하 가능성을 유지하면 시장 금리가 안정돼 주식엔 우호적입니다. 다만 기자회견에서 "인하 서두르지 않는다"는 말이 나오면, 같은 동결도 매파적으로 읽혀 눌리는 예외가 있습니다.'},
+  {id:'china-property', tag:'#중국', src:'신화통신', pUp:.56, up:[4,9], dn:[-4,-9],
+   head:'중국, 부동산 지원책 3종 발표',
+   body:'주택 구입 규제 완화와 금리 인하. 관련 소재주가 반응합니다.',
+   explain:'부동산 규제를 풀면 거래가 살아나 철강·시멘트·가구 수요가 늘어, 중국 매출 비중이 큰 소재주에 우호적입니다. 다만 이미 여러 차례 나온 지원책이라 "이번에도 효과 없다"는 피로감이 크면 반응이 하루로 끝나는 예외가 있습니다.'},
+  {id:'ecb-cut', tag:'#금리', src:'블룸버그', pUp:.52, up:[4,9], dn:[-4,-9],
+   head:'ECB 깜짝 인하… 유럽 경기 부양 나서',
+   body:'유럽이 먼저 금리를 내렸습니다. 유로화 약세에 수출주가 반응합니다.',
+   explain:'유럽이 금리를 내리면 유로화가 약해져 유럽 수출 기업이 유리해지고, 유럽 경기 회복 기대가 우리 수출주에도 온기를 줍니다. 다만 ECB가 "경기가 나쁘다"는 이유로 내렸다면, 유럽 매출 비중이 큰 기업은 오히려 실적 우려로 밀리는 예외가 있습니다.'},
+  {id:'kospi-flat', tag:'#관망', src:'한국거래소', pUp:.50, up:[1.5,3], dn:[-1.5,-3],
+   head:'코스피 보합… 외국인 팔고 기관은 산다',
+   body:'수급이 팽팽히 맞섭니다. 재료도 없어 방향을 잡지 못합니다.',
+   explain:'외국인과 기관이 반대 방향으로 사고팔면 수급이 상쇄돼 지수는 제자리에서 움직입니다. 재료가 없어 호재·악재가 모두 희석되는 날이라 어느 쪽을 골라도 손익이 작은 것이 정상이고, 다만 예상 밖의 수급 한 건에 방향이 갈리는 예외가 있습니다.'},
+  {id:'earnings-mixed', tag:'#실적', src:'전자공시', pUp:.50, up:[3,7], dn:[-3,-7],
+   head:'어닝시즌 성적표 엇갈려… "반도체 웃고 화학 울고"',
+   body:'좋은 곳과 나쁜 곳이 갈립니다. 지수는 방향을 못 정합니다.',
+   explain:'업종별 실적이 엇갈리면 좋은 업종의 상승과 나쁜 업종의 하락이 지수에서 상쇄돼 방향이 흐려집니다. 다만 한 업종의 실적 충격이 너무 크면, 다른 업종이 좋아도 지수 전체가 밀리는 예외가 있습니다.'},
+  {id:'won-strong', tag:'#환율', src:'서울외환시장', pUp:.50, up:[3,7], dn:[-3,-7],
+   head:'원·달러 1,360원… 원화 강세 전환',
+   body:'수입 물가가 내려 물가 부담이 줄지만, 수출주엔 역풍입니다.',
+   explain:'원화가 강해지면 원자재 수입가가 내려 물가 부담이 줄고 외국인 자금이 들어오기 쉬워집니다. 반대로 달러 매출을 원화로 바꾸는 수출 기업은 환차손이 생겨, 지수 전체로는 방향이 갈리는 예외가 됩니다.'},
+  {id:'treasury-auction', tag:'#채권', src:'연합인포맥스', pUp:.47, up:[3,7], dn:[-3,-8],
+   head:'국고채 30년물 입찰 부진… 응찰률 1.2배',
+   body:'장기물 수요가 비었습니다. 금리 커브가 가팔라집니다.',
+   explain:'장기 국채 입찰이 부진하면 정부가 돈을 빌리려면 금리를 더 줘야 해, 장기 금리가 오르고 주식 할인율이 높아집니다. 다만 입찰 부진이 일시적인 기관 수급 사정이라면, 다음 입찰에서 되돌아오며 금리가 안정되는 예외가 있습니다.'},
+  {id:'dsr-relief', tag:'#부동산', src:'금융위원회', pUp:.55, up:[4,9], dn:[-4,-9],
+   head:'DSR 규제 완화… 수도권 주담대 한도 확대',
+   body:'빌릴 수 있는 돈이 늘어납니다. 건설·은행·가구주가 반응합니다.',
+   explain:'총부채원리금상환비율 규제를 풀면 같은 소득으로 더 큰 대출이 가능해져 주택 거래와 건설 수요가 살아납니다. 다만 가계부채 우려로 당국이 곧 다시 조이면 "반짝 효과"로 끝나는 예외가 있습니다.'},
+  {id:'short-overheat', tag:'#공매도', src:'한국거래소', pUp:.45, up:[3,8], dn:[-3,-8],
+   head:'공매도 과열종목 지정… 거래정지 반복',
+   body:'빌린 주식을 갚아야 하는 숏커버링이 몰립니다. 변동성이 커집니다.',
+   explain:'공매도 과열종목으로 묶이면 신규 공매도가 막혀 매수세만 남고, 빌린 주식을 되사는 숏커버링까지 겹쳐 주가가 급하게 오르기도 합니다. 다만 거래정지가 풀린 뒤 공매도가 다시 몰리면, 급등분을 반납하는 예외가 있습니다.'},
+  {id:'etf-rebalance', tag:'#수급', src:'MSCI', pUp:.50, up:[2.5,6], dn:[-2.5,-6],
+   head:'MSCI 리밸런싱… 편입·편출 종목 줄줄이',
+   body:'지수를 따라가는 펀드의 기계적 매매가 장 마감에 몰립니다.',
+   explain:'리밸런싱 날에는 지수 추종 펀드가 편입·편출 종목을 정해진 비중만큼 사고팔아, 종목별로 수급이 크게 갈립니다. 다만 이 매매는 하루로 끝나는 일회성이라, 다음 날 원래 흐름으로 되돌아가는 예외가 대부분입니다.'},
+  {id:'crypto-bill', tag:'#코인', src:'코인데스크', pUp:.45, up:[5,11], dn:[-5,-12],
+   head:'미 의회, 코인 규제 법안 통과… "제도권 편입"',
+   body:'규제가 명확해지면 기관이 들어올 수 있습니다. 해석은 갈립니다.',
+   explain:'규제가 명확해지면 그동안 법적 불확실성 때문에 못 들어온 기관 자금이 유입될 수 있어 호재로 읽힙니다. 다만 법안에 거래소 대상 강한 감독이 담기면, 기존 사업자에게는 비용 부담이라 악재로 해석되는 예외가 있습니다.'},
+  {id:'tariff-talks', tag:'#관세', src:'연합뉴스', pUp:.55, up:[4,9], dn:[-4,-9],
+   head:'한미, 관세 협상 재개… "조건 조율 중"',
+   body:'불확실성이 이어집니다. 타결 기대와 경계감이 교차합니다.',
+   explain:'협상 재개는 관세 완화 기대를 키우지만, 조건이 확정되지 않아 기업들은 투자 결정을 미룹니다. 기대와 불확실성이 동시에 커지는 국면이라, 좋은 소식 하나에 오르고 나쁜 소식 하나에 밀리는 예외가 생깁니다.'},
+  {id:'carbon-tax', tag:'#규제', src:'로이터', pUp:.42, up:[4,9], dn:[-4,-10],
+   head:'EU 탄소국경세 시범 적용… 철강·화학 비상',
+   body:'탄소 배출이 많은 제품에 비용이 붙습니다. 친환경 기업은 기회입니다.',
+   explain:'탄소국경세는 수출품의 탄소 배출량만큼 비용을 매겨, 철강·화학처럼 배출이 많은 업종의 원가를 높입니다. 반대로 재생에너지·전기차 부품처럼 탄소가 적은 제품은 상대적으로 유리해지는 예외가 있습니다.'},
+  {id:'india-open', tag:'#신흥국', src:'블룸버그', pUp:.55, up:[4,9], dn:[-4,-9],
+   head:'인도, 외국인 주식 투자 규제 완화',
+   body:'세계에서 가장 빠르게 크는 시장의 빗장이 풀립니다.',
+   explain:'인도가 외국인 투자 문턱을 낮추면 글로벌 자금이 인도로 향하고, 인도에 진출한 국내 기업의 성장 기대도 올라갑니다. 다만 인도 비중이 큰 기업은 일부라, 지수 전체에는 영향이 제한되는 예외가 있습니다.'},
+  {id:'pension-default', tag:'#연금', src:'금융감독원', pUp:.50, up:[2,5], dn:[-2,-5],
+   head:'퇴직연금 디폴트옵션 수익률 첫 공개… 희비',
+   body:'같은 제도인데 수익률 차이가 두 배. 자금 이동이 시작됩니다.',
+   explain:'디폴트옵션 수익률이 공개되면 자금이 잘 운용한 상품으로 이동해, 운용사별로 희비가 갈립니다. 다만 퇴직연금 자금은 한 번 옮기면 다시 되돌리기 어려워, 이동이 몇 달에 걸쳐 천천히 나타나는 예외가 있습니다.'},
+  {id:'jeonse-loan', tag:'#전세', src:'금융위원회', pUp:.55, up:[4,9], dn:[-4,-9],
+   head:'전세대출 금리 3%대… 보증 한도 5억으로',
+   body:'전세 수요가 살아날지 주목됩니다. 은행·보증기관 수혜 기대.',
+   explain:'전세대출 금리가 내리고 보증 한도가 커지면 세입자 부담이 줄어 전세 거래가 살아나고, 은행·보증기관의 취급액이 늘어납니다. 다만 금리 인하가 집값 상승으로 이어질 수 있다는 우려가 커지면, 당국이 곧 한도를 다시 조여 "반짝 효과"로 끝나는 예외가 있습니다.'},
+  {id:'jeonse-fraud', tag:'#전세', src:'국토교통부', pUp:.42, up:[4,9], dn:[-4,-10],
+   head:'전세사기 피해 3만 가구… 경매 매물 급증',
+   body:'피해 회복이 늦어지면 전세 시장의 신뢰가 흔들립니다.',
+   explain:'전세사기 피해가 커지면 세입자가 전세를 피하고 월세로 옮겨, 보증보험과 전세대출의 부실 우려가 번집니다. 다만 피해 주택이 경매로 나오면 "싼 매물"로 실수요가 몰려, 지역에 따라 매수 문의가 늘어나는 예외가 있습니다.'},
+  {id:'pension-credit', tag:'#연금', src:'기획재정부', pUp:.58, up:[4,9], dn:[-4,-9],
+   head:'연금저축 세액공제 한도 900만 원으로 확대',
+   body:'절세 유인이 커집니다. 증권·보험사 연금 계좌 유입 기대.',
+   explain:'세액공제 한도가 커지면 연말에 넣어두는 것만으로 돌려받는 세금이 늘어, 연금계좌로 자금이 몰립니다. 다만 한도가 늘어도 당장 넣을 여유자금이 없는 사람이 많아, 실제 유입은 다음 연말정산 시즌에 집중되는 예외가 있습니다.'},
+  {id:'isa-pension', tag:'#절세', src:'금융위원회', pUp:.56, up:[3,7], dn:[-3,-7],
+   head:'ISA 만기자금 연금계좌 전환 허용… "절세 사다리"',
+   body:'만기가 된 ISA 자금을 연금으로 옮기면 세제 혜택이 더 붙습니다.',
+   explain:'ISA 만기 자금을 연금계좌로 옮기면 납입 한도에 더해 세액공제가 한 번 더 붙어, 장기 투자 자금이 연금으로 이동합니다. 다만 자금이 묶이는 기간이 길어지는 걸 까리는 투자자가 많아, 이동이 서서히 나타나는 예외가 있습니다.'}
+];
+
+/* ─────────────── 유틸 ─────────────── */
+const $ = (id) => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const fmt = (n)=>Math.round(n).toLocaleString('ko-KR');
+function pctStr(v){
+  const n=Math.round(v);
+  return (n>=0?'+':'')+n.toLocaleString('ko-KR')+'%';
+}
+function compact(n){
+  if(n>=1e8) return (Math.round(n/1e7)/10)+'억';
+  if(n>=1e4) return Math.round(n/1e4)+'만';
+  return fmt(n);
+}
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayLabel(){
+  const d=new Date();
+  return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' ('+'일월화수목금토'[d.getDay()]+')';
+}
+function hashStr(s){
+  let h=2166136261;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function mulberry32(a){
+  return function(){
+    a|=0; a=(a+0x6D2B79F5)|0;
+    let t=Math.imul(a^(a>>>15),1|a);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+
+/* ─────────────── 저장소 ─────────────── */
+const DB = {
+  data:{best:0,plays:0,mute:false,daily:{},lastMode:'daily'},
+  load(){
+    try{
+      const raw=localStorage.getItem(LS_KEY);
+      if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object') this.data=Object.assign(this.data,p); }
+    }catch(e){}
+    if(!this.data.daily||typeof this.data.daily!=='object') this.data.daily={};
+    return this.data;
+  },
+  save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(this.data)); }catch(e){} },
+  daily(){ return this.data.daily[todayKey()]||{best:0,plays:0}; },
+  bumpDaily(kind,val){
+    const k=todayKey();
+    const d=this.data.daily[k]||{best:0,plays:0};
+    if(kind==='play') d.plays=(d.plays||0)+1;
+    if(kind==='best') d.best=Math.max(d.best||0,val);
+    if(kind==='done'){ d.done=true; d.doneAt=Date.now(); }
+    if(kind==='retry') d.retries=(d.retries||0)+1;
+    this.data.daily[k]=d;
+    // 최근 20일만 유지
+    const keys=Object.keys(this.data.daily).sort();
+    while(keys.length>20){ delete this.data.daily[keys.shift()]; }
+    this.save();
+  }
+};
+
+/* ─────────────── 효과음 (Web Audio) ─────────────── */
+const Sfx = {
+  ctx:null,
+  get muted(){ return !!DB.data.mute; },
+  init(){
+    if(!this.ctx){
+      try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ this.ctx=null; }
+    }
+    if(this.ctx && this.ctx.state==='suspended'){ this.ctx.resume().catch(()=>{}); }
+  },
+  beep(freq,dur,type,vol,delay,slideTo){
+    if(!this.ctx||this.muted) return;
+    try{
+      const t0=this.ctx.currentTime+(delay||0);
+      const o=this.ctx.createOscillator();
+      const g=this.ctx.createGain();
+      o.type=type||'sine';
+      o.frequency.setValueAtTime(freq,t0);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t0+dur);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(vol||0.12,t0+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t0); o.stop(t0+dur+0.04);
+    }catch(e){}
+  },
+  tap(){ this.init(); this.beep(760,.05,'sine',.05); },
+  select(){ this.init(); this.beep(980,.06,'triangle',.06); },
+  tick(){ this.beep(1350,.035,'square',.028); },
+  up(){ this.init(); this.beep(523.25,.11,'triangle',.13,0); this.beep(659.25,.11,'triangle',.13,.07); this.beep(880,.22,'triangle',.12,.14); },
+  down(){ this.init(); this.beep(392,.12,'sawtooth',.07,0); this.beep(311,.14,'sawtooth',.07,.08); this.beep(233,.26,'sawtooth',.07,.16); },
+  hold(){ this.init(); this.beep(440,.08,'sine',.05); this.beep(440,.08,'sine',.03,.09); },
+  bankrupt(){ this.init();
+    this.beep(160,.5,'sine',.16,0,60); this.beep(120,.6,'triangle',.1,.08,45);
+    this.beep(80,.7,'sawtooth',.06,.16,40);
+  },
+  goal(){ this.init();
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>this.beep(f,.26,'triangle',.13,i*.09));
+    this.beep(1568,.5,'sine',.08,.46);
+  },
+  ad(){ this.init(); this.beep(440,.09,'square',.05,0); this.beep(660,.12,'square',.05,.1); }
+};
+
+/* ─────────────── 차트 ─────────────── */
+const Chart = {
+  cv:null, ctx:null, dpr:0, w:0, h:0,
+  init(cv){ this.cv=cv; this.ctx=cv.getContext('2d'); },
+  fit(){
+    if(!this.cv) return;
+    const r=this.cv.getBoundingClientRect();
+    const dpr=Math.min(2.5,window.devicePixelRatio||1);
+    if(!r.width||!r.height) return;
+    if(this.dpr!==dpr || Math.abs(r.width*this.dpr-this.cv.width)>1 || Math.abs(r.height*this.dpr-this.cv.height)>1){
+      this.dpr=dpr;
+      this.cv.width=Math.max(1,Math.round(r.width*dpr));
+      this.cv.height=Math.max(1,Math.round(r.height*dpr));
+      this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    this.w=r.width; this.h=r.height;
+  },
+  draw(partial){
+    if(!this.ctx) return;
+    this.fit();
+    const ctx=this.ctx, W=this.w, H=this.h;
+    if(W<20||H<20) return;
+    ctx.clearRect(0,0,W,H);
+
+    const padL=10, padR=54, padT=30, padB=16;
+    const pw=W-padL-padR, ph=H-padT-padB;
+    const list=S.candles.concat(partial?[partial]:[]);
+    const vals=[];
+    list.forEach(c=>{ [c.o,c.c,c.h,c.l].forEach(v=>{ if(v>0) vals.push(v); }); });
+    if(!vals.length) vals.push(START);
+
+    let vmax=Math.max.apply(null,vals);
+    let vmin=Math.min.apply(null,vals);
+    vmax=Math.max(vmax*1.12, START*1.06);
+    vmin=Math.min(vmin*0.90, START*0.94);
+    vmin=Math.max(60000, vmin);
+    let lmax=Math.log10(vmax), lmin=Math.log10(vmin);
+    if(lmax-lmin<0.60){ const m=(lmax+lmin)/2; lmax=m+0.30; lmin=m-0.30; }
+    const Y=(v)=>{
+      if(v<=0) return padT+ph;
+      const t=(Math.log10(v)-lmin)/(lmax-lmin);
+      return padT+ph*(1-clamp(t,0,1));
+    };
+
+    /* 그리드 */
+    const cand=[[1e5,'10만'],[2e5,'20만'],[3e5,'30만'],[5e5,'50만'],[7e5,'70만'],[1e6,'100만'],
+      [1.5e6,'150만'],[2e6,'200만'],[3e6,'300만'],[5e6,'500만'],[7e6,'700만'],[1e7,'1,000만'],
+      [1.5e7,'1,500만'],[2e7,'2,000만'],[3e7,'3,000만'],[5e7,'5,000만'],[7e7,'7,000만'],[1e8,'1억']];
+    let ticks=cand.filter(x=>Math.log10(x[0])>=lmin&&Math.log10(x[0])<=lmax);
+    if(ticks.length>6) ticks=ticks.filter((_,i)=>i%2===0);
+    ctx.font='9.5px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ticks.forEach(x=>{
+      const y=Y(x[0]);
+      ctx.strokeStyle='rgba(120,150,210,.10)';
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(padL,y+.5); ctx.lineTo(padL+pw,y+.5); ctx.stroke();
+      ctx.fillStyle='#5c6d8d';
+      ctx.fillText(x[1], padL+pw+7, y);
+    });
+
+    /* 목표선 */
+    if(Math.log10(GOAL)>=lmin && Math.log10(GOAL)<=lmax){
+      const y=Y(GOAL);
+      ctx.save();
+      ctx.setLineDash([4,4]);
+      ctx.strokeStyle='rgba(255,207,92,.45)';
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+pw,y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle='rgba(255,207,92,.85)';
+      ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='right';
+      ctx.fillText('목표 1억', padL+pw-3, y-7);
+    }else if(GOAL>vmax){
+      ctx.fillStyle='rgba(255,207,92,.55)';
+      ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText('목표 1억 ↑', padL+pw-2, padT-13);
+    }
+
+    /* 캔들 */
+    const slots=11;
+    const step=pw/slots;
+    const cw=Math.min(17,step*0.52);
+    list.forEach((c,i)=>{
+      const cx=padL+step*(i+0.5);
+      const isLast=i===list.length-1;
+      const up=c.c>=c.o;
+      const col=c.revive?'#ffcf5c':(up?'#ff425f':'#3f86ff');
+      const yh=Y(c.h), yl=Y(c.l), yo=Y(c.o), yc=Y(c.c);
+      ctx.save();
+      if(isLast){ ctx.shadowColor=col; ctx.shadowBlur=10; }
+      ctx.strokeStyle=col; ctx.globalAlpha=.72; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(cx,yh); ctx.lineTo(cx,yl); ctx.stroke();
+      ctx.globalAlpha=isLast?1:.9;
+      const top=Math.min(yo,yc), bot=Math.max(yo,yc), bh=Math.max(2.2,bot-top);
+      ctx.fillStyle=col;
+      const x=cx-cw/2;
+      const r=Math.min(2.4,cw/2);
+      ctx.beginPath();
+      if(ctx.roundRect){ ctx.roundRect(x,top,cw,bh,r); }
+      else{ ctx.rect(x,top,cw,bh); }
+      ctx.fill();
+      if(c.revive){
+        ctx.setLineDash([2,3]); ctx.strokeStyle='rgba(255,207,92,.6)'; ctx.lineWidth=1;
+        ctx.strokeRect(cx-cw/2-2, top-3, cw+4, bh+6);
+      }
+      ctx.restore();
+    });
+
+    /* 현재가 라인 + 태그 */
+    const last=list[list.length-1];
+    if(last){
+      const y=Y(last.c);
+      const up=last.c>=last.o;
+      const col=last.revive?'#ffcf5c':(up?'#ff425f':'#3f86ff');
+      ctx.save();
+      ctx.setLineDash([2,4]);
+      ctx.strokeStyle=up?'rgba(255,66,95,.28)':'rgba(63,134,255,.28)';
+      ctx.beginPath(); ctx.moveTo(padL,y+.5); ctx.lineTo(padL+pw,y+.5); ctx.stroke();
+      ctx.restore();
+
+      const txt=compact(last.c);
+      ctx.font='700 10px -apple-system,BlinkMacSystemFont,sans-serif';
+      const tw=ctx.measureText(txt).width+12;
+      const bx=padL+pw+2, by=clamp(y-9,2,H-20);
+      ctx.fillStyle=col;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(bx,by,tw,18,4); else ctx.rect(bx,by,tw,18);
+      ctx.fill();
+      ctx.fillStyle='#0a0e18'; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(txt,bx+6,by+9.5);
+
+      /* 마지막 종가 점 */
+      const cxDot=padL+step*((list.length-1)+0.5);
+      ctx.fillStyle=col; ctx.shadowColor=col; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(cxDot,y,2.6,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+    }
+  }
+};
+
+/* ─────────────── 광고 (테스트 모달 1.2초) ─────────────── */
+const Ads = {
+  play(kind, label){
+    return new Promise((resolve)=>{
+      const layer=$('adLayer');
+      const isRewarded=kind==='rewarded';
+      layer.innerHTML =
+        '<div class="adCard">'+
+          '<div class="adPlay">'+(isRewarded?'🎁':'📺')+'</div>'+
+          '<div class="adKicker">TEST AD · SIMULATION</div>'+
+          '<div class="adTitle">'+(isRewarded?'리워드 광고':'전면 광고')+'</div>'+
+          '<div class="adSub">'+(label||(isRewarded?'보상이 지급됩니다':'잠시 후 게임으로 돌아갑니다'))+'</div>'+
+          '<div class="adBar"><i id="adFill"></i></div>'+
+          '<div class="adTimer" id="adTimer">1.2초</div>'+
+        '</div>';
+      layer.classList.add('on');
+      Sfx.ad();
+      const t0=performance.now(), dur=1200;
+      const fill=()=>$('adFill'), tm=()=>$('adTimer');
+      function frame(now){
+        const t=Math.min(1,(now-t0)/dur);
+        if(fill()) fill().style.width=(t*100)+'%';
+        if(tm()) tm().textContent=Math.max(0,(dur-(now-t0))/1000).toFixed(1)+'초';
+        if(t<1) requestAnimationFrame(frame);
+        else{
+          layer.classList.remove('on');
+          setTimeout(()=>{ layer.innerHTML=''; },220);
+          resolve(true);
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+};
+/* 실제 SDK가 있으면 그쪽이 우선. 없으면 테스트 구현. */
+window.GameAds = window.GameAds || {
+  isTest:true,
+  showRewarded(kind){
+    const map={
+      bailout:'긴급 구제금융 100만 원을 받습니다',
+      insider:'다음 속보의 방향성 힌트를 해금합니다',
+      daily_retry:'오늘의 장세 한 번 더 도전권을 해금합니다'
+    };
+    return Ads.play('rewarded', map[kind]||'보상이 지급됩니다');
+  },
+  showInterstitial(){ return Ads.play('interstitial','새 판을 준비합니다'); }
+};
+
+/* ─────────────── 게임 상태 ─────────────── */
+const S = {
+  mode:'daily',
+  seed:0,
+  scenario:[],
+  turn:0,
+  capital:START,
+  peak:START,
+  mult:1,
+  streak:0,
+  record:[],
+  candles:[],
+  insiderUsed:false,
+  hintTurn:-1,
+  bailoutUsed:false,
+  endKind:null,
+  phase:'idle',
+  lastFrac:null,
+  selTurn:null
+};
+
+/* ─────────────── 출제 로직: 날짜 순회(window walk) ───────────────
+   · 풀을 상승(36)·하락(36)·혼조(28)로 나눠 각각 고정 솔트로 섞어 '링'을 만든다.
+   · 하루 4+4+2문제를 링의 커서를 앞으로 밀며 뽑되, 세 가지를 지킨다.
+     1) 간격: 같은 문제는 다시 나오기까지 상승·하락 9일, 혼조 14일 이상
+        → 최근 7일 안에 나온 문제는 절대 겹치지 않는다(윈도우 회피).
+     2) 주제: 한 판 10문제 안에서 같은 태그는 1개만 → '연준 빅컷'과 '연준 동결'이
+        같은 날 같이 뜨는 모순을 막는다(주제가 막히면 태그만 양보, 간격은 유지).
+     3) 초고변동: wild는 한 판에 최대 1개.
+   · 날짜만으로 결정론적이라 같은 날짜 = 항상 같은 10턴. 100종을 14일이면 모두 한 번씩 쓴다. */
+const POOL_SALT='invest-survival-pool-v4';
+const POOLS={bull:[],bear:[],mid:[]};
+EVENTS.forEach((e,i)=>{ (e.pUp>=0.6?POOLS.bull:(e.pUp<=0.4?POOLS.bear:POOLS.mid)).push(i); });
+const PICKS_PER={bull:4,bear:4,mid:2};
+const MIN_GAP={bull:9,bear:9,mid:14};   /* 같은 문제 재출제 최소 간격(일) */
+const TIME_SLOTS=['09:02','09:11','09:24','09:36','09:45','10:03','10:18','10:31','10:47','11:02'];
+function categoryOf(ev){ return ev.pUp>=0.6?'bull':(ev.pUp<=0.4?'bear':'mid'); }
+function seededOrder(list,salt){
+  const rng=mulberry32(hashStr(salt));
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+const RING={
+  bull:seededOrder(POOLS.bull, POOL_SALT+'|bull'),
+  bear:seededOrder(POOLS.bear, POOL_SALT+'|bear'),
+  mid: seededOrder(POOLS.mid,  POOL_SALT+'|mid')
+};
+/* 큐 방식: 앞에서 n문제를 꺼내 뒤로 보낸다 → 한 바퀴 도는 데 상승·하락 9일, 혼조 14일.
+   주제가 겹치거나 wild가 이미 나온 문제는 그 자리에 남겨 두고 다음 문제를 본다
+   (남겨 둔 문제는 다음 날 맨 앞에서 다시 검토되므로 굶지 않고, 간격도 9/14일 이상 유지된다). */
+const QUEUE={ bull:RING.bull.slice(), bear:RING.bear.slice(), mid:RING.mid.slice() };
+let SCHED_DAY=-1, SCHED_LAST=null;
+function resetSched(){ QUEUE.bull=RING.bull.slice(); QUEUE.bear=RING.bear.slice(); QUEUE.mid=RING.mid.slice(); SCHED_DAY=-1; SCHED_LAST=null; }
+const EPOCH_DAY=Math.floor(Date.UTC(2024,0,1)/86400000);   /* 2024-01-01 = 0일 */
+function dayIndexOf(dateKey){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey||''));
+  if(!m) return 0;
+  return Math.max(0, Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000) - EPOCH_DAY);
+}
+/* 그날의 10문제(카테고리 순서대로) */
+function nextDayPicks(){
+  const picks=[], tags={}; let wildUsed=false;
+  ['bull','bear','mid'].forEach(function(cat){
+    const q=QUEUE[cat], n=PICKS_PER[cat];
+    const taken=[], keep=[];
+    for(let i=0;i<q.length;i++){
+      const idx=q[i], ev=EVENTS[idx];
+      if(taken.length<n && !tags[ev.tag] && (!ev.wild || !wildUsed)){
+        taken.push(idx); tags[ev.tag]=1; if(ev.wild) wildUsed=true;
+      }else{
+        keep.push(idx);
+      }
+    }
+    /* 드문 경우: 주제 중복을 양보해서라도 n개를 채운다(간격은 그대로 유지) */
+    while(taken.length<n && keep.length){
+      const idx=keep.shift();
+      taken.push(idx); if(EVENTS[idx].wild) wildUsed=true;
+    }
+    QUEUE[cat]=keep.concat(taken);
+    for(let k=0;k<taken.length;k++) picks.push(taken[k]);
+  });
+  /* 출제 순서 섞기: 날짜 기반 결정론적 셔플(상승·하락이 몰리지 않게) */
+  const rng=mulberry32((Math.imul(SCHED_DAY+7,2654435761)^0x85ebca6b)>>>0);
+  for(let i=picks.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=picks[i]; picks[i]=picks[j]; picks[j]=t; }
+  return picks;
+}
+/* d일째(=1970-01-01 기준 일수) 10문제. 과거 날짜를 물으면 처음부터 다시 계산한다. */
+function picksForDay(d){
+  if(d<0) d=0;
+  if(d<SCHED_DAY) resetSched();
+  while(SCHED_DAY<d){ SCHED_DAY++; SCHED_LAST=nextDayPicks(); }
+  return (SCHED_LAST||[]).slice();
+}
+/* 연습 모드: 시드에서 뽑은 가상 날짜(0~2000일) → 같은 순회를 다른 지점에서 시작 */
+function practiceDay(seed){
+  return Math.floor(mulberry32((seed^0x9e3779b9)>>>0)()*2000);
+}
+/* 시나리오 생성: 데일리는 날짜, 연습은 시드로 고정 */
+function buildScenario(seed,dateKey){
+  const rng=mulberry32(seed);
+  const d=(dateKey==null)?practiceDay(seed):dayIndexOf(dateKey);
+  const picks=picksForDay(d);
+  return picks.map((idx,k)=>{
+    const ev=EVENTS[idx];
+    const isUp=rng()<ev.pUp;
+    const tail=(rng()<0.10)?(1.28+rng()*0.34):1;
+    const range=isUp?ev.up:ev.dn;
+    let mag=lerp(range[0],range[1],rng())*tail;
+    mag=Math.min(Math.abs(mag), ev.wild?45:22);
+    return { ev, move: isUp?mag:-mag, time:TIME_SLOTS[k]||'11:15', id:ev.id };
+  });
+}
+
+/* ─────────────── 화면 전환 ─────────────── */
+function showScreen(name){
+  ['scrHome','scrGame','scrEnd'].forEach(id=>{
+    const el=$(id);
+    if(id===name){ el.classList.add('active'); }
+    else{ el.classList.remove('active'); }
+  });
+  if(name==='scrGame'){ requestAnimationFrame(()=>{ Chart.fit(); drawGameChart(); }); }
+}
+
+/* ─────────────── HUD ─────────────── */
+function updateHud(animateCap){
+  if(typeof animateCap!=='number') animateCap=S.capital;
+  $('capText').innerHTML=fmt(animateCap)+'<small>원</small>';
+  $('turnNow').textContent=String(Math.min(TURNS,S.turn+1));
+  const p=clamp((Math.log10(Math.max(S.capital,START*0.5))-6)/2,0,1);
+  $('goalFill').style.width=(p*100).toFixed(1)+'%';
+  $('goalPct').textContent=Math.round(p*100)+'%';
+  const d=$('capDelta');
+  if(S.lastFrac===null||S.lastFrac===undefined){ d.className='capDelta flat'; d.textContent='대기'; }
+  else{
+    const v=S.lastFrac*100;
+    d.className='capDelta '+(Math.abs(v)<0.05?'flat':(v>0?'up':'dn'));
+    d.textContent=(v>0?'+':'')+v.toFixed(1)+'%';
+  }
+  const st=$('streakChip');
+  if(S.streak>=2){ st.classList.remove('hide'); st.textContent='🔥 '+S.streak+'연승'; }
+  else st.classList.add('hide');
+}
+function setCapDisplay(v){ $('capText').innerHTML=fmt(v)+'<small>원</small>'; }
+
+/* ─────────────── 차트 그리기 (상태 기반) ─────────────── */
+function drawGameChart(partial){ Chart.draw(partial); }
+
+/* ─────────────── 뉴스 렌더 ─────────────── */
+function renderNews(){
+  const t=S.scenario[S.turn];
+  if(!t) return;
+  const ev=t.ev;
+  $('newsTag').textContent=ev.tag;
+  $('newsSrc').textContent=ev.src+' · '+t.time;
+  $('newsTitle').textContent=ev.head;
+  $('newsBody').textContent=ev.body;
+  /* 예상 변동성 미터 (정보 제공용) */
+  const mag=(ev.up[0]+ev.up[1]+Math.abs(ev.dn[0])+Math.abs(ev.dn[1]))/4;
+  const score=mag<2?1:(mag<4.5?2:(mag<7.5?3:(mag<12?4:5)));
+  const volNames=['','낮음','보통','높음','매우 높음','극단'];
+  const dots=$('volDots');
+  if(dots){
+    dots.innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i<=score?'on':'')+(i>=4?' hi':'')+'"></i>').join('');
+    $('volLabel').textContent=volNames[score];
+  }
+  const card=$('newsCard');
+  card.classList.remove('in');
+  void card.offsetWidth;
+  card.classList.add('in');
+  const hint=$('hintPill');
+  if(S.hintTurn===S.turn){
+    const pUp=ev.pUp;
+    const side=pUp>=0.55?'상승':(pUp<=0.45?'하락':'혼조');
+    hint.textContent='📡 인사이더: '+side+' 우세 '+Math.round(Math.max(pUp,1-pUp)*100)+'%';
+    hint.classList.remove('hide');
+  }else{
+    hint.classList.add('hide');
+  }
+}
+
+/* ─────────────── 카운트다운 ─────────────── */
+let cdDeadline=0, cdRaf=0, cdPaused=false, cdRemain=0, cdLastWhole=5;
+function startCountdown(){
+  cdDeadline=performance.now()+TURN_MS;
+  cdPaused=false; cdRemain=TURN_MS; cdLastWhole=5;
+  $('cdBar').classList.remove('hot');
+  $('cdFill').style.width='100%';
+  $('cdText').textContent=TURN_SEC.toFixed(1)+'s';
+  cancelAnimationFrame(cdRaf);
+  cdRaf=requestAnimationFrame(cdTick);
+}
+function cdTick(now){
+  if(S.phase!=='news') return;
+  if(cdPaused) return;
+  const remain=Math.max(0,cdDeadline-now);
+  const p=remain/TURN_MS;
+  $('cdFill').style.width=(p*100)+'%';
+  $('cdText').textContent=(remain/1000).toFixed(1)+'s';
+  if(remain<TURN_MS*0.42) $('cdBar').classList.add('hot');
+  const whole=Math.ceil(remain/1000);
+  if(whole!==cdLastWhole){
+    cdLastWhole=whole;
+    if(whole<=3&&whole>0) Sfx.tick();
+  }
+  if(remain<=0){ resolveTurn(0,true); return; }
+  cdRaf=requestAnimationFrame(cdTick);
+}
+function pauseCountdown(){
+  if(S.phase!=='news'||cdPaused) return;
+  cdRemain=Math.max(0,cdDeadline-performance.now());
+  cdPaused=true;
+  cancelAnimationFrame(cdRaf);
+}
+function resumeCountdown(){
+  if(!cdPaused) return;
+  cdPaused=false;
+  cdRemain=Math.max(cdRemain,3000);
+  cdDeadline=performance.now()+cdRemain;
+  $('cdText').textContent=(cdRemain/1000).toFixed(1)+'s';
+  cdRaf=requestAnimationFrame(cdTick);
+}
+function stopCountdown(){
+  cancelAnimationFrame(cdRaf);
+  $('cdText').textContent='0.0s';
+  $('cdFill').style.width='0%';
+}
+
+/* ─────────────── 턴 진행 ─────────────── */
+let afterTimer=0;
+function nextTurn(){
+  if(S.turn>=TURNS){ endRun('done'); return; }
+  S.phase='news';
+  S.hintTurn=(S.hintTurn===S.turn)?S.turn:-1;
+  S.lastFrac=null;
+  renderNews();
+  updateHud();
+  setActionsLocked(false);
+  $('insiderBtn').disabled=S.insiderUsed;
+  $('insiderBtn').style.opacity=S.insiderUsed?'0.45':'1';
+  drawGameChart();
+  startCountdown();
+}
+function setActionsLocked(locked){
+  const row=$('actRow');
+  row.classList.toggle('locked',locked);
+  Array.from(row.querySelectorAll('.act')).forEach(b=>b.disabled=locked);
+  Array.from($('multRow').querySelectorAll('.mult')).forEach(b=>b.disabled=locked);
+}
+function selectMult(m){
+  if(S.phase!=='news') return;
+  S.mult=m;
+  Array.from($('multRow').querySelectorAll('.mult')).forEach(b=>b.classList.toggle('on',Number(b.dataset.mult)===m));
+  Sfx.select();
+}
+function streakBonus(streak){
+  return Math.min(0.3,Math.max(0,(streak-2)*0.1));
+}
+
+function resolveTurn(dir,auto){
+  if(S.phase!=='news') return;
+  S.phase='resolve';
+  stopCountdown();
+  setActionsLocked(true);
+  $('insiderBtn').disabled=true;
+
+  const t=S.scenario[S.turn];
+  const movePct=t.move;
+  const held=dir===0;
+  const openCap=S.capital;
+  let frac=0, correct=false, bonus=0;
+
+  if(!held){
+    correct=(movePct>0&&dir>0)||(movePct<0&&dir<0);
+    if(correct){
+      bonus=streakBonus(S.streak);
+      frac=(Math.abs(movePct)/100)*S.mult*(1+bonus);
+    }else{
+      frac=-(Math.abs(movePct)/100)*S.mult;
+    }
+    frac=clamp(frac,-1,3);
+  }
+  const rawClose=Math.max(0,openCap*(1+frac));
+  const busted=rawClose<BUST_LINE && rawClose<GOAL;
+  const close=busted?0:rawClose;
+
+  const cndl=makeCandle(openCap,close,Math.abs(movePct),held);
+  S.lastFrac=frac;
+  updateHud(openCap);
+
+  // 차트 1초 애니메이션
+  animateResolve(cndl,1000).then(()=>{
+    S.capital=close;
+    S.peak=Math.max(S.peak,close);
+    S.candles.push(cndl);
+    Chart.draw();
+    const res = busted ? 'bust' : (held?'hold':(frac>0?'hit':'miss'));
+    S.record.push({res,move:movePct,frac,cap:close,dir,mult:S.mult,auto:!!auto,ev:t.ev,time:t.time});
+    if(!held&&correct) S.streak+=1; else S.streak=0;
+    S.lastFrac=frac;
+    setCapDisplay(S.capital);
+    updateHud();
+    showSettle(frac,close,held,bonus,auto,openCap);
+
+    if(held) Sfx.hold();
+    else if(frac>0) Sfx.up();
+    else Sfx.down();
+    flash(frac>0?'up':(frac<0?'dn':null));
+
+    afterTimer=setTimeout(()=>{
+      hideSettle();
+      if(close>=GOAL){ endRun('goal'); return; }
+      if(close<BUST_LINE){ handleBankrupt(); return; }
+      S.turn+=1;
+      if(S.turn>=TURNS){ endRun('done'); return; }
+      nextTurn();
+    },1120);
+  });
+}
+function floorCorrect(close,openCap,frac){ return frac>0; }
+
+function makeCandle(o,c,moveAbs,held){
+  if(c<=0) return {o:o,c:0,h:o*1.002,l:0};
+  const up=c>=o;
+  const spread=held?0.003:(0.008+Math.min(.05,moveAbs/100)*0.35);
+  const hi=Math.max(o,c)*(1+spread*(0.5+Math.random()*0.7));
+  const lo=Math.min(o,c)*(1-spread*(0.4+Math.random()*0.6));
+  return {o,c,h:Math.max(hi,o,c),l:Math.min(lo,o,c)};
+}
+function animateResolve(cndl,dur){
+  return new Promise((resolve)=>{
+    const t0=performance.now();
+    function frame(now){
+      const t=Math.min(1,(now-t0)/dur);
+      const e=1-Math.pow(1-t,3);
+      const cur = cndl.o + (cndl.c-cndl.o)*e;
+      const part = {
+        o:cndl.o,
+        c:cur,
+        h:cndl.o+(cndl.h-cndl.o)*e,
+        l:cndl.o+(cndl.l-cndl.o)*e
+      };
+      Chart.draw(part);
+      setCapDisplay(cur);
+      if(t<1) requestAnimationFrame(frame);
+      else{ Chart.draw(); resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function showSettle(frac,close,held,bonus,auto,openCap){
+  const el=$('floatPnl');
+  const diff=close-openCap;
+  el.className='floatPnl '+(held?'hold':(frac>=0?'up':'dn'))+' on';
+  let sub;
+  if(held) sub=auto?'시간 초과 · 자동 관망':'관망 · 자본 보존';
+  else sub=(frac>=0?'+':'')+(frac*100).toFixed(1)+'% · 자산 '+fmt(close)+'원';
+  el.innerHTML='<b>'+(held?'0원':((diff>=0?'+':'−')+fmt(Math.abs(diff))+'원'))+'</b>'+
+    '<span>'+sub+'</span>'+
+    (bonus>0?'<em>🔥 연승 보너스 +'+Math.round(bonus*100)+'%</em>':'');
+}
+function hideSettle(){ $('floatPnl').className='floatPnl'; }
+function flash(kind){
+  if(!kind) return;
+  const f=$('flash');
+  f.className=kind;
+  void f.offsetWidth;
+  f.classList.add('on');
+  setTimeout(()=>f.classList.remove('on'),180);
+}
+
+/* ─────────────── 파산 / 구제금융 ─────────────── */
+function handleBankrupt(){
+  S.phase='bailout';
+  Sfx.bankrupt();
+  if(S.bailoutUsed){ endRun('bankrupt'); return; }
+  const remain=TURNS-Math.min(TURNS,S.turn+1);
+  if(remain<=0){ endRun('bankrupt'); return; }
+  const layer=$('modalLayer');
+  layer.innerHTML=
+    '<div class="modalCard">'+
+      '<div class="modalEmoji">🆘</div>'+
+      '<div class="modalTitle">전재산 증발</div>'+
+      '<div class="modalText">배율 '+S.mult+'×의 대가… 자본이 <b>0원</b>이 됐습니다.<br>남은 턴은 <b>'+remain+'턴</b>. 긴급 구제금융으로 100만 원을 받고 이어갈까요?<br><span class="tiny dim">구제금융은 한 판에 1회뿐입니다.</span></div>'+
+      '<div class="modalBtns">'+
+        '<button class="primary blue" id="bailAd">📺 광고 보고 100만 원 받기</button>'+
+        '<button class="ghostBtn" id="bailGive">포기하고 결과 보기</button>'+
+      '</div>'+
+    '</div>';
+  layer.classList.add('on');
+  $('bailAd').onclick=async()=>{
+    $('bailAd').disabled=true;
+    const ok=await window.GameAds.showRewarded('bailout');
+    if(!ok){ $('bailAd').disabled=false; return; }
+    S.bailoutUsed=true;
+    S.capital=START;
+    S.candles.push({o:START,c:START,h:START,l:START,revive:true});
+    S.streak=0;
+    S.lastFrac=0;
+    layer.classList.remove('on');
+    setTimeout(()=>{layer.innerHTML='';},220);
+    setCapDisplay(START);
+    updateHud();
+    drawGameChart();
+    Sfx.up();
+    toast('긴급 구제금융 100만 원 지급 완료');
+    S.turn+=1;
+    if(S.turn>=TURNS){ endRun('bankrupt-revived'); return; }
+    setTimeout(()=>{ if(S.phase==='bailout'){ S.phase='idle'; nextTurn(); } },420);
+  };
+  $('bailGive').onclick=()=>{
+    layer.classList.remove('on');
+    setTimeout(()=>{layer.innerHTML='';},220);
+    endRun('bankrupt');
+  };
+}
+
+/* ─────────────── 등급 ─────────────── */
+const GRADES=[
+  {min:1e8,    emoji:'🏙️', name:'한강뷰 예약',     short:'한강뷰', desc:'이 실력이면 성수동 사무실도 계약하겠는데요. 오늘의 전설.'},
+  {min:3e7,    emoji:'🐂', name:'여의도 야수',     short:'여의도', desc:'루머에 기승전결을 붙이는 타입. 오늘도 시장을 이겼습니다.'},
+  {min:1e7,    emoji:'🦅', name:'월가의 신동',     short:'월가', desc:'10턴 만에 10배. 당신의 손끝에 알파가 있습니다.'},
+  {min:5e6,    emoji:'🔥', name:'수익률 장인',     short:'장인', desc:'5배 수익. 전업 고민은 아직 이르지만 충분히 뜨겁습니다.'},
+  {min:2e6,    emoji:'💰', name:'용돈 벌이 성공',  short:'용돈', desc:'치킨값은 벌었습니다. 내일은 두 마리 갑시다.'},
+  {min:1.2e6,  emoji:'🐜', name:'본전 지킨 개미',  short:'개미', desc:'살아남은 것이 곧 실력. 잃지 않은 하루였습니다.'},
+  {min:9e5,    emoji:'😐', name:'무난한 관망러',   short:'관망', desc:'"안 사면 안 잃는다"의 교과서. 내일은 한 발만 나가봅시다.'},
+  {min:5e5,    emoji:'😭', name:'개미의 눈물',     short:'눈물', desc:'반토막. 오늘 밤은 라면에 참치 하나로 위로하죠.'},
+  {min:1,      emoji:'🩹', name:'손절의 달인',     short:'손절', desc:'맷집은 늘었습니다. 배율을 낮추면 분명 살아남습니다.'},
+  {min:0,      emoji:'🧊', name:'전재산 증발',     short:'증발', desc:'풀매수 5×의 무서움을 몸으로 배웠습니다. 다시, 안전하게.'}
+];
+function gradeOf(v){ for(const g of GRADES){ if(v>=g.min) return g; } return GRADES[GRADES.length-1]; }
+
+/* ─────────────── 종료 ─────────────── */
+function endRun(kind){
+  S.phase='end';
+  S.endKind=kind;
+  clearTimeout(afterTimer);
+  hideSettle();
+  stopCountdown();
+  const final=S.capital;
+  const pct=(final/START-1)*100;
+  const g=gradeOf(final);
+
+  // 저장
+  DB.data.best=Math.max(DB.data.best||0,final);
+  DB.data.lastMode=S.mode;
+  DB.bumpDaily('best',final);
+  if(S.mode==='daily') DB.bumpDaily('done',0);   /* 오늘의 무료 도전 1회 소진 */
+  DB.data.last={cap:final,grade:g.name,emoji:g.emoji,mode:S.mode,pct:pct};
+  DB.save();
+
+  // 헤더
+  const badge=$('endBadge');
+  if(kind==='goal'){ badge.className='endBadge win'; badge.textContent='🏆 GOAL · 1억 달성'; }
+  else if(kind==='bankrupt'||kind==='bankrupt-revived'){ badge.className='endBadge lose'; badge.textContent='💥 강제 청산'; }
+  else{ badge.className='endBadge'; badge.textContent='🏁 장 마감'; }
+
+  $('endCap').innerHTML=fmt(final)+'<small>원</small>';
+  const d=$('endDelta');
+  d.className='endDelta '+(Math.abs(pct)<0.05?'flat':(pct>=0?'up':'dn'));
+  d.textContent=pctStr(pct)+' (시작 1,000,000원)';
+
+  if(kind==='goal') $('endNote').textContent='100만 원 → 1억, 성공했습니다. 이 판은 자랑해도 됩니다.';
+  else if(kind==='bankrupt') $('endNote').textContent='자본이 0원이 되면 그 순간 게임은 끝납니다.';
+  else if(kind==='bankrupt-revived') $('endNote').textContent='구제금융으로 한 번 살아났지만, 1억에는 닿지 못했습니다.';
+  else $('endNote').textContent='1억까지 '+fmt(Math.max(0,GOAL-final))+'원 남았습니다.';
+
+  $('gradeEmoji').textContent=g.emoji;
+  $('gradeName').textContent=g.name;
+  $('gradeDesc').textContent=g.desc;
+
+  // 이모지 기록 (1~10턴 탭 → 해설)
+  S.selTurn=null;
+  const emoji=S.record.map(r=>r.res==='hit'?'🟢':r.res==='miss'?'🔴':r.res==='bust'?'💀':'⚪');
+  $('emojiRow').innerHTML=emoji.map((e,i)=>'<button type="button" data-turn="'+i+'" aria-label="'+(i+1)+'턴 경제 해설 보기"><span>'+e+'</span></button>').join('');
+
+  const modeLabel=S.mode==='daily'?('오늘의 장세 '+todayLabel().slice(0,5)):'무한 연습';
+  $('shMode').textContent=modeLabel;
+  $('shCap').textContent='최종 자산: '+fmt(final)+'원 ('+pctStr(pct)+')';
+  $('shEmoji').textContent=emoji.join('');
+  $('shGrade').textContent=g.emoji+' '+g.name;
+
+  // 등급 사다리 (낮은 등급 → 높은 등급)
+  const lad=$('ladder');
+  if(lad){
+    lad.innerHTML=GRADES.slice().reverse().map(x=>'<span class="lad '+(x.name===g.name?'on':'')+'"><i>'+x.emoji+'</i><em>'+x.short+'</em></span>').join('');
+  }
+
+  // 턴별 손익 막대 (1~10턴 탭 → 해설)
+  const bars=$('turnBars');
+  if(bars){
+    const maxAbs=Math.max(0.01,...S.record.map(r=>Math.abs(r.frac)));
+    const hMax=Math.max(12,(bars.clientHeight||44)-13);
+    bars.innerHTML=S.record.map((r,i)=>{
+      const h=Math.max(5,Math.round(hMax*Math.abs(r.frac)/maxAbs));
+      const cls=r.res==='bust'?'bust':(r.frac>0?'up':(r.frac<0?'dn':'hold'));
+      return '<button type="button" data-turn="'+i+'" aria-label="'+(i+1)+'턴 경제 해설 보기"><i class="'+cls+'" style="height:'+h+'px"></i><em>'+(i+1)+'</em></button>';
+    }).join('');
+    const maxMult=Math.max.apply(null,S.record.map(r=>r.mult).concat([1]));
+    $('turnMeta').textContent=S.record.length+'턴 · 최대 '+maxMult+'×';
+  }
+  renderExplainBox();
+
+  // 통계
+  $('statBest').textContent=compact(DB.data.best)+'원';
+  const daily=DB.daily();
+  if(S.mode==='daily'){
+    $('statDailyLabel').textContent='오늘 최고';
+    $('statDaily').textContent=compact(daily.best)+'원';
+  }else{
+    $('statDailyLabel').textContent='이번 판 최고';
+    $('statDaily').textContent=compact(S.peak)+'원';
+  }
+  $('statPlays').textContent=(DB.data.plays||0)+'회';
+  $('btnRetry').textContent=(S.mode==='daily'&&dailyLocked())?'🎁 광고 보고 재도전':'다시 도전';
+
+  showScreen('scrEnd');
+  $('scrEnd').scrollTop=0;
+  if(kind==='goal') Sfx.goal();
+}
+
+/* ─────────────── 턴별 경제 해설 (결과 화면) ─────────────── */
+function pct1(v){
+  const n=Math.abs(v);
+  return (v>0?'+':(v<0?'-':''))+n.toFixed(1)+'%';
+}
+function isHit(r){
+  if(r.dir===0) return false;
+  return (r.dir>0&&r.move>0)||(r.dir<0&&r.move<0);
+}
+function explainCardHTML(i){
+  const r=S.record[i];
+  if(!r) return '';
+  const ev=r.ev||{};
+  const mv=r.move, pnl=r.frac*100;
+  const mvCls=mv>0?'up':(mv<0?'dn':'flat');
+  const pnlCls=Math.abs(pnl)<0.05?'flat':(pnl>0?'up':'dn');
+  const pick=(r.dir===0)?('관망'+(r.auto?' (시간 초과)':'')):(r.mult+'× '+(r.dir>0?'매수':'숏'));
+  let tag='', tagCls='hold';
+  if(r.res==='bust'){
+    tag='💥 파산 — 배율이 커서 한 번의 실수가 자본을 삼켰습니다'; tagCls='bust';
+  }else if(r.dir===0){
+    tag='■ 관망 — 이번 턴 변동을 피했지만 수익도 없었습니다'; tagCls='hold';
+  }else if(isHit(r)){
+    tag='✓ 내 선택과 같은 방향 — '+r.mult+'× 배율로 '+pct1(pnl)+' 손익'; tagCls='hit';
+  }else{
+    tag='✗ 반대 방향 — 이번 판은 해설 속 예외 쪽 변수가 이겼습니다'; tagCls='miss';
+  }
+  return '<div class="exCard">'+
+    '<div class="exTop"><span class="exTurn">'+(i+1)+'턴</span>'+
+      '<span class="exSrc">'+(ev.tag||'')+' · '+(ev.src||'')+'</span></div>'+
+    '<div class="exHead">'+(ev.head||'')+'</div>'+
+    '<div class="exLine"><span>내 선택 <b class="exPick">'+pick+'</b></span>'+
+      '<span class="sep">→</span><span>실제 등락 <b class="exMove '+mvCls+'">'+pct1(mv)+'</b></span>'+
+      '<span class="sep">/</span><span>내 손익 <b class="exPnl '+pnlCls+'">'+pct1(pnl)+'</b></span></div>'+
+    '<div class="exWhy"><b>💡 경제 해설</b>'+(ev.explain||'')+'</div>'+
+    '<div class="exTag '+tagCls+'">'+tag+'</div>'+
+  '</div>';
+}
+function renderExplainBox(){
+  const box=$('explainBox');
+  if(!box) return;
+  if(S.selTurn===null||S.selTurn===undefined||!S.record[S.selTurn]){
+    box.innerHTML='<div class="exHint">궁금한 턴을 눌러 경제 해설을 확인해 보세요</div>';
+    return;
+  }
+  box.innerHTML=explainCardHTML(S.selTurn);
+}
+function selectTurn(i){
+  if(!S.record[i]) return;
+  S.selTurn=i;
+  if($('turnBars')) Array.from($('turnBars').children).forEach((b,k)=>b.classList.toggle('on',k===i));
+  if($('emojiRow')) Array.from($('emojiRow').children).forEach((b,k)=>b.classList.toggle('on',k===i));
+  renderExplainBox();
+  Sfx.select();
+  const card=$('explainBox')&&$('explainBox').querySelector('.exCard');
+  if(card){ try{ card.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){ card.scrollIntoView(); } }
+}
+
+/* ─────────────── 공유 ─────────────── */
+function buildShareText(){
+  const final=S.capital;
+  const pct=(final/START-1)*100;
+  const g=gradeOf(final);
+  const modeLabel=S.mode==='daily'?('오늘의 장세 '+todayLabel().slice(0,5)):'무한 연습';
+  const emoji=S.record.map(r=>r.res==='hit'?'🟢':r.res==='miss'?'🔴':r.res==='bust'?'💀':'⚪');
+  return [
+    '📈 1분 투자 서바이벌 · '+modeLabel,
+    '최종 자산: '+fmt(final)+'원 ('+pctStr(pct)+')',
+    emoji.join(''),
+    '등급: '+g.emoji+' '+g.name,
+    '100만 원 → 1억, 10턴의 승부. 너는 몇 등급?'
+  ].join('\n');
+}
+async function copyShare(){
+  const text=buildShareText();
+  let ok=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text); ok=true;
+    }
+  }catch(e){ ok=false; }
+  if(!ok){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.style.position='fixed'; ta.style.opacity='0'; ta.style.top='0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok=false; }
+  }
+  toast(ok?'공유 카드가 복사됐어요 📋':'복사에 실패했어요. 길게 눌러 복사해 주세요');
+  if(ok) Sfx.select();
+}
+
+/* ─────────────── 토스트 ─────────────── */
+let toastTimer=0;
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),1900);
+}
+
+/* ─────────────── 데일리 하루 1회 무료 잠금 ─────────────── */
+/* 오늘의 장세는 하루 한 번 무료. 한 번 시작(또는 완료)하면 같은 날 다시 시작할 때
+   리워드 광고('daily_retry')를 봐야 한다. 무한 연습은 제한 없음. */
+function dailyLocked(){
+  const d=DB.daily();
+  return !!(d.done || (d.plays||0)>0);
+}
+function closeModal(){
+  const layer=$('modalLayer');
+  layer.classList.remove('on');
+  setTimeout(()=>{ if(!layer.classList.contains('on')) layer.innerHTML=''; },220);
+}
+function openDailyLock(){
+  const layer=$('modalLayer');
+  const daily=DB.daily();
+  const bestTxt=daily.best?compact(daily.best)+'원':'—';
+  layer.innerHTML=
+    '<div class="modalCard">'+
+      '<div class="modalEmoji">🔒</div>'+
+      '<div class="modalTitle">오늘의 무료 도전 완료</div>'+
+      '<div class="modalText">오늘의 장세는 <b>하루 1회 무료</b>입니다.<br>광고를 보고 <b>한 번 더</b> 도전할까요?<br>'+
+        '<span class="tiny dim">오늘 최고 '+bestTxt+' · 무한 연습은 언제나 무료</span></div>'+
+      '<div class="modalBtns">'+
+        '<button class="primary blue" id="dailyAd">🎁 광고 보고 재도전</button>'+
+        '<button class="ghostBtn" id="dailyPrac">무한 연습 하러 가기</button>'+
+        '<button class="ghostBtn" id="dailyClose">닫기</button>'+
+      '</div>'+
+    '</div>';
+  layer.classList.add('on');
+  $('dailyAd').onclick=async()=>{
+    const btn=$('dailyAd');
+    if(btn.disabled) return;
+    btn.disabled=true; btn.textContent='광고 재생 중…';
+    Sfx.init();
+    let ok=false;
+    try{ ok=await window.GameAds.showRewarded('daily_retry'); }catch(e){ ok=false; }
+    if(!ok){
+      btn.disabled=false; btn.textContent='🎁 광고 보고 재도전';
+      toast('광고를 끝까지 봐야 재도전할 수 있어요');
+      return;
+    }
+    DB.bumpDaily('retry',0);
+    closeModal();
+    startRun('daily',true);
+  };
+  $('dailyPrac').onclick=()=>{ Sfx.tap(); closeModal(); startRun('practice'); };
+  $('dailyClose').onclick=()=>{ Sfx.tap(); closeModal(); };
+}
+
+/* ─────────────── 시작/재시작 ─────────────── */
+function startRun(mode,force){
+  if(mode==='daily' && !force && dailyLocked()){ openDailyLock(); return false; }
+  clearTimeout(afterTimer);
+  S.mode=mode;
+  S.seed=mode==='daily'?hashStr('invest-survival-'+todayKey()):((Math.random()*1e9)|0);
+  S.scenario=buildScenario(S.seed, mode==='daily'?todayKey():null);
+  S.turn=0;
+  S.capital=START;
+  S.peak=START;
+  S.mult=1;
+  S.streak=0;
+  S.record=[];
+  S.candles=[{o:START,c:START,h:START*1.001,l:START*0.999}];
+  S.insiderUsed=false;
+  S.hintTurn=-1;
+  S.bailoutUsed=false;
+  S.endKind=null;
+  S.phase='idle';
+  S.lastFrac=null;
+  S.selTurn=null;
+  DB.data.plays=(DB.data.plays||0)+1;
+  if(mode==='daily') DB.bumpDaily('play',0);
+  DB.save();
+  Array.from($('multRow').querySelectorAll('.mult')).forEach(b=>b.classList.toggle('on',b.dataset.mult==='1'));
+  hideSettle();
+  $('btnRetry').textContent='다시 도전';
+  showScreen('scrGame');
+  $('floatPnl').className='floatPnl';
+  updateHud();
+  requestAnimationFrame(()=>{ Chart.fit(); Chart.draw(); });
+  setTimeout(()=>nextTurn(),260);
+  return true;
+}
+
+/* ─────────────── 홈 렌더 ─────────────── */
+function renderHome(){
+  $('mcDate').textContent=todayLabel();
+  const daily=DB.daily();
+  const locked=dailyLocked();
+  $('dailyBest').textContent=daily.best?compact(daily.best)+'원':'—';
+  $('btnDaily').classList.toggle('locked',locked);
+  $('dailyLockBadge').classList.toggle('hide',!locked);
+  $('mcDailyDesc').textContent=locked
+    ? '오늘의 무료 도전을 마쳤어요. 광고를 보면 오늘 한 번 더 도전할 수 있습니다.'
+    : '오늘의 속보 10건은 모두에게 똑같습니다. 같은 판, 같은 뉴스에서 겨루세요.';
+  $('mcDailyCta').textContent=locked?'광고 재도전':'PLAY';
+  $('homeBest').textContent=DB.data.best?compact(DB.data.best)+'원':'—';
+  $('homePlays').textContent=(DB.data.plays||0)+'회';
+  $('homeBestPct').textContent=DB.data.best?('+' + Math.round((DB.data.best/START-1)*100).toLocaleString('ko-KR')+'%'):'—';
+  const last=DB.data.last;
+  if(last&&last.cap!=null){
+    $('lastEmoji').textContent=last.emoji||'🎯';
+    $('lastDesc').textContent=fmt(last.cap)+'원 · '+last.grade+(last.mode==='daily'?' · 오늘의 장세':' · 무한 연습');
+  }
+  const mut=DB.data.mute;
+  $('muteBtn').textContent=mut?'🔇 소리 꺼짐 · 켜기':'🔊 소리 켜짐 · 끄기';
+  $('muteBtn2').textContent=mut?'🔇':'🔊';
+}
+function toggleMute(){
+  DB.data.mute=!DB.data.mute;
+  DB.save();
+  renderHome();
+  if(!DB.data.mute) Sfx.select();
+}
+
+/* ─────────────── 이벤트 바인딩 ─────────────── */
+function bindUI(){
+  $('btnDaily').onclick=()=>{ Sfx.init(); Sfx.tap(); startRun('daily'); };
+  $('btnPractice').onclick=()=>{ Sfx.init(); Sfx.tap(); startRun('practice'); };
+  $('muteBtn').onclick=toggleMute;
+  $('muteBtn2').onclick=toggleMute;
+
+  /* 결과 화면: 턴 막대·이모지 탭 → 해설 카드 */
+  $('scrEnd').addEventListener('click',(e)=>{
+    const t=e.target.closest('[data-turn]');
+    if(!t||!$('scrEnd').contains(t)) return;
+    selectTurn(Number(t.dataset.turn));
+  });
+
+  Array.from($('multRow').querySelectorAll('.mult')).forEach(b=>{
+    b.onclick=()=>selectMult(Number(b.dataset.mult));
+  });
+  Array.from($('actRow').querySelectorAll('.act')).forEach(b=>{
+    b.onclick=()=>{ Sfx.tap(); resolveTurn(Number(b.dataset.dir),false); };
+  });
+  $('insiderBtn').onclick=async()=>{
+    if(S.phase!=='news'||S.insiderUsed) return;
+    S.insiderUsed=true;
+    $('insiderBtn').disabled=true;
+    pauseCountdown();
+    Sfx.init();
+    const ok=await window.GameAds.showRewarded('insider');
+    if(ok){
+      S.hintTurn=S.turn;
+      renderNews();
+      toast('인사이더 힌트 해금 📡');
+    }
+    resumeCountdown();
+    updateHud();
+  };
+
+  $('btnShare').onclick=copyShare;
+  $('btnHome').onclick=()=>{ Sfx.tap(); renderHome(); showScreen('scrHome'); };
+  $('btnRetry').onclick=async()=>{
+    const btn=$('btnRetry');
+    if(S.mode==='daily'&&dailyLocked()){ Sfx.tap(); openDailyLock(); return; }
+    btn.disabled=true;
+    await window.GameAds.showInterstitial();
+    btn.disabled=false;
+    startRun(S.mode);
+  };
+
+  window.addEventListener('resize',()=>{ if($('scrGame').classList.contains('active')){ Chart.fit(); Chart.draw(); } });
+  window.addEventListener('orientationchange',()=>setTimeout(()=>{ if($('scrGame').classList.contains('active')){ Chart.fit(); Chart.draw(); } },260));
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&S.phase==='news') pauseCountdown();
+    else if(!document.hidden&&cdPaused) resumeCountdown();
+  });
+  // 첫 터치에서 오디오 잠금 해제
+  const unlock=()=>{ Sfx.init(); window.removeEventListener('pointerdown',unlock); };
+  window.addEventListener('pointerdown',unlock);
+}
+
+/* ─────────────── 초기화 ─────────────── */
+function applyTurnLabels(){
+  const s=TURN_SEC.toFixed(1);
+  const note=$('turnNote'); if(note) note.textContent='10턴 · 턴당 '+s+'초';
+  const hint=$('turnHint'); if(hint) hint.textContent=s+'초 안에 판단';
+  const cd=$('cdText'); if(cd) cd.textContent=s+'s';
+}
+function init(){
+  DB.load();
+  Chart.init($('chart'));
+  bindUI();
+  applyTurnLabels();
+  renderHome();
+  updateHud();
+  Chart.draw();
+}
+
+/* QA 훅 (?qa=1) */
+if(location.search.indexOf('qa')>=0){
+  window.__IS={
+    state:()=>S,
+    scenario:()=>S.scenario.map(x=>({move:x.move,pUp:x.ev.pUp,head:x.ev.head,tag:x.ev.tag})),
+    setCapital:(v)=>{ S.capital=v; setCapDisplay(v); updateHud(); },
+    events:()=>EVENTS,
+    turnSec:()=>TURN_SEC,
+    dailyLocked:()=>dailyLocked(),
+    daily:()=>Object.assign({},DB.daily()),
+    openDailyLock:()=>openDailyLock(),
+    lockModalOpen:()=>$('modalLayer').classList.contains('on'),
+    setDaily:(o)=>{ DB.data.daily[todayKey()]=Object.assign({best:0,plays:0},o||{}); DB.save(); renderHome(); },
+    clearDaily:()=>{ delete DB.data.daily[todayKey()]; DB.save(); renderHome(); },
+    end:()=>endRun(S.capital>=GOAL?'goal':'done'),
+    selTurn:()=>S.selTurn,
+    selectTurn:(i)=>selectTurn(i),
+    record:()=>S.record.map(r=>({res:r.res,move:r.move,frac:r.frac,dir:r.dir,mult:r.mult,auto:r.auto,
+      head:r.ev&&r.ev.head,explain:r.ev&&r.ev.explain})),
+    explains:()=>EVENTS.map(e=>({id:e.id,head:e.head,tag:e.tag,pUp:e.pUp,wild:!!e.wild,explain:e.explain||''})),
+    poolStats:()=>({total:EVENTS.length,bull:POOLS.bull.length,bear:POOLS.bear.length,mid:POOLS.mid.length}),
+    picksFor:(dk)=>picksForDay(dayIndexOf(dk)).map(i=>({id:EVENTS[i].id,head:EVENTS[i].head,tag:EVENTS[i].tag,
+      pUp:EVENTS[i].pUp,wild:!!EVENTS[i].wild,cat:categoryOf(EVENTS[i])})),
+    todayKey:()=>todayKey()
+  };
+}
+
+init();
+</script>
+</body>
+</html>

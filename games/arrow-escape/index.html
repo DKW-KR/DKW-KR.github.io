@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-3003678218319977" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Arrow Out · 길 터주기 퍼즐 — 화살표 블록을 탭해 막힌 길을 터 주는 무료 정렬·탈출 퍼즐 게임. 60개 스테이지를 설치 없이 브라우저에서 바로 플레이하세요.">
+  <link rel="canonical" href="https://dkw-kr.github.io/games/arrow-escape/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="Arrow Out · 길 터주기 퍼즐" />
+  <meta property="og:description" content="Arrow Out · 길 터주기 퍼즐 — 화살표 블록을 탭해 막힌 길을 터 주는 무료 정렬·탈출 퍼즐 게임. 60개 스테이지를 설치 없이 브라우저에서 바로 플레이하세요." />
+  <meta property="og:url" content="https://dkw-kr.github.io/games/arrow-escape/" />
+  <meta name="twitter:card" content="summary" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+<title>Arrow Out · 길 터주기 퍼즐</title>
+<style>
+/* ============================================================
+   ARROW OUT  ·  길 터주기 정렬·탈출 퍼즐
+   Single-file HTML5 game. No external CDN / font / image.
+   ============================================================ */
+:root{
+  --bg0:#070c16;
+  --bg1:#0c1526;
+  --ink:#eaf1ff;
+  --ink-dim:#8fa0bb;
+  --ink-mute:#61708a;
+  --line:rgba(255,255,255,.085);
+  --card:rgba(255,255,255,.045);
+  --gold:#fbbf24;
+  --rose:#fb7185;
+  --mint:#34d399;
+  --sky:#38bdf8;
+  --violet:#a78bfa;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;height:100%;width:100%;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  overscroll-behavior:none;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
+body::before{
+  content:"";position:fixed;inset:-10%;
+  background:
+    radial-gradient(52% 38% at 18% 4%, rgba(56,189,248,.20), transparent 62%),
+    radial-gradient(48% 40% at 86% 12%, rgba(139,92,246,.20), transparent 64%),
+    radial-gradient(60% 46% at 50% 108%, rgba(16,185,129,.16), transparent 66%),
+    linear-gradient(180deg,#0b1322 0%, #070c16 46%, #060a12 100%);
+  z-index:-2;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.055'/></svg>");
+  mix-blend-mode:overlay;
+}
+
+#app{
+  position:relative;
+  width:100%;max-width:560px;margin:0 auto;
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  padding:calc(8px + var(--safe-t)) 14px calc(8px + var(--safe-b));
+  gap:8px;
+  overflow:hidden;
+}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;min-height:44px;padding:2px 2px 0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{
+  width:44px;height:44px;flex:0 0 auto;border-radius:14px;
+  background:linear-gradient(145deg,#22d3ee,#6366f1 62%,#8b5cf6);
+  display:grid;place-items:center;
+  box-shadow:0 10px 26px -8px rgba(56,189,248,.7), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.logo svg{width:25px;height:25px;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand-txt h1{
+  margin:0;font-size:18px;font-weight:850;letter-spacing:.15em;
+  background:linear-gradient(100deg,#eaf6ff,#9fd6ff 55%,#c9b8ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;
+}
+.brand-txt p{margin:4px 0 0;font-size:11px;color:var(--ink-mute);letter-spacing:.04em;white-space:nowrap}
+.tools{display:flex;gap:6px;align-items:center}
+.icon-btn{
+  width:37px;height:37px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:#c5d3e8;display:grid;place-items:center;
+  font-size:11px;font-weight:800;letter-spacing:.02em;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .1s,color .15s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.09)}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn.off{color:#5a6a84}
+.icon-btn svg{width:17px;height:17px;display:block}
+
+/* ---------- caption / statline ---------- */
+.play-col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;width:100%}
+.caption{
+  position:relative;
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 13px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.062),rgba(255,255,255,.026));
+  border:1px solid var(--line);
+  box-shadow:0 12px 26px -22px #000, inset 0 1px 0 rgba(255,255,255,.07);
+}
+.cap-left{display:flex;align-items:center;gap:8px;min-width:0}
+.stage-chip{display:flex;align-items:baseline;gap:7px;min-width:0}
+.stage-chip .k{font-size:9px;letter-spacing:.2em;color:var(--ink-mute);font-weight:800}
+.stage-chip b{
+  font-size:23px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  background:linear-gradient(100deg,#eaf6ff,#93c5fd 55%,#c4b5fd);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(99,102,241,.35));
+}
+.diff{
+  font-size:9px;font-weight:800;letter-spacing:.13em;color:#a5c8ff;
+  padding:4px 9px 3px;border-radius:99px;line-height:1;
+  border:1px solid rgba(147,197,253,.26);background:rgba(59,130,246,.13);
+  white-space:nowrap;
+}
+.statline{width:100%;display:flex;align-items:center;gap:12px;padding:0 3px}
+.stat-item{display:flex;flex-direction:column;gap:1px;line-height:1.08;min-width:0}
+.stat-item .k{font-size:8.5px;letter-spacing:.16em;color:var(--ink-mute);font-weight:800;white-space:nowrap}
+.stat-item b{font-size:16px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat-item.right{align-items:flex-end}
+.hearts{display:flex;gap:5px;align-items:center;justify-content:center;padding:0 3px;flex:0 0 auto}
+.heart{width:21px;height:21px;display:block;color:var(--rose);filter:drop-shadow(0 2px 6px rgba(251,113,133,.5));transition:transform .25s var(--ease-out),color .25s,opacity .25s}
+.heart.lost{color:rgba(255,255,255,.13);filter:none;opacity:.6;transform:scale(.82)}
+.heart.gain{animation:heartGain .5s var(--ease-out)}
+@keyframes heartGain{0%{transform:scale(.4)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+.heart.pop{animation:heartPop .38s var(--ease-out)}
+@keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-8deg)}100%{transform:scale(.82)}}
+
+/* ---------- board ---------- */
+.stage-wrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.stage-wrap::before{
+  content:"";position:absolute;left:50%;top:50%;width:min(120%,560px);aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle, rgba(99,102,241,.30), rgba(56,189,248,.13) 48%, transparent 68%);
+  filter:blur(34px);
+}
+.play-col{position:relative;z-index:1}
+.lanes{
+  position:absolute;inset:-40px 0;pointer-events:none;z-index:0;opacity:.055;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><path d='M22 30l14 14 14-14' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><path d='M22 44l14 14 14-14' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.5'/></svg>");
+  background-size:74px 74px;
+  -webkit-mask-image:radial-gradient(78% 56% at 50% 50%, transparent 47%, #000 84%);
+  mask-image:radial-gradient(78% 56% at 50% 50%, transparent 47%, #000 84%);
+  animation:laneDrift 14s linear infinite;
+}
+@keyframes laneDrift{from{background-position:0 0}to{background-position:0 148px}}
+.board{
+  position:relative;border-radius:24px;
+  background-color:#0a1322;
+  background-image:
+    radial-gradient(120% 110% at 50% -10%, rgba(108,140,255,.16), transparent 58%),
+    radial-gradient(90% 70% at 100% 110%, rgba(52,211,153,.09), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07), inset 0 -20px 40px -30px rgba(56,189,248,.4);
+  touch-action:manipulation;
+}
+.board.shake{animation:boardShake .34s cubic-bezier(.36,.07,.19,.97)}
+@keyframes boardShake{
+  0%,100%{transform:translate3d(0,0,0)}
+  18%{transform:translate3d(-4px,1px,0) rotate(-.25deg)}
+  38%{transform:translate3d(4px,-1px,0) rotate(.25deg)}
+  58%{transform:translate3d(-3px,1px,0)}
+  78%{transform:translate3d(2px,0,0)}
+}
+.board.flash::after{
+  content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(251,113,133,.75), inset 0 0 40px rgba(251,113,133,.35);
+  animation:flashOut .45s ease-out forwards;
+}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0}}
+.board.complete{animation:boardPop .5s var(--ease-out)}
+@keyframes boardPop{0%{transform:scale(1)}40%{transform:scale(1.028)}100%{transform:scale(1)}}
+.gridbg{
+  position:absolute;inset:var(--pad,10px);border-radius:16px;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:calc(100% / var(--n,4)) calc(100% / var(--n,4));
+  opacity:.85;pointer-events:none;
+  mask-image:radial-gradient(120% 120% at 50% 50%, #000 70%, transparent 100%);
+}
+.field{position:absolute;inset:var(--pad,10px);z-index:2}
+
+/* ---------- tile ---------- */
+.tile{
+  position:absolute;top:0;left:0;width:25%;height:25%;
+  padding:0;border:0;background:none;margin:0;display:block;
+  transform:translate3d(0,0,0);
+  will-change:transform,opacity;
+  cursor:pointer;
+}
+.tile .face{
+  position:absolute;inset:var(--gap,4px);
+  border-radius:var(--rad,24%);
+  display:grid;place-items:center;
+  color:var(--c,#fff);
+  background:
+    linear-gradient(158deg, var(--c1), var(--c2));
+  border:1px solid var(--cb);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -10px 16px -8px rgba(0,0,0,.45),
+    0 7px 14px -8px rgba(0,0,0,.95);
+  transition:transform .11s ease, box-shadow .2s ease, filter .2s ease;
+  overflow:hidden;
+}
+.tile .face::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 46%);
+  pointer-events:none;
+}
+.tile .ico{
+  width:64%;height:64%;display:block;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
+  transition:transform .18s var(--ease-out);
+}
+.tile[data-dir="up"]   {--c:#a5f3fc;--c1:rgba(34,211,238,.34);--c2:rgba(8,105,132,.42);--cb:rgba(103,232,249,.46)}
+.tile[data-dir="right"]{--c:#bbf7d0;--c1:rgba(52,211,153,.32);--c2:rgba(6,110,84,.42);--cb:rgba(110,231,183,.46)}
+.tile[data-dir="down"] {--c:#fecdd3;--c1:rgba(251,113,133,.30);--c2:rgba(140,25,55,.42);--cb:rgba(253,164,175,.46)}
+.tile[data-dir="left"] {--c:#ddd6fe;--c1:rgba(167,139,250,.32);--c2:rgba(76,29,149,.44);--cb:rgba(196,181,253,.46)}
+.tile[data-dir="up"] .ico{transform:rotate(-90deg)}
+.tile[data-dir="down"] .ico{transform:rotate(90deg)}
+.tile[data-dir="left"] .ico{transform:rotate(180deg)}
+.tile[data-dir="right"] .ico{transform:rotate(0deg)}
+.tile:active .face{transform:scale(.9);filter:brightness(1.25)}
+@media (hover:hover){.tile:hover .face{filter:brightness(1.14);transform:translateY(-1px)}}
+.tile.hint .face{
+  animation:hintPulse 1.05s ease-in-out infinite;
+  box-shadow:0 0 0 2px rgba(251,191,36,.95), 0 0 26px rgba(251,191,36,.65), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.tile.hint .ico{animation:hintNudge 1.05s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{filter:brightness(1.05)}50%{filter:brightness(1.65)}}
+@keyframes hintNudge{0%,100%{opacity:.95}50%{opacity:1}}
+.tile .face.hitflash{animation:hitFlash .32s ease-out}
+@keyframes hitFlash{0%{box-shadow:inset 0 0 0 2px rgba(251,113,133,.9),0 0 22px rgba(251,113,133,.8)}100%{box-shadow:inset 0 0 0 1px transparent,0 0 0 transparent}}
+.tile.dead{pointer-events:none}
+
+/* ---------- fx ---------- */
+.fx-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+.spark{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+.streak{position:absolute;transform-origin:0 50%;pointer-events:none;border-radius:99px;will-change:transform,opacity}
+.float-score{
+  position:absolute;z-index:6;pointer-events:none;font-weight:850;font-size:13px;
+  color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:nowrap;
+}
+.combo{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);
+  z-index:8;pointer-events:none;opacity:0;
+  font-weight:900;letter-spacing:.06em;font-size:12.5px;
+  padding:6px 12px;border-radius:99px;
+  color:#fde68a;
+  background:rgba(20,16,8,.86);
+  border:1px solid rgba(251,191,36,.55);
+  box-shadow:0 10px 26px -10px rgba(251,191,36,.7), inset 0 1px 0 rgba(255,255,255,.16);
+  white-space:nowrap;
+}
+.combo.show{animation:comboPop .8s var(--ease-out) forwards}
+@keyframes comboPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  26%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}
+}
+
+/* ---------- progress ---------- */
+.prog{flex:1 1 auto;height:4px;border-radius:99px;background:rgba(255,255,255,.075);overflow:hidden}
+.stage-intro{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9;
+}
+.stage-intro span{
+  font-size:64px;font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.07);
+  animation:introFade 1s ease-out forwards;
+}
+@keyframes introFade{
+  0%{opacity:0;transform:scale(.82)}
+  28%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.12)}
+}
+.prog-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#34d399);
+  box-shadow:0 0 12px rgba(56,189,248,.65);transition:width .35s var(--ease-out)}
+
+/* ---------- dock ---------- */
+.dock{display:flex;flex-direction:column;gap:7px;width:100%}
+.hint-btn{
+  position:relative;width:100%;height:50px;border-radius:16px;
+  border:1px solid rgba(251,191,36,.34);
+  background:linear-gradient(180deg,rgba(251,191,36,.17),rgba(251,191,36,.07));
+  color:#fde68a;font-size:14.5px;font-weight:800;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 12px 26px -18px rgba(251,191,36,.9);
+  transition:transform .1s, background .2s, opacity .2s;
+  font-family:inherit;
+}
+.hint-btn:active{transform:scale(.985)}
+.hint-btn:disabled{opacity:.55}
+.hint-btn svg{width:19px;height:19px}
+.ad-tag{
+  font-size:8.5px;font-weight:900;letter-spacing:.1em;
+  padding:2.5px 5px;border-radius:5px;
+  background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.45);color:#fbbf24;
+}
+.meta{display:flex;align-items:center;justify-content:center;gap:8px;font-size:10.5px;color:var(--ink-mute);letter-spacing:.01em}
+.meta .dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.2)}
+.meta b{color:var(--ink-dim);font-weight:700}
+
+/* ---------- overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:rgba(4,8,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  opacity:0;pointer-events:none;transition:opacity .26s ease;
+}
+.overlay.on{opacity:1;pointer-events:auto}
+.sheet{
+  width:100%;max-width:360px;border-radius:26px;padding:26px 22px 20px;
+  background:linear-gradient(180deg,rgba(28,40,62,.98),rgba(14,21,34,.99));
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,1), inset 0 1px 0 rgba(255,255,255,.12);
+  text-align:center;transform:translateY(14px) scale(.97);transition:transform .3s var(--ease-out);
+}
+.overlay.on .sheet{transform:none}
+.sheet .eyebrow{font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--ink-mute)}
+.sheet h2{margin:7px 0 4px;font-size:25px;font-weight:900;letter-spacing:-.01em}
+.sheet .sub{margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.5}
+.stars{display:flex;justify-content:center;gap:9px;margin:16px 0 6px;font-size:27px;line-height:1}
+.stars span{color:rgba(255,255,255,.12);transition:color .3s,transform .3s}
+.stars span.on{color:var(--gold);text-shadow:0 0 18px rgba(251,191,36,.7);animation:starIn .45s var(--ease-out) backwards}
+.stars span.on:nth-child(2){animation-delay:.1s}
+.stars span.on:nth-child(3){animation-delay:.2s}
+@keyframes starIn{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+.stat-row{display:flex;gap:8px;margin:16px 0 18px}
+.stat{flex:1;padding:11px 6px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stat .k{font-size:9px;letter-spacing:.13em;color:var(--ink-mute);font-weight:700}
+.stat .v{font-size:17px;font-weight:850;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v.gold{color:var(--gold)}
+.btn{
+  width:100%;height:52px;border-radius:16px;border:1px solid transparent;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:850;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .1s, filter .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{
+  background:linear-gradient(135deg,#22d3ee,#6366f1 55%,#a855f7);
+  color:#fff;box-shadow:0 16px 34px -16px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{
+  background:rgba(255,255,255,.055);border-color:var(--line);color:var(--ink-dim);
+  height:46px;font-size:13px;margin-top:9px;
+}
+.btn.ghost:hover{background:rgba(255,255,255,.09)}
+.btn.ad{
+  background:linear-gradient(135deg,#fbbf24,#f97316);
+  color:#2a1a00;box-shadow:0 16px 34px -16px rgba(251,146,60,.9), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn svg{width:18px;height:18px}
+.btn .ad-tag{background:rgba(0,0,0,.14);border-color:rgba(0,0,0,.22);color:#3b2400}
+.broken{font-size:44px;line-height:1;margin-bottom:6px;filter:grayscale(.2)}
+
+/* ---------- ad modal (test harness) ---------- */
+.adlayer{
+  position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(3,6,12,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.adlayer.on{display:flex}
+.adcard{
+  width:100%;max-width:330px;border-radius:24px;overflow:hidden;
+  background:#0f172a;border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 40px 70px -24px #000;text-align:center;
+  animation:adIn .3s var(--ease-out);
+}
+@keyframes adIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.adcard .adhead{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:#94a3b8;
+  background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07);
+}
+.adcard .adhead .live{display:flex;align-items:center;gap:5px;color:#fbbf24}
+.adcard .adhead .live i{width:6px;height:6px;border-radius:50%;background:#fbbf24;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.adbody{padding:26px 20px 22px}
+.adbody .art{
+  width:88px;height:88px;margin:0 auto 16px;border-radius:24px;
+  background:linear-gradient(140deg,#22d3ee,#6366f1 60%,#a855f7);
+  display:grid;place-items:center;box-shadow:0 18px 34px -14px rgba(99,102,241,.9);
+  animation:adFloat 2s ease-in-out infinite;
+}
+@keyframes adFloat{50%{transform:translateY(-5px) rotate(2deg)}}
+.adbody .art svg{width:46px;height:46px;color:#fff}
+.adbody h3{margin:0 0 6px;font-size:16px;font-weight:850}
+.adbody p{margin:0;font-size:11.5px;color:#8ea0bb;line-height:1.55}
+.adbar{height:4px;background:rgba(255,255,255,.09);margin:20px 0 6px;border-radius:99px;overflow:hidden}
+.adbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7)}
+.adbar.run i{animation:adProgress 1.5s linear forwards}
+@keyframes adProgress{to{width:100%}}
+.adfoot{font-size:9.5px;color:#4b5b73;letter-spacing:.04em}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;top:calc(92px + var(--safe-t));transform:translate(-50%,-12px);
+  z-index:70;padding:10px 16px;border-radius:13px;
+  background:rgba(20,29,45,.96);border:1px solid rgba(255,255,255,.13);
+  color:#dbe6f7;font-size:12px;font-weight:650;letter-spacing:.01em;
+  box-shadow:0 18px 40px -18px #000;opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s var(--ease-out);white-space:nowrap;max-width:92vw;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* small screens */
+@media (max-height:700px){
+  .hud{padding:5px 11px}
+  .hint-btn{height:46px}
+  .brand-txt p{display:none}
+  .heart{width:19px;height:19px}
+}
+@media (min-width:640px){
+  #app{padding-top:22px;padding-bottom:22px}
+  .brand-txt h1{font-size:16px}
+}
+@supports not (height:100dvh){
+  #app{height:100vh}
+}
+</style>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3003678218319977" crossorigin="anonymous"></script>
+</head>
+<body>
+<!-- 사이트로 돌아가기 (게임 코드와 무관한 고정 오버레이) -->
+<style>
+  #siteBackWrap{position:fixed;z-index:2147483000;display:flex;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+  #siteBackWrap a{pointer-events:auto;display:inline-flex;align-items:center;gap:3px;padding:5px 11px;border-radius:999px;background:rgba(10,17,32,.82);border:1px solid rgba(148,163,184,.45);color:#dbe4f0;font-size:11.5px;font-weight:700;line-height:1.25;letter-spacing:0;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.9}
+  #siteBackWrap a:hover,#siteBackWrap a:focus-visible{opacity:1;color:#fff;background:rgba(15,23,42,.95);outline:2px solid #93c5fd;outline-offset:1px;text-decoration:none}
+  #siteBackWrap a:active{transform:scale(.97)}
+  #siteBackWrap.sb-bc{left:0;right:0;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  #siteBackWrap.sb-br{right:max(8px,env(safe-area-inset-right,0px));bottom:max(6px,env(safe-area-inset-bottom,0px));justify-content:flex-end}
+  #siteBackWrap.sb-tc{left:0;right:0;justify-content:center;top:max(6px,env(safe-area-inset-top,0px))}
+  #siteBackWrap.sb-vr{right:0;top:50%;transform:translateY(-50%)}
+  #siteBackWrap.sb-vr a{writing-mode:vertical-rl;text-orientation:upright;padding:10px 4px 10px 5px;border-radius:10px 0 0 10px;border-right:0;font-size:11px;line-height:1.2;letter-spacing:.05em}
+  @media (min-width:700px){
+    #siteBackWrap.sb-br{right:calc((100vw - 430px)/2 + 12px)}
+    #siteBackWrap.sb-bc{top:max(6px,env(safe-area-inset-top,0px));bottom:auto}
+    #siteBackWrap.sb-vr{right:calc((100vw - 430px)/2 - 23px)}
+  }
+  @media print{#siteBackWrap{display:none}}
+</style>
+<div id="siteBackWrap" class="sb-bc"><a href="/games/" aria-label="게임 목록으로 돌아가기">← 게임 목록</a></div>
+
+<div id="app">
+
+  <!-- ===== top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h7M13 7l4 5-4 5M4 17h7"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <h1>ARROW OUT</h1>
+        <p id="tagline">길 터주기 퍼즐</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btnSound" aria-label="sound" title="sound">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnLang" aria-label="language">KR</button>
+      <button class="icon-btn" id="btnRestart" aria-label="restart" title="restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== board ===== -->
+  <main class="stage-wrap" id="stageWrap">
+    <div class="lanes" aria-hidden="true"></div>
+    <div class="play-col">
+      <div class="caption">
+        <div class="cap-left">
+          <div class="stage-chip"><span class="k" id="lblStage">STAGE</span><b id="hudStage">1</b></div>
+          <div class="diff" id="diffTxt">입문</div>
+        </div>
+        <div class="combo" id="combo"></div>
+        <div class="hearts" id="hearts" aria-label="hearts"></div>
+      </div>
+
+      <div class="board" id="board">
+        <div class="gridbg" id="gridbg"></div>
+        <div class="field" id="field"></div>
+        <div class="fx-layer" id="fxLayer"></div>
+      </div>
+
+      <div class="statline">
+        <div class="stat-item"><span class="k" id="lblScore">SCORE</span><b id="hudScore">0</b></div>
+        <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+        <div class="stat-item right"><span class="k" id="lblLeft">남은 블록</span><b id="leftNum">0</b></div>
+      </div>
+
+      <div class="dock">
+        <button class="hint-btn" id="btnHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6M10 21h4"/>
+            <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2h5.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/>
+          </svg>
+          <span id="hintTxt">힌트 보기</span>
+          <span class="ad-tag">AD</span>
+        </button>
+        <div class="meta">
+          <span id="metaBest">최고 <b>STAGE 1</b></span>
+          <span class="dot"></span>
+          <span id="metaTip">화살표 블록을 탭해 길을 터주세요</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="adlayer" id="adlayer"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+ *  ARROW OUT — 길 터주기 정렬·탈출 퍼즐
+ *  ---------------------------------------------------------------------------
+ *  단일 HTML5 파일. 외부 CDN·폰트·이미지 의존 없음.
+ *  스테이지 생성은 "역순 배치(reverse construction)" + 시뮬레이션 검증으로
+ *  항상 100% 클리어 가능한 보드만 만든다. (§ Generator)
+ * ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+ * 0. 광고 연동 지점 (Ad integration points)
+ * ---------------------------------------------------------------------------
+ *  아래 window.GameAds 의 "테스트 모드" 구현이 기본값이다.
+ *  1.5초짜리 시뮬레이션 모달을 띄우고 실제로 보상을 지급한다.
+ *
+ *  실제 배포 시에는 이 객체를 아래처럼 통째로 교체하면 게임 코드는 그대로 동작한다.
+ *
+ *  (A) 토스 앱인토스 (Apps in Toss) — 리워드 / 전면
+ *      import { TossAds } from '@apps-in-toss/web-framework';
+ *      window.GameAds = {
+ *        isTest: false,
+ *        async showRewarded(kind){                        // kind: 'revive' | 'hint'
+ *          const r = await TossAds.showRewardedAd({ adGroupId: 'ait-reward-01' });
+ *          return !!(r && r.isRewarded);
+ *        },
+ *        async showInterstitial(){
+ *          await TossAds.showFullScreenAd({ adGroupId: 'ait-interstitial-01' });
+ *          return true;
+ *        }
+ *      };
+ *
+ *  (B) AdMob — Capacitor / Cordova 네이티브 래핑 시
+ *      window.GameAds = {
+ *        isTest: false,
+ *        showRewarded: () => new Promise((resolve) => {
+ *          admob.rewardVideo.load({ id: 'ca-app-pub-XXXX/YYYY' })
+ *            .then(() => admob.rewardVideo.show({
+ *              onReward: () => resolve(true),
+ *              onDismiss: () => resolve(false)
+ *            }))
+ *            .catch(() => resolve(false));
+ *        }),
+ *        showInterstitial: () => new Promise((resolve) => {
+ *          admob.interstitial.load({ id: 'ca-app-pub-XXXX/ZZZZ' })
+ *            .then(() => admob.interstitial.show({ onDismiss: () => resolve(true) }))
+ *            .catch(() => resolve(false));
+ *        })
+ *      };
+ *
+ *  (C) 웹 — Google H5 Games Ads (AdSense adBreak)
+ *      window.adsbygoogle = window.adsbygoogle || [];
+ *      window.GameAds = {
+ *        isTest: false,
+ *        showRewarded: (kind) => new Promise((resolve) => {
+ *          const br = adBreak({ type: 'reward', name: kind });
+ *          br.adBreakPromise().then(() => resolve(true)).catch(() => resolve(false));
+ *        }),
+ *        showInterstitial: () => new Promise((resolve) => {
+ *          const br = adBreak({ type: 'next', name: 'stage-clear' });
+ *          br.adBreakPromise().then(() => resolve(true)).catch(() => resolve(false));
+ *        })
+ *      };
+ * ------------------------------------------------------------------------- */
+
+/* ==========================================================================
+ * 1. i18n
+ * ======================================================================== */
+const I18N = {
+  ko: {
+    tagline: "길 터주기 퍼즐",
+    stage: "STAGE", score: "SCORE",
+    left: "남은 블록", best: "최고",
+    tip: "화살표 블록을 탭해 길을 터주세요",
+    d0: "입문", d1: "초급", d2: "중급", d3: "고급",
+    hint: "힌트 보기",
+    clearEyebrow: "STAGE {n} CLEAR",
+    clearTitle: "스테이지 클리어!",
+    clearSub3: "완벽해요! 실수 없이 길을 다 터줬어요.",
+    clearSub2: "좋아요! 다음 스테이지는 더 빽빽해요.",
+    clearSub1: "아슬아슬했어요. 한 번 더 도전해 볼까요?",
+    next: "다음 스테이지",
+    retry: "다시 하기",
+    scoreGot: "획득 점수", totalScore: "누적 점수", bestStage: "최고 스테이지",
+    failEyebrow: "OUT OF HEARTS",
+    failTitle: "하트를 다 잃었어요",
+    failSub: "광고를 보고 이어서 하거나, 이 스테이지를 다시 시작할 수 있어요.",
+    revive: "광고 보고 이어하기",
+    reviveSub: "하트 3개 충전",
+    restart: "스테이지 다시 시작",
+    adTitle: "광고 시청 중",
+    adRewardSub: "잠시 후 보상이 지급됩니다",
+    adInterSub: "다음 스테이지를 준비하고 있어요",
+    adTag: "AD",
+    adFoot: "테스트 모드 · 실제 SDK 연동 지점은 index.html 주석 참고",
+    rewardedHint: "힌트가 준비됐어요!",
+    rewardedRevive: "하트 3개를 충전했어요!",
+    adSkipped: "광고를 끝까지 봐야 보상이 지급돼요.",
+    noHint: "지금 바로 탈출할 수 있는 블록이 없어요.",
+    restartToast: "스테이지를 다시 시작했어요",
+    comboLabel: "콤보",
+    perfect: "퍼펙트!",
+    verified: "해답 검증 완료",
+    tapHint: "화살표 블록을 탭하면 그 방향으로 탈출!",
+    langLabel: "KR"
+  },
+  en: {
+    tagline: "Clear the Path Puzzle",
+    stage: "STAGE", score: "SCORE",
+    left: "Left", best: "Best",
+    tip: "Tap an arrow block to clear its path",
+    d0: "EASY", d1: "NORMAL", d2: "HARD", d3: "EXPERT",
+    hint: "Hint",
+    clearEyebrow: "STAGE {n} CLEAR",
+    clearTitle: "Stage Clear!",
+    clearSub3: "Flawless! You cleared every path.",
+    clearSub2: "Nice! The next one is denser.",
+    clearSub1: "So close. Want another go?",
+    next: "Next Stage",
+    retry: "Retry",
+    scoreGot: "Stage Score", totalScore: "Total", bestStage: "Best Stage",
+    failEyebrow: "OUT OF HEARTS",
+    failTitle: "Out of hearts",
+    failSub: "Watch an ad to keep going, or restart this stage.",
+    revive: "Watch ad · Continue",
+    reviveSub: "+3 hearts",
+    restart: "Restart stage",
+    adTitle: "Advertisement",
+    adRewardSub: "Your reward is on the way",
+    adInterSub: "Preparing your next stage",
+    adTag: "AD",
+    adFoot: "Test mode · see index.html comments for real SDK hookup",
+    rewardedHint: "Hint is ready!",
+    rewardedRevive: "3 hearts restored!",
+    adSkipped: "Watch the ad fully to get the reward.",
+    noHint: "No block can escape right now.",
+    restartToast: "Stage restarted",
+    comboLabel: "COMBO",
+    perfect: "PERFECT!",
+    verified: "solution verified",
+    tapHint: "Tap an arrow block to send it that way!",
+    langLabel: "EN"
+  }
+};
+
+/* ==========================================================================
+ * 2. Save / preferences
+ * ======================================================================== */
+const SAVE_KEY = "arrowout.save.v1";
+const Save = {
+  data: { stage: 1, best: 1, score: 0, bestScore: 0, lang: "ko", muted: false },
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) Object.assign(this.data, JSON.parse(raw) || {});
+    } catch (e) {}
+    if (this.data.stage < 1 || !isFinite(this.data.stage)) this.data.stage = 1;
+    if (this.data.lang !== "en") this.data.lang = "ko";
+    return this.data;
+  },
+  save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {}
+  }
+};
+
+/* ==========================================================================
+ * 3. Sound — Web Audio API 자체 합성 (외부 오디오 파일 없음)
+ * ======================================================================== */
+const Sfx = {
+  ctx: null, master: null, muted: false, noiseBuf: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.55;
+      this.master.connect(this.ctx.destination);
+      // white noise buffer (충돌/슈웅용)
+      const len = Math.floor(this.ctx.sampleRate * 0.5);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
+    } catch (e) { this.ctx = null; }
+  },
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.55;
+  },
+  now() { return this.ctx.currentTime; },
+  tone(freq, dur, type, gain, when, endFreq) {
+    if (!this.ctx || this.muted) return;
+    const t0 = this.now() + (when || 0);
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.12, t0 + Math.min(0.012, dur * 0.28));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  },
+  noise(dur, gain, filterType, f0, f1, q, when) {
+    if (!this.ctx || this.muted || !this.noiseBuf) return;
+    const t0 = this.now() + (when || 0);
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = filterType || "bandpass";
+    flt.Q.value = q || 1;
+    flt.frequency.setValueAtTime(f0, t0);
+    if (f1) flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t0 + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.1, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(this.master);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  },
+  ui() { this.tone(520, 0.05, "triangle", 0.05); },
+  tap() { this.tone(880, 0.05, "square", 0.035, 0, 1180); this.tone(440, 0.03, "sine", 0.03); },
+  escape(combo) {
+    const base = 1 + Math.min(6, (combo || 1) - 1) * 0.16;
+    this.noise(0.24, 0.085, "bandpass", 1800 * base, 520, 1.6);
+    this.tone(660 * base, 0.18, "sine", 0.05, 0, 1320 * base);
+    this.tone(990 * base, 0.12, "triangle", 0.028, 0.02, 1480 * base);
+  },
+  bump() {
+    this.tone(150, 0.16, "triangle", 0.14, 0, 62);
+    this.tone(96, 0.2, "sine", 0.12, 0, 48);
+    this.noise(0.13, 0.11, "lowpass", 900, 200, 1);
+  },
+  clear() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((f, i) => {
+      this.tone(f, 0.34, "triangle", 0.085, i * 0.085);
+      this.tone(f * 2, 0.2, "sine", 0.03, i * 0.085);
+    });
+    this.noise(0.7, 0.045, "highpass", 2500, 6000, 1, 0.05);
+  },
+  fail() {
+    [392, 329.6, 261.6, 196].forEach((f, i) => this.tone(f, 0.32, "sine", 0.09, i * 0.11, f * 0.94));
+  },
+  reward() {
+    [659.25, 880, 1174.7].forEach((f, i) => this.tone(f, 0.26, "triangle", 0.075, i * 0.07));
+  }
+};
+
+/* ==========================================================================
+ * 4. Ad harness — 테스트 모드 (위 주석의 실제 SDK 구현으로 교체)
+ * ======================================================================== */
+const AdUI = {
+  layer: null, busy: false,
+  init() { this.layer = document.getElementById("adlayer"); },
+  play(kind, rewardKind) {
+    if (this.busy) return Promise.resolve(false);
+    this.busy = true;
+    return new Promise((resolve) => {
+      const L = getLang();
+      const isReward = kind === "rewarded";
+      this.layer.innerHTML =
+        '<div class="adcard">' +
+          '<div class="adhead"><span>' + (isReward ? "REWARDED AD" : "INTERSTITIAL AD") + '</span>' +
+            '<span class="live"><i></i>' + L.adTag + '</span></div>' +
+          '<div class="adbody">' +
+            '<div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></div>' +
+            "<h3>" + L.adTitle + "</h3>" +
+            "<p>" + (isReward ? L.adRewardSub : L.adInterSub) + "</p>" +
+            '<div class="adbar" id="adbar"><i></i></div>' +
+            '<div class="adfoot">' + L.adFoot + "</div>" +
+          "</div>" +
+        "</div>";
+      this.layer.classList.add("on");
+      const bar = this.layer.querySelector("#adbar");
+      // force reflow then start the 1.5s progress
+      void bar.offsetWidth;
+      bar.classList.add("run");
+      Sfx.ui();
+      window.setTimeout(() => {
+        this.layer.classList.remove("on");
+        this.layer.innerHTML = "";
+        this.busy = false;
+        resolve(true);
+      }, 1500); // ← 테스트 모드 1.5초 시뮬레이션
+    });
+  }
+};
+
+/* 실제 SDK가 로드돼 있으면 이 기본 구현을 덮어쓴다. */
+window.GameAds = window.GameAds || {
+  isTest: true,
+  showRewarded(kind) { return AdUI.play("rewarded", kind); },
+  showInterstitial() { return AdUI.play("interstitial"); }
+};
+
+/* ==========================================================================
+ * 5. Stage generator v2 — 사슬(spine) + 역순 배치 + 자유 블록 수리
+ *
+ *  · spine  : 뱀처럼 꺾이는 사슬을 먼저 깔아 "의존 깊이"를 만든다.
+ *  · fill   : 역순 배치로 나머지를 채운다. 방금 놓은 블록의 앞을 막는 칸을
+ *             우선 고르되, 같은 방향이 나란히 늘어서는 배치는 피한다.
+ *  · break  : 같은 방향 레일(3칸 이상)을 끊고, 자유 블록을 다른 블록 쪽으로
+ *             돌려 "첫 수 후보"를 줄인다. 뒤집을 때마다 소거 시뮬레이션으로
+ *             영구 막힘이 생기지 않는지 확인한다.
+ *  · 결과   : 1~60 전 스테이지가 소거 시뮬레이션으로 100% 풀린다.
+ * ======================================================================== */
+const DIRS = {
+  up:    { dr: -1, dc: 0 },
+  right: { dr: 0,  dc: 1 },
+  down:  { dr: 1,  dc: 0 },
+  left:  { dr: 0,  dc: -1 }
+};
+const DIR_KEYS = ["up", "right", "down", "left"];
+
+function emptyGrid(n) {
+  const g = new Array(n);
+  for (let r = 0; r < n; r++) g[r] = new Array(n).fill(null);
+  return g;
+}
+
+const StageGen = (function () {
+  const DIRS = { up: { dr: -1, dc: 0 }, right: { dr: 0, dc: 1 }, down: { dr: 1, dc: 0 }, left: { dr: 0, dc: -1 } };
+  const DIR_KEYS = ["up", "right", "down", "left"];
+    const PERP = { up: ["left", "right"], down: ["left", "right"], left: ["up", "down"], right: ["up", "down"] };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------------- stage curve ---------------- */
+  function stageConfig(stage) {
+    let size, count;
+    if (stage <= 2) { size = 4; count = stage === 1 ? 6 : 8; }
+    else if (stage === 3) { size = 5; count = 9; }
+    else if (stage <= 6) { size = 5; count = 10 + (stage - 3) * 2; }
+    else if (stage <= 10) { size = 6; count = 18 + (stage - 7) * 2; }
+    else if (stage <= 13) { size = 6; count = 26 + (stage - 11) * 2; }
+    else if (stage <= 18) { size = 7; count = 32 + (stage - 14) * 2; }
+    else if (stage <= 25) { size = 8; count = 38 + (stage - 19); }
+    else if (stage <= 45) { size = 8; count = 46 + Math.floor((stage - 26) * 0.2); }
+    else { size = 9; count = 52 + Math.min(4, Math.floor((stage - 46) * 0.3)); }
+    return { size, count };
+  }
+
+  const CURVE = [
+    // stage, freeRatio, depth, crossShare, adjSame, lineSame2
+    [1, 0.34, 2.6, 0.15, 0.34, 0.34],
+    [10, 0.20, 5.0, 0.35, 0.24, 0.24],
+    [25, 0.100, 9.0, 0.50, 0.17, 0.17],
+    [45, 0.075, 14.0, 0.58, 0.13, 0.13],
+    [60, 0.060, 17.0, 0.62, 0.10, 0.10]
+  ];
+  function target(stage) {
+    for (let i = 1; i < CURVE.length; i++) {
+      if (stage <= CURVE[i][0]) {
+        const a = CURVE[i - 1], b = CURVE[i];
+        const t = (stage - a[0]) / (b[0] - a[0]);
+        return {
+          freeRatio: a[1] + (b[1] - a[1]) * t,
+          depth: a[2] + (b[2] - a[2]) * t,
+          cross: a[3] + (b[3] - a[3]) * t,
+          adjSame: a[4] + (b[4] - a[4]) * t,
+          lineSame2: a[5] + (b[5] - a[5]) * t
+        };
+      }
+    }
+    const z = CURVE[CURVE.length - 1];
+    return { freeRatio: z[1], depth: z[2], cross: z[3], adjSame: z[4], lineSame2: z[5] };
+  }
+
+  function spineFor(stage, n) {
+    const t = Math.max(0, Math.min(1, (stage - 1) / 59));
+    const max = Math.max(2, Math.floor(n * 1.9));
+    return Math.max(2, Math.round(2 + t * (max - 2)));
+  }
+
+  function weights(stage) {
+    const t = Math.max(0, Math.min(1, (stage - 1) / 59));
+    return {
+      block: 40,
+      root: 40 + 30 * t,
+      deep: 10 + 18 * t,
+      cross: 9 + 14 * t,
+      sameAxis: 14 + 22 * t,
+      gap: 2 + 10 * t,
+      multi: 10 + 12 * t,
+      adj: 8 + 10 * t,
+      line: 5 + 10 * t,
+      fwd: 1.2,
+      center: 0 + 4 * t,
+      jitter: 5
+    };
+  }
+
+  function emptyGrid(n) {
+    const g = new Array(n);
+    for (let r = 0; r < n; r++) g[r] = new Array(n).fill(null);
+    return g;
+  }
+  function rayClearOn(grid, n, r, c, dir) {
+    const d = DIRS[dir];
+    let rr = r + d.dr, cc = c + d.dc;
+    while (rr >= 0 && rr < n && cc >= 0 && cc < n) {
+      if (grid[rr][cc] !== null) return false;
+      rr += d.dr; cc += d.dc;
+    }
+    return true;
+  }
+  function rayCells(n, r, c, dir) {
+    const d = DIRS[dir];
+    const out = [];
+    let rr = r + d.dr, cc = c + d.dc, dist = 0;
+    while (rr >= 0 && rr < n && cc >= 0 && cc < n) { dist++; out.push({ r: rr, c: cc, dist }); rr += d.dr; cc += d.dc; }
+    return out;
+  }
+  function fwdDist(n, r, c, dir) {
+    if (dir === "up") return r;
+    if (dir === "down") return n - 1 - r;
+    if (dir === "left") return c;
+    return n - 1 - c;
+  }
+  function lineSameAt(grid, n, r, c, dir, R) {
+    let k = 0;
+    R = R || 2;
+    for (let d = 1; d <= R; d++) {
+      if (c - d >= 0 && grid[r][c - d] === dir) k++;
+      if (c + d < n && grid[r][c + d] === dir) k++;
+      if (r - d >= 0 && grid[r - d][c] === dir) k++;
+      if (r + d < n && grid[r + d][c] === dir) k++;
+    }
+    return k;
+  }
+
+  /* 이 칸에 dir을 놓았을 때 생기는 연속 같은 방향 길이 (행/열 중 큰 쪽) */
+  function runLenAt(grid, n, r, c, dir) {
+    let h = 1, v = 1;
+    for (let d = 1; c - d >= 0 && grid[r][c - d] === dir; d++) h++;
+    for (let d = 1; c + d < n && grid[r][c + d] === dir; d++) h++;
+    for (let d = 1; r - d >= 0 && grid[r - d][c] === dir; d++) v++;
+    for (let d = 1; r + d < n && grid[r + d][c] === dir; d++) v++;
+    return h > v ? h : v;
+  }
+
+  /* ---------------- builder: spine + fill ---------------- */
+  function buildCandidate(n, count, rng, W, opts) {
+    const grid = emptyGrid(n);
+    const idx = (r, c) => r * n + c;
+    const cellMap = new Array(n * n);
+    for (let i = 0; i < n * n; i++) cellMap[i] = [];
+    const blocks = [];
+    const roots = new Set();
+    const order = [];
+
+    const reserved = new Set();
+    const allowed = (r, c) => !reserved.has(idx(r, c));
+
+    function place(r, c, dir) {
+      const id = blocks.length;
+      const ray = [];
+      for (const cell of rayCells(n, r, c, dir)) ray.push(idx(cell.r, cell.c));
+      const behind = cellMap[idx(r, c)].slice();
+      let bestH = 0;
+      for (const bi of behind) bestH = Math.max(bestH, blocks[bi].height);
+      blocks.push({ r, c, dir, height: 1 + bestH, ray });
+      grid[r][c] = dir;
+      order.push({ r, c, dir });
+      for (let i = 0; i < ray.length; i++) cellMap[ray[i]].push(id);
+      for (const bi of behind) {
+        const b = blocks[bi];
+        const cut = b.ray.indexOf(idx(r, c));
+        if (cut >= 0) {
+          for (let j = cut; j < b.ray.length; j++) {
+            const list = cellMap[b.ray[j]];
+            const pos = list.indexOf(bi);
+            if (pos >= 0) list.splice(pos, 1);
+          }
+          b.ray = b.ray.slice(0, cut);
+        }
+        roots.delete(bi);
+      }
+      roots.add(id);
+      return id;
+    }
+
+    /* --- 1) spine: 등 돌린 뱀 모양 사슬 --- */
+    const spineLen = opts.spine || 2;
+    if (spineLen >= 2 && count >= spineLen) {
+      let first = null;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (!allowed(r, c)) continue;
+        for (const dir of DIR_KEYS) {
+          if (!rayClearOn(grid, n, r, c, dir)) continue;
+          const fd = fwdDist(n, r, c, dir);
+          if (fd < 2) continue;
+          const edgeHug = (dir === "left" || dir === "right") ? Math.min(r, n - 1 - r) : Math.min(c, n - 1 - c);
+          const s = fd * 0.9 + Math.min(edgeHug, 2) * 1.2 - Math.abs(r - (n - 1) / 2) * 0.3 - Math.abs(c - (n - 1) / 2) * 0.3 + rng() * 3;
+          if (!first || s > first.s) first = { r, c, dir, s };
+        }
+      }
+      if (first) {
+        place(first.r, first.c, first.dir);
+        let head = { r: first.r, c: first.c, dir: first.dir };
+        for (let step = 1; step < spineLen; step++) {
+          const ray = rayCells(n, head.r, head.c, head.dir);
+          const cands = [];
+          for (const cell of ray) {
+            if (grid[cell.r][cell.c]) continue;
+            if (!allowed(cell.r, cell.c)) continue;
+            for (const dir2 of PERP[head.dir]) {
+              if (!rayClearOn(grid, n, cell.r, cell.c, dir2)) continue;
+              const run = fwdDist(n, cell.r, cell.c, dir2);
+              if (run < 1) continue;
+              const edgeHug = (dir2 === "left" || dir2 === "right") ? Math.min(cell.r, n - 1 - cell.r) : Math.min(cell.c, n - 1 - cell.c);
+              let s = run * 1.1 + Math.min(edgeHug, 2) * 1.2;
+              s -= (cell.dist - 1) * 3.2;          // 바로 옆 칸 선호 (사슬이 채워져도 안 끊김)
+              s -= runLenAt(grid, n, cell.r, cell.c, dir2) > 2 ? 6 : 0;
+              s -= lineSameAt(grid, n, cell.r, cell.c, dir2, 2) * 2;
+              s += rng() * 3;
+              cands.push({ r: cell.r, c: cell.c, dir: dir2, s, dist: cell.dist });
+            }
+          }
+          if (!cands.length) break;
+          cands.sort((a, b) => b.s - a.s);
+          let pick = cands[0];
+          if (cands.length > 1 && rng() < 0.35) pick = cands[1 + Math.floor(rng() * Math.min(2, cands.length - 1))];
+          // 사슬 사이 빈 칸은 예약: 나중에 채워지면 사슬이 끊긴다
+          for (const cell of ray) {
+            if (cell.dist < pick.dist) reserved.add(idx(cell.r, cell.c));
+          }
+          place(pick.r, pick.c, pick.dir);
+          head = { r: pick.r, c: pick.c, dir: pick.dir };
+        }
+      }
+    }
+
+    /* --- 2) fill: 역순 배치 그리디 ---
+     * 후보를 네 무리로 나눠 고른다:
+     *   [0] 앞을 막음 + 같은 방향 2칸 이하   [1] 앞을 막음 + 3칸
+     *   [3] 뿌리(자유 블록) + 2칸 이하        [4] 뿌리 + 3칸
+     * 한 방향이 길게 늘어서는 배치는 아예 후보에서 뺀다(레일 방지). */
+    let guard = 0;
+    while (blocks.length < count && guard++ < count * 8) {
+      const pools = [[], [], [], [], [], []];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c] !== null) continue;
+          if (!allowed(r, c)) continue;
+          const behind = cellMap[idx(r, c)];
+          for (let k = 0; k < 4; k++) {
+            const dir = DIR_KEYS[k];
+            if (!rayClearOn(grid, n, r, c, dir)) continue;
+            let bestH = 0, crossN = 0, sameN = 0, gapSum = 0;
+            for (let bi = 0; bi < behind.length; bi++) {
+              const b = blocks[behind[bi]];
+              if (b.dir === dir) sameN++; else crossN++;
+              if (b.height > bestH) bestH = b.height;
+              gapSum += Math.abs(b.r - r) + Math.abs(b.c - c);
+            }
+            let adjSame = 0;
+            for (let k2 = 0; k2 < 4; k2++) {
+              const dd = DIRS[DIR_KEYS[k2]];
+              const rr = r + dd.dr, cc = c + dd.dc;
+              if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+              if (grid[rr][cc] === dir) adjSame++;
+            }
+            const centerDist = Math.abs(r - (n - 1) / 2) + Math.abs(c - (n - 1) / 2);
+            let s = 0;
+            if (behind.length) {
+              s += W.block;
+              s += W.deep * bestH;
+              s += W.cross * crossN;
+              s -= W.sameAxis * sameN;
+              s += W.gap * (gapSum / behind.length >= 1.8 ? 1 : 0);
+              s += W.multi * (behind.length - 1);
+            } else {
+              s -= W.root;
+            }
+            const lineSame = lineSameAt(grid, n, r, c, dir);
+            s -= W.adj * adjSame;
+            s -= W.line * lineSame;
+            s += W.fwd * fwdDist(n, r, c, dir);
+            s -= W.center * Math.max(0, 4 - centerDist) * (blocks.length < 8 ? 1 : 0);
+            s += rng() * W.jitter;
+            const runLen = runLenAt(grid, n, r, c, dir);
+            const cls = runLen <= 2 ? 0 : runLen === 3 ? 1 : 2;
+            if (cls < 2) pools[(behind.length ? 0 : 3) + cls].push({ r, c, dir, s });
+          }
+        }
+      }
+      let cands = null;
+      const order = [0, 3, 1, 4];
+      for (const pi of order) if (pools[pi].length) { cands = pools[pi]; break; }
+      if (!cands) break;
+      cands.sort((x, y) => y.s - x.s);
+      let pick = cands[0];
+      if (opts.explore && cands.length > 1 && rng() < opts.explore) {
+        pick = cands[1 + Math.floor(rng() * Math.min(3, cands.length - 1))];
+      }
+      place(pick.r, pick.c, pick.dir);
+    }
+
+    let depth = 1;
+    for (const b of blocks) if (b.height > depth) depth = b.height;
+    return { grid, order, size: n, freeCount: roots.size, depth };
+  }
+
+
+
+  /* ---------------- structure helpers ---------------- */
+  function structure(grid, n) {
+    const key = (r, c) => r + "," + c;
+    const blocks = new Map();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (grid[r][c]) blocks.set(key(r, c), { r, c, dir: grid[r][c], parent: null, children: [] });
+    for (const b of blocks.values()) {
+      const d = DIRS[b.dir];
+      let rr = b.r + d.dr, cc = b.c + d.dc;
+      while (rr >= 0 && rr < n && cc >= 0 && cc < n) {
+        const p = blocks.get(key(rr, cc));
+        if (p) { b.parent = p; p.children.push(b); break; }
+        rr += d.dr; cc += d.dc;
+      }
+    }
+    const roots = [];
+    for (const b of blocks.values()) if (!b.parent) roots.push(b);
+    return { blocks, roots, key };
+  }
+
+  function heights(st) {
+    const memo = new Map();
+    function h(b) {
+      const k = st.key(b.r, b.c);
+      if (memo.has(k)) return memo.get(k);
+      let m = 0;
+      for (const ch of b.children) m = Math.max(m, h(ch));
+      memo.set(k, 1 + m);
+      return 1 + m;
+    }
+    let depth = 1;
+    for (const b of st.blocks.values()) depth = Math.max(depth, h(b));
+    return { height: (b) => h(b), depth };
+  }
+
+  function rayBlocks(grid, n, r, c, dir) {
+    const d = DIRS[dir];
+    const out = [];
+    let rr = r + d.dr, cc = c + d.dc, dist = 0;
+    while (rr >= 0 && rr < n && cc >= 0 && cc < n) {
+      dist++;
+      if (grid[rr][cc]) out.push({ r: rr, c: cc, dir: grid[rr][cc], dist });
+      rr += d.dr; cc += d.dc;
+    }
+    return out;
+  }
+
+  function countFree(grid, n) {
+    let free = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (grid[r][c] && rayClearOn(grid, n, r, c, grid[r][c])) free++;
+    return free;
+  }
+
+  function clears(grid, n) {
+    const g = grid.map(row => row.slice());
+    let left = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (g[r][c]) left++;
+    let guard = 0;
+    while (left > 0 && guard++ < n * n + 4) {
+      let found = false;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (!g[r][c]) continue;
+        if (rayClearOn(g, n, r, c, g[r][c])) { g[r][c] = null; left--; found = true; }
+      }
+      if (!found) break;
+    }
+    return left === 0;
+  }
+
+
+  /* 같은 방향 레일이 maxRun보다 길면 가운데 블록을 비워 끊는다 (지우기는 항상 안전) */
+  function breakRuns(grid, n, maxRun) {
+    let removed = 0;
+    for (let pass = 0; pass < 6; pass++) {
+      let changed = false;
+      // rows
+      for (let r = 0; r < n; r++) {
+        let c = 0;
+        while (c < n) {
+          const d = grid[r][c];
+          if (!d) { c++; continue; }
+          let e = c;
+          while (e + 1 < n && grid[r][e + 1] === d) e++;
+          const len = e - c + 1;
+          if (len > maxRun) {
+            grid[r][c + Math.floor(len / 2)] = null;
+            removed++; changed = true;
+          }
+          c = e + 1;
+        }
+      }
+      // cols
+      for (let c = 0; c < n; c++) {
+        let r = 0;
+        while (r < n) {
+          const d = grid[r][c];
+          if (!d) { r++; continue; }
+          let e = r;
+          while (e + 1 < n && grid[e + 1][c] === d) e++;
+          const len = e - r + 1;
+          if (len > maxRun) {
+            grid[r + Math.floor(len / 2)][c] = null;
+            removed++; changed = true;
+          }
+          r = e + 1;
+        }
+      }
+      if (!changed) break;
+    }
+    return removed;
+  }
+
+  /* ---------------- repair: free blocks down, rails broken up ---------------- */
+  function repair(grid, n, targetFree, opts, rng) {
+    let flips = 0;
+    for (let iter = 0; iter < 80; iter++) {
+      const st = structure(grid, n);
+      if (st.roots.length <= targetFree) break;
+      const hh = heights(st);
+      const free = st.roots.length;
+      const byRoot = [];
+      for (const root of st.roots) {
+        const sub = new Set();
+        (function walk(b) { sub.add(st.key(b.r, b.c)); for (const ch of b.children) walk(ch); })(root);
+        const hr = hh.height(root);
+        const dirs = [];
+        for (const dir of DIR_KEYS) {
+          if (dir === root.dir) continue;
+          const rayB = rayBlocks(grid, n, root.r, root.c, dir);
+          if (!rayB.length) continue;
+          let cycle = false;
+          for (const rb of rayB) if (sub.has(st.key(rb.r, rb.c))) { cycle = true; break; }
+          if (cycle) continue;
+          const target = st.blocks.get(st.key(rayB[0].r, rayB[0].c));
+          const ht = hh.height(target);
+          let adjSame = 0;
+          for (const k2 of DIR_KEYS) {
+            const dd = DIRS[k2];
+            const rr = root.r + dd.dr, cc = root.c + dd.dc;
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+            if (grid[rr][cc] === dir) adjSame++;
+          }
+          const lineSame = lineSameAt(grid, n, root.r, root.c, dir, 2);
+          let s = 0;
+          s += opts.wGap * (rayB[0].dist >= 2 ? 1 : 0);
+          s += opts.wCross * (target.dir !== dir ? 1 : 0);
+          s += opts.wMerge * (hr + ht) * 0.5;
+          s -= opts.wAdj * (adjSame + lineSame * 1.2);
+          s += rng() * opts.jitter;
+          dirs.push({ dir, s });
+        }
+        if (dirs.length) {
+          dirs.sort((a, b) => b.s - a.s);
+          byRoot.push({ root, dirs, s: dirs[0].s });
+        }
+      }
+      if (!byRoot.length) break;
+      byRoot.sort((a, b) => b.s - a.s);
+      let applied = false;
+      for (let ri = 0; ri < Math.min(4, byRoot.length) && !applied; ri++) {
+        const g = byRoot[ri];
+        for (const d0 of g.dirs) {
+          const old = grid[g.root.r][g.root.c];
+          grid[g.root.r][g.root.c] = d0.dir;
+          if (runLenAt(grid, n, g.root.r, g.root.c, d0.dir) <= (opts.maxRun || 3) && countFree(grid, n) === free - 1 && clears(grid, n)) { applied = true; flips++; break; }
+          grid[g.root.r][g.root.c] = old;
+        }
+      }
+      if (!applied) break;
+    }
+    return flips;
+  }
+
+
+  /* ---------------- de-rail: 같은 방향 줄(레일) 부수기 ---------------- */
+  function derail(grid, n, opts, rng) {
+    let fixes = 0;
+    for (let iter = 0; iter < 70; iter++) {
+      const cells = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (!grid[r][c]) continue;
+        let adj = 0;
+        if (c + 1 < n && grid[r][c + 1] === grid[r][c]) adj++;
+        if (c - 1 >= 0 && grid[r][c - 1] === grid[r][c]) adj++;
+        if (r + 1 < n && grid[r + 1][c] === grid[r][c]) adj++;
+        if (r - 1 >= 0 && grid[r - 1][c] === grid[r][c]) adj++;
+        const line = lineSameAt(grid, n, r, c, grid[r][c], 2);
+        if (adj > 0 || line >= 2) cells.push({ r, c, w: adj * 4 + line });
+      }
+      if (!cells.length) break;
+      cells.sort((a, b) => b.w - a.w);
+      const st = structure(grid, n);
+      const hh = heights(st);
+      const freeBefore = st.roots.length;
+      const depthBefore = hh.depth;
+      const cands = [];
+      for (const cell of cells.slice(0, 14)) {
+        const cur = grid[cell.r][cell.c];
+        const rootSt = st.blocks.get(st.key(cell.r, cell.c));
+        const sub = new Set();
+        (function walk(b) { sub.add(st.key(b.r, b.c)); for (const ch of b.children) walk(ch); })(rootSt);
+        for (const dir of DIR_KEYS) {
+          if (dir === cur) continue;
+          const rayB = rayBlocks(grid, n, cell.r, cell.c, dir);
+          if (!rayB.length && !opts.allowFree) continue;     // 자유 블록이 되어버림
+          let cycle = false;
+          for (const rb of rayB) if (sub.has(st.key(rb.r, rb.c))) { cycle = true; break; }
+          if (cycle) continue;
+          let adj = 0;
+          for (const k2 of DIR_KEYS) {
+            const dd = DIRS[k2];
+            const rr = cell.r + dd.dr, cc = cell.c + dd.dc;
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+            if (grid[rr][cc] === dir) adj++;
+          }
+          const line = lineSameAt(grid, n, cell.r, cell.c, dir, 2);
+          const tgt = rayB.length ? st.blocks.get(st.key(rayB[0].r, rayB[0].c)) : null;
+          let s = -(adj * 5 + line * 1.6) * opts.wRail;
+          s += (tgt && tgt.dir !== dir ? 1 : 0) * opts.wCross;
+          s += (rayB.length && rayB[0].dist >= 2 ? 1 : 0) * opts.wGap;
+          if (!rayB.length) s -= 2;                         // 가능하면 막힌 채로 유지
+          s += rng() * 1.6;
+          cands.push({ r: cell.r, c: cell.c, dir, cur, s });
+        }
+      }
+      if (!cands.length) break;
+      cands.sort((a, b) => b.s - a.s);
+      let applied = false;
+      for (let i = 0; i < Math.min(6, cands.length); i++) {
+        const f = cands[i];
+        grid[f.r][f.c] = f.dir;
+        const st2 = structure(grid, n);
+        const hh2 = heights(st2);
+        const freeOk = opts.allowFree ? st2.roots.length <= freeBefore + 1 : st2.roots.length === freeBefore;
+        const runOk = runLenAt(grid, n, f.r, f.c, f.dir) <= (opts.maxRun || 3);
+        if (freeOk && runOk && hh2.depth >= depthBefore - 1 && clears(grid, n)) { applied = true; fixes++; break; }
+        grid[f.r][f.c] = f.cur;
+      }
+      if (!applied) break;
+    }
+    return fixes;
+  }
+
+  /* ---------------- metrics ---------------- */
+  function measure(grid, n) {
+    const st = structure(grid, n);
+    const hh = heights(st);
+    let same = 0, cross = 0, blockedN = 0, gap2 = 0, gapSum = 0, maxGap = 0;
+    for (const b of st.blocks.values()) {
+      if (!b.parent) continue;
+      blockedN++;
+      if (b.parent.dir === b.dir) same++; else cross++;
+      const gap = Math.abs(b.parent.r - b.r) + Math.abs(b.parent.c - b.c);
+      gapSum += gap; if (gap > maxGap) maxGap = gap;
+      if (gap >= 2) gap2++;
+    }
+    let adjSame = 0, adjTot = 0, lineSame = 0, runCells = 0, runCount = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!grid[r][c]) continue;
+      if (lineSameAt(grid, n, r, c, grid[r][c], 2) > 0) lineSame++;
+      if (c + 1 < n && grid[r][c + 1]) { adjTot++; if (grid[r][c] === grid[r][c + 1]) adjSame++; }
+      if (r + 1 < n && grid[r + 1][c]) { adjTot++; if (grid[r][c] === grid[r + 1][c]) adjSame++; }
+    }
+    for (let r = 0; r < n; r++) { let run = 0, rd = null; for (let c = 0; c <= n; c++) { const v = c < n ? grid[r][c] : null; if (v && run > 0 && v === rd) run++; else { if (run > 0) { runCells += run; runCount++; } run = v ? 1 : 0; rd = v; } } }
+    for (let c = 0; c < n; c++) { let run = 0, rd = null; for (let r = 0; r <= n; r++) { const v = r < n ? grid[r][c] : null; if (v && run > 0 && v === rd) run++; else { if (run > 0) { runCells += run; runCount++; } run = v ? 1 : 0; rd = v; } } }
+
+    const g = grid.map(row => row.slice());
+    let freeMax = st.roots.length, freeSum = 0, moves = 0;
+    const total = st.blocks.size;
+    while (moves < total + 2) {
+      const rem = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (!g[r][c]) continue;
+        if (rayClearOn(g, n, r, c, g[r][c])) rem.push({ r, c });
+      }
+      if (!rem.length) break;
+      if (rem.length > freeMax) freeMax = rem.length;
+      freeSum += rem.length;
+      const one = rem[0];
+      g[one.r][one.c] = null;
+      moves++;
+    }
+    return {
+      size: n, total,
+      freeCount: st.roots.length,
+      freeRatio: total ? st.roots.length / total : 0,
+      depth: hh.depth,
+      sameDirBlocking: blockedN ? same / blockedN : 0,
+      crossBlocking: blockedN ? cross / blockedN : 0,
+      gap2Ratio: blockedN ? gap2 / blockedN : 0,
+      meanGap: blockedN ? gapSum / blockedN : 0,
+      maxGap,
+      adjSame: adjTot ? adjSame / adjTot : 0,
+      lineSame2: total ? lineSame / total : 0,
+      meanRun: runCount ? runCells / runCount : 0,
+      freeMaxDuringSolve: freeMax,
+      freeMeanDuringSolve: freeSum / Math.max(1, moves),
+      solved: moves
+    };
+  }
+
+  function solutionFrom(grid, n) {
+    const g = grid.map(row => row.slice());
+    let count = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (grid[r][c]) count++;
+    const order = [];
+    while (order.length < count) {
+      let pick = null;
+      for (let r = 0; r < n && !pick; r++) for (let c = 0; c < n; c++) {
+        if (!g[r][c]) continue;
+        if (rayClearOn(g, n, r, c, g[r][c])) { pick = { r, c, dir: g[r][c] }; break; }
+      }
+      if (!pick) return null;
+      g[pick.r][pick.c] = null;
+      order.push(pick);
+    }
+    return order;
+  }
+
+  function scoreOf(m, tgt, cfg) {
+    const p = (v, t) => Math.abs(v - t) / Math.max(0.03, t);
+    return p(m.freeRatio, tgt.freeRatio) * 2.0
+         + p(m.depth, tgt.depth) * 1.8
+         + p(m.crossBlocking, tgt.cross) * 1.3
+         + p(m.adjSame, tgt.adjSame) * 1.0
+         + p(m.lineSame2, tgt.lineSame2) * 1.0
+         + (m.freeMeanDuringSolve / Math.max(1, m.total)) * 0.6
+         + (cfg.count - m.total) * 0.06;
+  }
+
+  function generateStage(stage) {
+    const cfg = stageConfig(stage);
+    const tgt = target(stage);
+    const W = weights(stage);
+    const seed = (0x9E3779B1 ^ Math.imul(stage, 2654435761)) >>> 0;
+    const rng = mulberry32(seed);
+    const attempts = stage <= 10 ? 5 : 8;
+    const spine = spineFor(stage, cfg.size);
+    const repairW = {
+      wGap: 4 + 6 * Math.min(1, stage / 45),
+      wCross: 4 + 8 * Math.min(1, stage / 45),
+      wMerge: 0.8,
+      wAdj: 3.5 + 3.5 * Math.min(1, stage / 45),
+      maxRun: 3,
+      jitter: 2.4
+    };
+    let best = null;
+    for (let i = 0; i < attempts; i++) {
+      const sp = i % 4 === 3 ? Math.max(2, spine - 1) : spine;
+      const cand = buildCandidate(cfg.size, cfg.count, rng, W, { explore: i === 0 ? 0 : 0.3, spine: sp });
+      const targetFree = Math.max(stage <= 3 ? 2 : 1, Math.round(cfg.count * tgt.freeRatio * (0.8 + rng() * 0.4)));
+      breakRuns(cand.grid, cfg.size, 3);
+      repair(cand.grid, cfg.size, targetFree, repairW, rng);
+      const derailW = { wRail: 1, wCross: 3, wGap: 1.5, allowFree: true, maxRun: 2 };
+      for (let round = 0; round < 3; round++) {
+        derail(cand.grid, cfg.size, derailW, rng);
+        breakRuns(cand.grid, cfg.size, 3);
+      repair(cand.grid, cfg.size, targetFree, repairW, rng);
+      }
+      derail(cand.grid, cfg.size, { wRail: 1, wCross: 3, wGap: 1.5, allowFree: false, maxRun: 2 }, rng);
+      breakRuns(cand.grid, cfg.size, 2);
+      repair(cand.grid, cfg.size, targetFree, repairW, rng);
+      const m = measure(cand.grid, cfg.size);
+      const sol = solutionFrom(cand.grid, cfg.size);
+      if (!sol) continue;
+      const sc = scoreOf(m, tgt, cfg);
+      if (!best || sc < best.sc) best = { grid: cand.grid, m, sol, sc };
+    }
+    if (!best) {
+      const cand = buildCandidate(cfg.size, cfg.count, rng, W, { spine: 2 });
+      const sol = solutionFrom(cand.grid, cfg.size) || [];
+      return { size: cfg.size, grid: cand.grid, solution: sol, freeCount: 0, stage, metrics: measure(cand.grid, cfg.size) };
+    }
+    return { size: cfg.size, grid: best.grid, solution: best.sol, freeCount: best.m.freeCount, stage, metrics: best.m, target: tgt };
+  }
+
+  return { generateStage, measure, solutionFrom, stageConfig, target, weights, buildCandidate, breakRuns, repair, derail, structure, heights, clears, countFree, spineFor, rayClearOn };
+})();
+
+/* 게임 본체가 쓰는 진입점: { size, grid, solution, freeCount, stage } */
+function generateStage(stage) {
+  return StageGen.generateStage(stage);
+}
+/* QA·디버그에서 쓰는 이름 유지 */
+const rayClearOn = (grid, n, r, c, dir) => StageGen.rayClearOn(grid, n, r, c, dir);
+
+/* ==========================================================================
+ * 6. Game state
+ * ======================================================================== */
+const boardEl  = document.getElementById("board");
+const fieldEl  = document.getElementById("field");
+const fxEl     = document.getElementById("fxLayer");
+const comboEl  = document.getElementById("combo");
+const heartsEl = document.getElementById("hearts");
+const overlay  = document.getElementById("overlay");
+const toastEl  = document.getElementById("toast");
+
+const S = {
+  stage: 1,
+  size: 4,
+  grid: [],
+  blocks: {},   // id -> {id,r,c,dir,el}
+  total: 0,
+  live: 0,
+  hearts: 3,
+  score: 0,
+  stageScore: 0,
+  combo: 0,
+  bestCombo: 0,
+  mistakes: 0,
+  locked: false,
+  playing: false,
+  hintTimer: null,
+  nextId: 1,
+  solution: [],
+  lang: "ko",
+  muted: false,
+  overlayOpen: false
+};
+
+function getLang() { return I18N[S.lang] || I18N.ko; }
+function t(key) {
+  const L = getLang();
+  return L[key] !== undefined ? L[key] : key;
+}
+
+/* ==========================================================================
+ * 7. Layout
+ * ======================================================================== */
+function fitBoard() {
+  const wrap = document.getElementById("stageWrap");
+  const rect = wrap.getBoundingClientRect();
+  const col = wrap.querySelector(".play-col");
+  const caption = col.querySelector(".caption");
+  const statline = col.querySelector(".statline");
+  const dock = col.querySelector(".dock");
+  const chrome = caption.offsetHeight + statline.offsetHeight + dock.offsetHeight + 44;
+  const size = Math.max(200, Math.min(rect.width - 2, rect.height - chrome, 540));
+  boardEl.style.width = size + "px";
+  boardEl.style.height = size + "px";
+  const cell = size / S.size;
+  const gap = Math.max(2, Math.min(9, cell * 0.075));
+  const pad = Math.max(6, Math.min(13, cell * 0.1));
+  boardEl.style.setProperty("--gap", gap.toFixed(2) + "px");
+  boardEl.style.setProperty("--pad", pad.toFixed(1) + "px");
+  boardEl.style.setProperty("--n", S.size);
+  boardEl.style.setProperty("--rad", Math.round(Math.max(16, Math.min(30, cell * 0.34))) + "%");
+  fieldEl.style.setProperty("--gap", gap.toFixed(2) + "px");
+  fieldEl.style.setProperty("--rad", Math.round(Math.max(16, Math.min(30, cell * 0.34))) + "%");
+}
+window.addEventListener("resize", () => { clearTimeout(fitBoard._t); fitBoard._t = setTimeout(fitBoard, 80); });
+window.addEventListener("orientationchange", () => setTimeout(fitBoard, 240));
+
+/* ==========================================================================
+ * 8. Rendering
+ * ======================================================================== */
+const ARROW_SVG =
+  '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M5.5 5.5L12 12l-6.5 6.5"/><path d="M12.5 5.5L19 12l-6.5 6.5"/></svg>';
+
+const HEART_SVG =
+  '<svg class="heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+  '<path d="M12 20.6l-1.5-1.35C5.6 14.9 2.6 12.2 2.6 8.9 2.6 6.2 4.7 4.1 7.4 4.1c1.5 0 3 .7 4 1.9 1-1.2 2.5-1.9 4-1.9 2.7 0 4.8 2.1 4.8 4.8 0 3.3-3 6-7.9 10.4L12 20.6z"/></svg>';
+
+function renderHearts(animateIndex) {
+  let html = "";
+  for (let i = 0; i < 3; i++) {
+    const lost = i >= S.hearts ? " lost" : "";
+    const pop = (animateIndex === i) ? " pop" : "";
+    html += HEART_SVG.replace('class="heart"', 'class="heart' + lost + pop + '"');
+  }
+  heartsEl.innerHTML = html;
+}
+
+function updateHud() {
+  document.getElementById("hudStage").textContent = S.stage;
+  document.getElementById("hudScore").textContent = S.score.toLocaleString("en-US");
+  document.getElementById("leftNum").textContent = S.live;
+  document.getElementById("metaBest").innerHTML = t("best") + " <b>STAGE " + Save.data.best + "</b>";
+  const pct = S.total ? ((S.total - S.live) / S.total) * 100 : 0;
+  document.getElementById("progFill").style.width = pct.toFixed(1) + "%";
+}
+
+function diffKey(stage) {
+  if (stage <= 10) return "d0";   // 입문 1~10
+  if (stage <= 25) return "d1";   // 초급 11~25
+  if (stage <= 45) return "d2";   // 중급 26~45
+  return "d3";                     // 고급 46~60
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.getElementById("tagline").textContent = t("tagline");
+  document.getElementById("lblStage").textContent = t("stage");
+  document.getElementById("lblScore").textContent = t("score");
+  document.getElementById("lblLeft").textContent = t("left");
+  document.getElementById("metaTip").textContent = t("tip");
+  document.getElementById("diffTxt").textContent = t(diffKey(S.stage));
+  document.getElementById("hintTxt").textContent = t("hint");
+  document.getElementById("btnLang").textContent = S.lang === "ko" ? "KR" : "EN";
+  updateHud();
+}
+
+function clearBoard() {
+  fieldEl.innerHTML = "";
+  fxEl.innerHTML = "";
+  S.blocks = {};
+}
+
+/* ==========================================================================
+ * 9. Game logic
+ * ======================================================================== */
+function castRay(r, c, dir) {
+  const d = DIRS[dir];
+  let rr = r + d.dr, cc = c + d.dc;
+  while (rr >= 0 && rr < S.size && cc >= 0 && cc < S.size) {
+    const id = S.grid[rr][cc];
+    if (id) return { clear: false, hitId: id, hr: rr, hc: cc };
+    rr += d.dr; cc += d.dc;
+  }
+  return { clear: true };
+}
+
+function startStage(stage, keepScore) {
+  S.stage = stage;
+  S.score = keepScore ? S.score : 0;
+  S.stageScore = 0;
+  S.hearts = 3;
+  S.combo = 0;
+  S.bestCombo = 0;
+  S.mistakes = 0;
+  S.locked = false;
+  S.playing = true;
+  closeOverlay();
+
+  const gen = generateStage(stage);
+  S.size = gen.size;
+  S.solution = gen.solution;
+  S.grid = emptyGrid(S.size);
+  S.blocks = {};
+  fieldEl.innerHTML = "";
+  fxEl.innerHTML = "";
+  boardEl.classList.remove("complete", "flash", "shake");
+  for (let r = 0; r < S.size; r++) {
+    for (let c = 0; c < S.size; c++) {
+      const dir = gen.grid[r][c];
+      if (!dir) continue;
+      const id = S.nextId++;
+      S.grid[r][c] = id;
+      const el = document.createElement("button");
+      el.className = "tile";
+      el.dataset.id = String(id);
+      el.dataset.dir = dir;
+      el.setAttribute("aria-label", dir);
+      el.style.width = (100 / S.size) + "%";
+      el.style.height = (100 / S.size) + "%";
+      el.style.left = (c * 100 / S.size) + "%";
+      el.style.top = (r * 100 / S.size) + "%";
+      el.innerHTML = '<span class="face">' + ARROW_SVG + "</span>";
+      el.animate(
+        [{ transform: "scale(.35)", opacity: 0 },
+         { transform: "scale(1.07)", opacity: 1, offset: 0.72 },
+         { transform: "scale(1)", opacity: 1 }],
+        { duration: 330, delay: Math.min(380, (r + c) * 20), easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }
+      );
+      fieldEl.appendChild(el);
+      S.blocks[id] = { id, r, c, dir, el };
+    }
+  }
+  S.total = Object.keys(S.blocks).length;
+  S.live = S.total;
+
+  fitBoard();
+  renderHearts();
+  updateHud();
+  document.getElementById("diffTxt").textContent = t(diffKey(stage));
+
+  // 스테이지 인트로 (큰 숫자가 은은하게 깜박임)
+  const oldIntro = boardEl.querySelector(".stage-intro");
+  if (oldIntro) oldIntro.remove();
+  const intro = document.createElement("div");
+  intro.className = "stage-intro";
+  intro.innerHTML = "<span>" + stage + "</span>";
+  intro.style.zIndex = "0";
+  boardEl.appendChild(intro);
+  setTimeout(() => intro.remove(), 1050);
+  document.getElementById("progFill").style.transition = "none";
+  document.getElementById("progFill").style.width = "0%";
+  requestAnimationFrame(() => { document.getElementById("progFill").style.transition = ""; });
+
+  // 콘솔에 해답 검증 결과 기록
+  console.log(
+    "%c[ArrowOut] stage " + stage + " · " + S.size + "×" + S.size + " · " +
+    S.total + " blocks · free at start " + gen.freeCount +
+    " · solution " + (S.solution.length === S.total ? "verified ✓ (" + S.total + " moves)" : "FAILED ✗"),
+    "color:#34d399"
+  );
+  window.__arrowDebug = window.__arrowDebug || {};
+  window.__arrowDebug.state = S;
+  window.__arrowDebug.solution = S.solution.slice();
+  window.__arrowDebug.stageInfo = { stage, size: S.size, total: S.total, freeAtStart: gen.freeCount, verified: S.solution.length === S.total };
+}
+
+function cellCenter(b) {
+  const fw = fieldEl.clientWidth, fh = fieldEl.clientHeight;
+  const cw = fw / S.size, ch = fh / S.size;
+  return { x: b.c * cw + cw / 2, y: b.r * ch + ch / 2, cw, ch, fw, fh };
+}
+
+function spawnParticles(b, color) {
+  const p = cellCenter(b);
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("div");
+    s.className = "spark";
+    const size = 3 + Math.random() * 5;
+    s.style.width = size + "px";
+    s.style.height = size + "px";
+    s.style.left = (p.x - size / 2) + "px";
+    s.style.top = (p.y - size / 2) + "px";
+    s.style.background = color;
+    s.style.boxShadow = "0 0 10px " + color;
+    fxEl.appendChild(s);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 26 + Math.random() * 62;
+    s.animate(
+      [{ transform: "translate(0,0) scale(1)", opacity: 1 },
+       { transform: "translate(" + Math.cos(ang) * dist + "px," + Math.sin(ang) * dist + "px) scale(0)", opacity: 0 }],
+      { duration: 460 + Math.random() * 260, easing: "cubic-bezier(.12,.7,.3,1)" }
+    ).onfinish = () => s.remove();
+  }
+}
+
+function spawnStreak(b, dx, dy, color) {
+  const p = cellCenter(b);
+  const len = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+  const st = document.createElement("div");
+  st.className = "streak";
+  st.style.left = p.x + "px";
+  st.style.top = (p.y - p.ch * 0.16) + "px";
+  st.style.width = len + "px";
+  st.style.height = (p.ch * 0.32) + "px";
+  st.style.transform = "rotate(" + angle + "deg)";
+  st.style.background = "linear-gradient(90deg, " + color + ", transparent 88%)";
+  st.style.opacity = "0.55";
+  st.style.filter = "blur(2px)";
+  fxEl.appendChild(st);
+  st.animate(
+    [{ opacity: 0.62, transform: "rotate(" + angle + "deg) scaleX(.25)" },
+     { opacity: 0.25, transform: "rotate(" + angle + "deg) scaleX(1)", offset: 0.6 },
+     { opacity: 0, transform: "rotate(" + angle + "deg) scaleX(1.05)" }],
+    { duration: 420, easing: "cubic-bezier(.4,0,.9,.5)" }
+  ).onfinish = () => st.remove();
+}
+
+function floatScore(b, text, color) {
+  const p = cellCenter(b);
+  const el = document.createElement("div");
+  el.className = "float-score";
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = (p.x - p.cw * 0.9) + "px";
+  el.style.top = (p.y - p.ch * 0.5) + "px";
+  el.style.width = (p.cw * 1.8) + "px";
+  el.style.textAlign = "center";
+  fxEl.appendChild(el);
+  el.animate(
+    [{ transform: "translateY(4px) scale(.8)", opacity: 0 },
+     { transform: "translateY(-8px) scale(1.1)", opacity: 1, offset: 0.3 },
+     { transform: "translateY(-34px) scale(1)", opacity: 0 }],
+    { duration: 720, easing: "cubic-bezier(.2,.8,.2,1)" }
+  ).onfinish = () => el.remove();
+}
+
+function showCombo(n) {
+  comboEl.textContent = "COMBO ×" + n;
+  comboEl.classList.remove("show");
+  void comboEl.offsetWidth;
+  comboEl.classList.add("show");
+}
+
+function escapeBlock(b) {
+  const p = cellCenter(b);
+  const d = DIRS[b.dir];
+  const travel = Math.max(p.fw, p.fh) + p.cw * 3.4;
+  const dx = d.dc * travel, dy = d.dr * travel;
+
+  S.grid[b.r][b.c] = null;
+  delete S.blocks[b.id];
+  S.live--;
+  b.el.classList.add("dead");
+
+  S.combo++;
+  S.bestCombo = Math.max(S.bestCombo, S.combo);
+  const gain = 100 + Math.min(200, (S.combo - 1) * 40);
+  S.score += gain;
+  S.stageScore += gain;
+
+  const color = getComputedStyle(b.el).getPropertyValue("--c").trim() || "#7dd3fc";
+  spawnStreak(b, dx, dy, color);
+  spawnParticles(b, color);
+  floatScore(b, "+" + gain, "#e9f4ff");
+  if (S.combo >= 2) showCombo(S.combo);
+  Sfx.escape(S.combo);
+  vibrate(S.combo >= 3 ? 12 : 8);
+
+  b.el.style.zIndex = "9";
+  const anim = b.el.animate(
+    [{ transform: "translate3d(0,0,0) scale(1)", opacity: 1, filter: "blur(0px)" },
+     { transform: "translate3d(" + (dx * 0.14) + "px," + (dy * 0.14) + "px,0) scale(1.07)", opacity: 1, offset: 0.16 },
+     { transform: "translate3d(" + dx + "px," + dy + "px,0) scale(.82)", opacity: 0, filter: "blur(2px)" }],
+    { duration: 400, easing: "cubic-bezier(.45,.05,.9,.35)", fill: "forwards" }
+  );
+  anim.onfinish = () => b.el.remove();
+
+  updateHud();
+  if (S.live <= 0) {
+    S.playing = false;
+    setTimeout(clearStage, 420);
+  }
+}
+
+function bumpBlock(b, hitId) {
+  const d = DIRS[b.dir];
+  const p = cellCenter(b);
+  const push = Math.min(p.cw, p.ch) * 0.22;
+  b.el.animate(
+    [{ transform: "translate3d(0,0,0)" },
+     { transform: "translate3d(" + d.dc * push + "px," + d.dr * push + "px,0)" },
+     { transform: "translate3d(" + (-d.dc * push * 0.4) + "px," + (-d.dr * push * 0.4) + "px,0)" },
+     { transform: "translate3d(0,0,0)" }],
+    { duration: 300, easing: "cubic-bezier(.36,.07,.19,.97)" }
+  );
+  const face = b.el.querySelector(".face");
+  face.classList.remove("hitflash");
+  void face.offsetWidth;
+  face.classList.add("hitflash");
+
+  const hit = S.blocks[hitId];
+  if (hit) {
+    const hf = hit.el.querySelector(".face");
+    hf.classList.remove("hitflash");
+    void hf.offsetWidth;
+    hf.classList.add("hitflash");
+  }
+
+  boardEl.classList.remove("shake", "flash");
+  void boardEl.offsetWidth;
+  boardEl.classList.add("shake", "flash");
+  setTimeout(() => boardEl.classList.remove("shake", "flash"), 460);
+
+  S.hearts = Math.max(0, S.hearts - 1);
+  S.mistakes++;
+  S.combo = 0;
+  Sfx.bump();
+  vibrate([16, 34, 16]);
+  renderHearts();
+  updateHud();
+
+  if (S.hearts <= 0) {
+    S.playing = false;
+    setTimeout(showFail, 460);
+  }
+}
+
+function vibrate(p) {
+  if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} }
+}
+
+/* ==========================================================================
+ * 10. Input
+ * ======================================================================== */
+boardEl.addEventListener("pointerdown", (ev) => {
+  if (!S.playing || S.locked || S.overlayOpen) return;
+  const tile = ev.target.closest(".tile");
+  if (!tile) return;
+  ev.preventDefault();
+  Sfx.init();
+  const id = parseInt(tile.dataset.id, 10);
+  const b = S.blocks[id];
+  if (!b) return;
+
+  // 힌트 하이라이트 제거
+  if (S.hintTimer) { clearTimeout(S.hintTimer); S.hintTimer = null; }
+  document.querySelectorAll(".tile.hint").forEach(el => el.classList.remove("hint"));
+
+  const res = castRay(b.r, b.c, b.dir);
+  if (res.clear) {
+    escapeBlock(b);
+  } else {
+    bumpBlock(b, res.hitId);
+    S.locked = true;
+    setTimeout(() => { S.locked = false; }, 250);
+  }
+}, { passive: false });
+
+/* ==========================================================================
+ * 11. Overlays
+ * ======================================================================== */
+function openOverlay(html) {
+  overlay.innerHTML = html;
+  overlay.classList.add("on");
+  S.overlayOpen = true;
+}
+function closeOverlay() {
+  overlay.classList.remove("on");
+  overlay.innerHTML = "";
+  S.overlayOpen = false;
+}
+
+function clearStage() {
+  boardEl.classList.add("complete");
+  Sfx.clear();
+  vibrate([10, 40, 10, 40, 18]);
+
+  const hearts = S.hearts;
+  const stars = hearts >= 3 ? 3 : hearts === 2 ? 2 : 1;
+  const bonus = 300 + hearts * 150;
+  S.score += bonus;
+  S.stageScore += bonus;
+
+  if (S.stage + 1 > Save.data.best) Save.data.best = S.stage + 1;
+  if (S.score > Save.data.bestScore) Save.data.bestScore = S.score;
+  Save.data.stage = S.stage + 1;
+  Save.save();
+  updateHud();
+
+  const L = getLang();
+  const sub = hearts >= 3 ? L.clearSub3 : hearts === 2 ? L.clearSub2 : L.clearSub1;
+
+  openOverlay(
+    '<div class="sheet">' +
+      '<div class="eyebrow">' + L.clearEyebrow.replace("{n}", S.stage) + "</div>" +
+      "<h2>" + L.clearTitle + "</h2>" +
+      '<div class="stars">' +
+        '<span class="' + (stars >= 1 ? "on" : "") + '">★</span>' +
+        '<span class="' + (stars >= 2 ? "on" : "") + '">★</span>' +
+        '<span class="' + (stars >= 3 ? "on" : "") + '">★</span>' +
+      "</div>" +
+      '<p class="sub">' + sub + "</p>" +
+      '<div class="stat-row">' +
+        '<div class="stat"><div class="k">' + L.scoreGot + '</div><div class="v gold">+' + S.stageScore.toLocaleString("en-US") + "</div></div>" +
+        '<div class="stat"><div class="k">' + L.totalScore + '</div><div class="v">' + S.score.toLocaleString("en-US") + "</div></div>" +
+        '<div class="stat"><div class="k">' + L.bestStage + '</div><div class="v">' + Save.data.best + "</div></div>" +
+      "</div>" +
+      '<button class="btn primary" id="btnNext"><span>' + L.next + "</span>" +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>' +
+      "</button>" +
+      '<button class="btn ghost" id="btnRetry">' + L.retry + "</button>" +
+    "</div>"
+  );
+
+  document.getElementById("btnNext").addEventListener("click", async () => {
+    Sfx.ui();
+    const cleared = S.stage;
+    closeOverlay();
+    // 전면 광고 훅: 2스테이지마다 (짝수 스테이지 클리어 직후)
+    if (cleared % 2 === 0) {
+      try { await window.GameAds.showInterstitial(); } catch (e) {}
+    }
+    startStage(cleared + 1, true);
+  });
+  document.getElementById("btnRetry").addEventListener("click", () => {
+    Sfx.ui();
+    closeOverlay();
+    startStage(S.stage, true);
+  });
+}
+
+function showFail() {
+  Sfx.fail();
+  const L = getLang();
+  openOverlay(
+    '<div class="sheet">' +
+      '<div class="broken">💔</div>' +
+      '<div class="eyebrow">' + L.failEyebrow + "</div>" +
+      "<h2>" + L.failTitle + "</h2>" +
+      '<p class="sub">' + L.failSub + "</p>" +
+      '<div class="stat-row">' +
+        '<div class="stat"><div class="k">' + L.stage + '</div><div class="v">' + S.stage + "</div></div>" +
+        '<div class="stat"><div class="k">' + L.left + '</div><div class="v">' + S.live + "</div></div>" +
+        '<div class="stat"><div class="k">' + L.totalScore + '</div><div class="v">' + S.score.toLocaleString("en-US") + "</div></div>" +
+      "</div>" +
+      '<button class="btn ad" id="btnRevive">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>' +
+        "<span>" + L.revive + "</span><span class=\"ad-tag\">" + L.reviveSub + "</span>" +
+      "</button>" +
+      '<button class="btn ghost" id="btnFailRetry">' + L.restart + "</button>" +
+    "</div>"
+  );
+
+  document.getElementById("btnRevive").addEventListener("click", async () => {
+    const btn = document.getElementById("btnRevive");
+    btn.disabled = true;
+    Sfx.ui();
+    let ok = false;
+    try { ok = await window.GameAds.showRewarded("revive"); } catch (e) { ok = false; }
+    if (ok) {
+      S.hearts = 3;
+      S.locked = false;
+      S.playing = true;
+      S.combo = 0;
+      closeOverlay();
+      renderHearts(2);
+      updateHud();
+      Sfx.reward();
+      toast(t("rewardedRevive"));
+    } else {
+      btn.disabled = false;
+      toast(t("adSkipped"));
+    }
+  });
+  document.getElementById("btnFailRetry").addEventListener("click", () => {
+    Sfx.ui();
+    closeOverlay();
+    startStage(S.stage, true);
+  });
+}
+
+/* 힌트: 지금 탈출 가능한 블록을 반짝임으로 표시 (리워드 광고 훅) */
+async function useHint() {
+  if (!S.playing || S.overlayOpen) return;
+  const btn = document.getElementById("btnHint");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  Sfx.init();
+  Sfx.ui();
+  let ok = false;
+  try { ok = await window.GameAds.showRewarded("hint"); } catch (e) { ok = false; }
+  if (ok) {
+    const free = Object.values(S.blocks).filter(b => castRay(b.r, b.c, b.dir).clear);
+    if (!free.length) { toast(t("noHint")); btn.disabled = false; return; }
+    // 가장 많은 블록을 풀어주는 후보를 고른다
+    let best = free[0], bestScore = -1;
+    for (const b of free) {
+      let s = 0;
+      const d = DIRS[b.dir];
+      let rr = b.r - d.dr, cc = b.c - d.dc;
+      while (rr >= 0 && rr < S.size && cc >= 0 && cc < S.size) {
+        const id = S.grid[rr][cc];
+        if (id) { const o = S.blocks[id]; if (o && o.dir === b.dir) s += 2; break; }
+        rr -= d.dr; cc -= d.dc;
+      }
+      if (s > bestScore) { bestScore = s; best = b; }
+    }
+    document.querySelectorAll(".tile.hint").forEach(el => el.classList.remove("hint"));
+    best.el.classList.add("hint");
+    Sfx.reward();
+    toast(t("rewardedHint"));
+    if (S.hintTimer) clearTimeout(S.hintTimer);
+    S.hintTimer = setTimeout(() => {
+      document.querySelectorAll(".tile.hint").forEach(el => el.classList.remove("hint"));
+      S.hintTimer = null;
+    }, 2800);
+  }
+  btn.disabled = false;
+}
+
+/* ==========================================================================
+ * 12. Toast
+ * ======================================================================== */
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2100);
+}
+
+/* ==========================================================================
+ * 13. Boot
+ * ======================================================================== */
+function boot() {
+  AdUI.init();
+  Save.load();
+  S.lang = Save.data.lang;
+  S.muted = !!Save.data.muted;
+  Sfx.muted = S.muted;
+  Sfx.setMuted(S.muted);
+  applyLang();
+  updateSoundIcon();
+
+  document.getElementById("btnSound").addEventListener("click", () => {
+    Sfx.init();
+    S.muted = !S.muted;
+    Sfx.setMuted(S.muted);
+    Save.data.muted = S.muted; Save.save();
+    updateSoundIcon();
+    if (!S.muted) Sfx.ui();
+  });
+  document.getElementById("btnLang").addEventListener("click", () => {
+    S.lang = S.lang === "ko" ? "en" : "ko";
+    Save.data.lang = S.lang; Save.save();
+    applyLang();
+    Sfx.ui();
+    if (S.overlayOpen) { /* 오버레이는 다음 표시부터 반영 */ }
+  });
+  document.getElementById("btnRestart").addEventListener("click", () => {
+    if (!S.playing || S.overlayOpen) return;
+    Sfx.init();
+    Sfx.ui();
+    startStage(S.stage, true);
+    toast(t("restartToast"));
+  });
+  document.getElementById("btnHint").addEventListener("click", useHint);
+
+  const startStageNo = Math.max(1, Math.min(999, Save.data.stage || 1));
+  startStage(startStageNo, false);
+
+  // 첫 터치에서 오디오 컨텍스트 활성화 (모바일 정책)
+  const unlock = () => { Sfx.init(); window.removeEventListener("pointerdown", unlock); };
+  window.addEventListener("pointerdown", unlock, { once: true });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && S.hintTimer) {
+      clearTimeout(S.hintTimer);
+      document.querySelectorAll(".tile.hint").forEach(el => el.classList.remove("hint"));
+    }
+  });
+}
+
+function updateSoundIcon() {
+  const btn = document.getElementById("btnSound");
+  btn.classList.toggle("off", S.muted);
+  btn.innerHTML = S.muted
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+}
+
+boot();
+</script>
+</body>
+</html>
