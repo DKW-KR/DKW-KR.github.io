@@ -465,7 +465,7 @@ details.basis .btxt b{color:var(--ink2);font-weight:600}
 
     <div class="hero">
       <div class="hero-top">
-        <span class="kicker">한 달 보험료 차이</span>
+        <span class="kicker" id="kick1">한 달 보험료 차이</span>
         <span class="verdict" id="v1">임의계속이 유리</span>
       </div>
       <div class="hero-num" id="hero1"><span>79,210</span><small>원</small></div>
@@ -1156,10 +1156,10 @@ function calcTakeHome(salary, mealMonth, deps, key){
   const npBase = Math.min(6590000, Math.max(410000, monthlyPay));
   const hasPay = monthlyPay > 0;
   const np = hasPay ? floor10(npBase * r.np) : 0;
-  const health = hasPay ? Math.max(10080, floor10(monthlyPay * r.nhi * 0.5)) : 0;
+  const health = hasPay ? Math.min(4591740, Math.max(10080, floor10(monthlyPay * r.nhi * 0.5))) : 0;
   const ltc = floor10(health * r.ltc);
   const emp = hasPay ? floor10(monthlyPay * r.emp) : 0;
-  const earnedDed = earnedIncomeDeduction(gross);
+  const earnedDed = Math.min(20000000, earnedIncomeDeduction(gross));   /* 한도 2,000만 원(소득세법 제47조제1항) */
   const basicDed = 1500000 * Math.max(1, deps);
   const pensionDed = np * 12;
   /* 근로소득세액공제 한도는 경계에서 조금씩 줄어든다(소득세법 제59조제2항) */
@@ -1644,6 +1644,7 @@ function render1(){
     ? '<b>임의계속가입</b>이 월 <b>' + won(absDiff) + '</b> 쌉니다. 퇴직 전 18개월 중 직장가입 기간이 통산 1년 이상이어야 하고, 지역보험료 고지서의 <b>납부기한에서 2개월</b>이 지나면 신청할 수 없습니다. 최대 36개월(퇴직 다음 날부터) 유지됩니다.'
     : '<b>지역가입자</b>로 남는 편이 월 <b>' + won(absDiff) + '</b> 쌉니다. 임의계속은 신청하지 않으면 됩니다. 다만 배우자·자녀의 직장에 <b>피부양자</b>로 등재될 수 있다면 보험료가 0원이 되니 함께 확인하세요.';
 
+  setText('kick1', con.none ? '한 달 지역보험료' : '한 달 보험료 차이');
   if (con.none){   /* 퇴직 전 월급이 없으면 비교하지 않는다 */
     setHeroNum($('hero1'), reg.total);
     setText('cap1', '퇴직 전 월급을 0원으로 넣었습니다');

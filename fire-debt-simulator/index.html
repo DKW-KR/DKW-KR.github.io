@@ -5,7 +5,7 @@
 <meta name="google-adsense-account" content="ca-pub-3003678218319977" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>FIRE &amp; Debt-Free Simulator — Offline Web App (Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche)</title>
+<title>FIRE &amp; Debt-Free Simulator — Free Web App (Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche)</title>
   <link rel="canonical" href="https://dkw-kr.github.io/fire-debt-simulator/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="무료 계산기 모음" />
@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://dkw-kr.github.io/fire-debt-simulator/" />
   <meta name="twitter:card" content="summary" />
 
-<meta name="description" content="Offline, no-subscription web app: Lean, Regular, Coast and Fat FIRE projections, Snowball vs Avalanche debt payoff comparison, monthly schedules and charts. Your data stays in your browser.">
+<meta name="description" content="Free, no-subscription web app: Lean, Regular, Coast and Fat FIRE projections, Snowball vs Avalanche debt payoff comparison, monthly schedules and charts. Your data stays in your browser.">
 <style>
 :root{
   --bg:#F3F5FA; --bg2:#E9EEF8;
@@ -346,13 +346,13 @@ details.notes li{margin-bottom:4px}
         </div>
         <div>
           <div class="brand-name">FIRE &amp; Debt-Free <span>Simulator</span></div>
-          <div class="brand-sub">Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche payoff · works offline</div>
+          <div class="brand-sub">Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche payoff</div>
         </div>
       </div>
       <div class="top-right">
         <span class="chip">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          100% offline · no account
+          Free · no account
         </span>
         <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
           <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -635,7 +635,7 @@ details.notes li{margin-bottom:4px}
 </aside>
 
     <div class="wrap foot">
-      <b style="color:var(--ink2)">FIRE &amp; Debt-Free Simulator</b> · v1.0 · Offline HTML web app — no subscription, no account. Projections are deterministic estimates based on the assumptions you enter (returns, inflation, withdrawal rate, fixed APR and minimum payments); real markets, taxes, fees and life events will differ. For education and planning only — not financial, tax or investment advice.
+      <b style="color:var(--ink2)">FIRE &amp; Debt-Free Simulator</b> · v1.0 · Free web app — no subscription, no account. Projections are deterministic estimates based on the assumptions you enter (returns, inflation, withdrawal rate, fixed APR and minimum payments); real markets, taxes, fees and life events will differ. For education and planning only — not financial, tax or investment advice.
     </div>
   </main>
 </div>
@@ -1379,7 +1379,10 @@ function renderCharts(r){
     nonStalled.forEach(function(d){ if (d.sim.months > xMax) xMax = d.sim.months; });
     if (xMax === 0) xMax = 12;
     xMax = Math.ceil(xMax * 1.04);
-    var yMax = r.simAva.startBalance;
+    /* A balance that keeps growing would leave the plot: scale up to twice the starting balance and clip the rest. */
+    var top = 0;
+    seriesDefs.forEach(function(d){ d.sim.series.forEach(function(p){ if (p.m <= xMax && p.balance > top) top = p.balance; }); });
+    var yMax = Math.max(r.simAva.startBalance, Math.min(top, r.simAva.startBalance * 2));
     var padL = compact ? 42 : 52, padR = 12, padT = 14, padB = 30;
     var iw = W - padL - padR, ih = H - padT - padB;
     function X(v){ return padL + v / xMax * iw; }
@@ -1404,11 +1407,12 @@ function renderCharts(r){
       s += '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (f === 0 ? 'start' : (f === 1 ? 'end' : 'middle')) + '" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + (f === 0 ? '0' : Math.round(v) + ' mo') + '</text>';
     });
     s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ih) + '" y2="' + (padT + ih) + '" stroke="currentColor" stroke-opacity=".35"/>';
+    s += '<clipPath id="debtClip"><rect x="' + padL + '" y="' + (padT - 2) + '" width="' + (iw + 2) + '" height="' + (ih + 4) + '"/></clipPath><g clip-path="url(#debtClip)">';
     seriesDefs.forEach(function(d){
       if (d.sim.months === 0) return;
       s += '<path d="' + pathFor(d.sim, d.sim.stalled) + '" fill="none" stroke="' + d.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"' + (d.dash ? ' stroke-dasharray="' + d.dash + '"' : '') + '/>';
     });
-    s += '</svg>';
+    s += '</g></svg>';
     $('chartDebt').innerHTML = s;
     var lg = '';
     seriesDefs.forEach(function(d){
