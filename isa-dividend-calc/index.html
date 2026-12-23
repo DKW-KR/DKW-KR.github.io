@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISA vs 일반계좌 배당·절세 시뮬레이터</title>
+  <meta name="description" content="중개형 ISA와 일반 주식계좌의 배당소득세, 과세이연, 주가상승 및 복리 재투자 효과를 최대 30년까지 비교하는 무료 시뮬레이터입니다." />
+  <meta name="google-site-verification" content="cVkKqGAHOY7IHjBQhs2qEbM2Rx8IAnj67P525P-0JlA" />
+  <meta name="naver-site-verification" content="a1264dc1a057282e361509286e9bf4f687401c29" />
+  <link rel="canonical" href="https://dkw-kr.github.io/isa-dividend-calc/" />
+  <meta property="og:url" content="https://dkw-kr.github.io/isa-dividend-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ISA vs 일반계좌 배당·절세 시뮬레이터 (무료)" />
+  <meta property="og:description" content="초기 투자금·월 적립금·배당률만 넣으면 ISA와 일반계좌의 세후 자산 차이를 최대 30년까지 비교합니다." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Pretendard Font -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 커스텀 레인지 슬라이더 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+
+  <!-- ===== 무료 계산기 모음 공용 스타일 (상단바 · 광고 슬롯 · 업그레이드 안내) ===== -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+  <style>
+    .hub-topbar{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.3}
+    .hub-topbar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hub-home{color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+    .hub-home:hover{color:#93c5fd;text-decoration:none}
+    .hub-crumb{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hub-ad{box-sizing:border-box;width:100%;max-width:728px;margin:22px auto;padding:14px 12px;border:1px dashed rgba(100,116,139,.55);border-radius:12px;background:rgba(148,163,184,.10);color:#64748b;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11.5px;line-height:1.5}
+    .hub-ad b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+    .hub-ad-wrap{padding:0 16px}
+    .hub-upgrade{box-sizing:border-box;width:100%;max-width:780px;margin:16px auto 0;padding:13px 16px;border:1px solid rgba(100,116,139,.3);border-radius:12px;background:rgba(148,163,184,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.6;color:inherit}
+    .hub-upgrade b{font-weight:700}
+    .hub-upgrade a{font-weight:700;color:#2563eb;text-decoration:underline}
+    @media (prefers-color-scheme: dark){.hub-upgrade a{color:#93c5fd}.hub-ad{color:#94a3b8}}
+    html[data-theme="dark"] .hub-upgrade a{color:#93c5fd}
+    html[data-theme="dark"] .hub-ad{color:#94a3b8}
+    @media print{.hub-topbar,.hub-ad,.hub-upgrade,.hub-ad-wrap{display:none!important}}
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+<!-- 공용 상단바: 무료 계산기 모음으로 돌아가기 -->
+<nav class="hub-topbar" aria-label="무료 계산기 모음">
+  <div class="hub-topbar-in">
+    <a class="hub-home" href="/">← 무료 계산기 모음</a>
+    <span class="hub-crumb">ISA vs 일반계좌 배당·절세 시뮬레이터</span>
+  </div>
+</nav>
+
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          ₩
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+            ISA vs 일반계좌 배당·절세 시뮬레이터
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">배당 재투자·과세이연·주가상승 복리 효과 비교</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="#template-compare"
+          class="hidden md:inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+        >
+          구글 시트 템플릿 비교
+        </a>
+        <button
+          id="copyResultTopBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-[0.98] transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>결과 복사</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- 상단 핵심 결과 요약 카드 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- 1. ISA 최종 예상 자산 -->
+      <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">ISA 세후 최종 자산</span>
+        </div>
+        <p id="cardIsaFinal" class="text-2xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">0원</p>
+        <p id="cardPrincipalSub" class="text-xs text-slate-500 mt-1.5">총 투자 원금: 0원</p>
+      </div>
+
+      <!-- 2. 일반계좌 대비 세후 절세·복리 효과 -->
+      <div class="bg-emerald-600 rounded-2xl shadow-sm p-5 text-white">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-emerald-50 bg-emerald-700/60 px-2.5 py-0.5 rounded-full">ISA 총 절세·복리 효과</span>
+        </div>
+        <p id="cardTotalBenefit" class="text-2xl sm:text-2xl font-extrabold tracking-tight">+0원</p>
+        <p id="cardGeneralSub" class="text-xs text-emerald-100 mt-1.5">일반계좌 세후: 0원</p>
+      </div>
+
+      <!-- 3. 만기 시점 예상 월배당금 (ISA 기준) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">만기 시 예상 월배당금</span>
+        </div>
+        <p id="cardIsaMonthlyDiv" class="text-2xl sm:text-2xl font-extrabold text-blue-700 tracking-tight">0원</p>
+        <p id="cardGenMonthlyDiv" class="text-xs text-slate-500 mt-1.5">일반계좌 세후 월배당: 0원</p>
+      </div>
+
+      <!-- 4. 예상 납부 세금 절감 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">직접 절세액</span>
+        </div>
+        <p id="cardTaxSaved" class="text-2xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight">0원</p>
+        <p id="cardTaxCompare" class="text-xs text-slate-500 mt-1.5">일반 0원 vs ISA 0원</p>
+      </div>
+    </section>
+
+    <!-- 2단 레이아웃: 좌측 입력 / 우측 차트 및 상세표 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측: 입력 패널 -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">투자 조건 입력</h2>
+          <button
+            id="resetBtn"
+            type="button"
+            class="text-xs font-semibold text-slate-500 hover:text-blue-600 transition"
+          >
+            기본값 초기화
+          </button>
+        </div>
+
+        <!-- 1. 초기 투자금 (원) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label for="initialNum" class="text-sm font-semibold text-slate-800 block">초기 투자금 (원)</label>
+              <span id="initialHint" class="text-[11px] font-medium text-blue-600">1,000만 원</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+              <input
+                id="initialNum"
+                type="number"
+                min="0"
+                max="500000000"
+                step="1000000"
+                value="10000000"
+                class="w-28 text-right font-bold text-slate-900 bg-transparent outline-none text-sm"
+              />
+              <span class="text-xs font-medium text-slate-500">원</span>
+            </div>
+          </div>
+          <input id="initialRange" type="range" min="0" max="200000000" step="1000000" value="10000000" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0원</span>
+            <span>1억 원</span>
+            <span>2억 원</span>
+          </div>
+        </div>
+
+        <!-- 2. 월 추가 적립금 (원) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label for="monthlyNum" class="text-sm font-semibold text-slate-800 block">월 추가 적립금 (원)</label>
+              <span id="monthlyHint" class="text-[11px] font-medium text-blue-600">50만 원</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+              <input
+                id="monthlyNum"
+                type="number"
+                min="0"
+                max="20000000"
+                step="100000"
+                value="500000"
+                class="w-28 text-right font-bold text-slate-900 bg-transparent outline-none text-sm"
+              />
+              <span class="text-xs font-medium text-slate-500">원</span>
+            </div>
+          </div>
+          <input id="monthlyRange" type="range" min="0" max="5000000" step="100000" value="500000" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0원</span>
+            <span>250만 원</span>
+            <span>500만 원</span>
+          </div>
+        </div>
+
+        <!-- 3. 투자 기간 (1~30년) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="yearsNum" class="text-sm font-semibold text-slate-800">투자 기간 (년)</label>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+              <input
+                id="yearsNum"
+                type="number"
+                min="1"
+                max="30"
+                step="1"
+                value="10"
+                class="w-16 text-right font-bold text-slate-900 bg-transparent outline-none text-sm"
+              />
+              <span class="text-xs font-medium text-slate-500">년</span>
+            </div>
+          </div>
+          <input id="yearsRange" type="range" min="1" max="30" step="1" value="10" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>1년</span>
+            <span>15년</span>
+            <span>30년</span>
+          </div>
+        </div>
+
+        <!-- 4. 연 기대 배당률 (%) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="yieldNum" class="text-sm font-semibold text-slate-800">연 기대 배당률 (%)</label>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+              <input
+                id="yieldNum"
+                type="number"
+                min="0"
+                max="20"
+                step="0.1"
+                value="5.0"
+                class="w-16 text-right font-bold text-slate-900 bg-transparent outline-none text-sm"
+              />
+              <span class="text-xs font-medium text-slate-500">%</span>
+            </div>
+          </div>
+          <input id="yieldRange" type="range" min="0" max="15" step="0.1" value="5.0" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0%</span>
+            <span>7.5%</span>
+            <span>15%</span>
+          </div>
+        </div>
+
+        <!-- 5. 연 기대 주가상승률 (%) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="growthNum" class="text-sm font-semibold text-slate-800">연 기대 주가상승률 (%)</label>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+              <input
+                id="growthNum"
+                type="number"
+                min="0"
+                max="20"
+                step="0.1"
+                value="4.0"
+                class="w-16 text-right font-bold text-slate-900 bg-transparent outline-none text-sm"
+              />
+              <span class="text-xs font-medium text-slate-500">%</span>
+            </div>
+          </div>
+          <input id="growthRange" type="range" min="0" max="15" step="0.1" value="4.0" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0%</span>
+            <span>7.5%</span>
+            <span>15%</span>
+          </div>
+        </div>
+
+        <!-- 6. ISA 유형 선택 -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <span class="text-sm font-semibold text-slate-800 block">ISA 유형 선택</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="isaType" value="2000000" checked class="peer sr-only" />
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-blue-50 peer-checked:border-blue-600 peer-checked:ring-1 peer-checked:ring-blue-600 transition text-center">
+                <p class="text-sm font-bold text-slate-800 peer-checked:text-blue-700">일반형</p>
+                <p class="text-xs text-slate-500 mt-0.5">비과세 200만 원</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="isaType" value="4000000" class="peer sr-only" />
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-blue-50 peer-checked:border-blue-600 peer-checked:ring-1 peer-checked:ring-blue-600 transition text-center">
+                <p class="text-sm font-bold text-slate-800 peer-checked:text-blue-700">서민형</p>
+                <p class="text-xs text-slate-500 mt-0.5">비과세 400만 원</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- ISA 납입한도 초과 경고 -->
+        <p id="isaLimitWarn" class="hidden text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5"></p>
+      </section>
+
+      <!-- 우측: 차트 및 상세 비교 표 -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- 연도별 자산 성장 차트 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">연도별 세후 자산 성장 추이</h2>
+              <p class="text-xs text-slate-500">배당금 재투자 및 주가상승 반영 (매년 말 정산 기준)</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+              <button
+                id="chartLineBtn"
+                type="button"
+                class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition"
+              >
+                선형 차트
+              </button>
+              <button
+                id="chartBarBtn"
+                type="button"
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+              >
+                막대 차트
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full h-64 sm:h-72">
+            <canvas id="growthChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 만기 시점 상세 비교 표 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">최종 만기 시점 상세 비교</h2>
+            <button
+              id="copyResultBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              결과 텍스트 복사하기
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs text-slate-500">
+                  <th class="py-2.5 pr-3 font-semibold">구분</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">일반계좌</th>
+                  <th class="py-2.5 pl-3 font-semibold text-right text-blue-700">중개형 ISA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-600">총 투자 원금</td>
+                  <td id="tblGenPrincipal" class="py-3 px-3 text-right font-medium text-slate-800">0원</td>
+                  <td id="tblIsaPrincipal" class="py-3 pl-3 text-right font-medium text-slate-800">0원</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-600">세전 누적 배당수익</td>
+                  <td id="tblGenGrossDiv" class="py-3 px-3 text-right font-medium text-slate-800">0원</td>
+                  <td id="tblIsaGrossDiv" class="py-3 pl-3 text-right font-medium text-blue-700">0원</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-600">예상 납부 세금</td>
+                  <td id="tblGenTax" class="py-3 px-3 text-right font-semibold text-rose-600">-0원</td>
+                  <td id="tblIsaTax" class="py-3 pl-3 text-right font-semibold text-emerald-600">-0원</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-600">만기 시 예상 월배당금</td>
+                  <td id="tblGenMonthlyDiv" class="py-3 px-3 text-right font-semibold text-slate-700">0원</td>
+                  <td id="tblIsaMonthlyDiv" class="py-3 pl-3 text-right font-bold text-blue-700">0원</td>
+                </tr>
+                <tr class="bg-slate-50/90">
+                  <td class="py-3.5 pr-3 pl-2 font-bold text-slate-900 rounded-l-xl">세후 최종 예상 자산</td>
+                  <td id="tblGenFinal" class="py-3.5 px-3 text-right font-bold text-slate-800">0원</td>
+                  <td id="tblIsaFinal" class="py-3.5 pl-3 pr-2 text-right font-extrabold text-blue-700 rounded-r-xl">0원</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 면책 고지 및 계산 기준 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-center gap-2 mb-2.5">
+        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="text-sm font-bold text-slate-800">계산 기준 및 면책 고지</h3>
+      </div>
+      <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600 leading-relaxed list-disc list-inside">
+        <li><strong>일반계좌:</strong> 매월 발생하는 배당금에서 배당소득세 <strong>15.4%</strong>를 즉시 차감한 뒤 세후 배당금을 전액 재투자합니다.</li>
+        <li><strong>중개형 ISA:</strong> 보유 기간 중 배당소득세를 원천징수하지 않고 전액 재투자(과세이연)하며, 만기 해지 시 누적 배당수익 중 비과세 한도(일반형 200만 원 / 서민형 400만 원) 초과분에 대해서만 <strong>9.9%</strong> 분리과세합니다.</li>
+        <li><strong>단순 복리 가정:</strong> 입력하신 연 기대 배당률과 주가상승률이 매월 일정하게 유지된다고 가정한 단순 월복리 모델입니다.</li>
+        <li><strong>투자 유의사항:</strong> 실제 세법 개정, ISA 연간 납입한도(연 2,000만 원 / 총 1억 원), 환율 변동, 운용사 분배금 정책, 매매수수료 등에 따라 실제 수령액과 차이가 발생할 수 있으며 본 결과는 참고용입니다.</li>
+        <li><strong>반영하지 않은 항목:</strong> 매매차익 과세(계속 보유 가정), 금융소득종합과세(연 2,000만 원 초과), 미국 상장 ETF의 현지 원천징수(15%)는 계산에 넣지 않았습니다. ISA 세율·한도는 2026년 12월 시행 중인 조세특례제한법 기준입니다.</li>
+        <li><strong>안내:</strong> 이 계산기는 특정 종목을 추천하거나 투자 자문을 제공하지 않는 단순 세율 계산 도구입니다.</li>
+      </ul>
+    </section>
+
+    <!-- 하단: 무료 웹 계산기 vs 유료 구글 시트 템플릿 기능 비교표 -->
+    <section id="template-compare" class="pt-4 scroll-mt-20">
+      <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          실제 내 계좌를 관리하고 싶다면?
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          무료 웹 계산기 vs 프리미엄 구글 시트
+        </h2>
+        <p class="text-sm text-slate-600">
+          단순 시뮬레이션을 넘어, 내 실제 보유 종목의 실시간 시세·배당락일·월별 예상 분배금을 한눈에 자동 관리하세요.
+        </p>
+      </div>
+
+      <!-- 비교표 컨테이너 (모바일 가로 스크롤 대응) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="p-5 sm:p-6 w-2/5 bg-slate-50/70 align-bottom">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Feature Comparison</span>
+                  <span class="text-base font-bold text-slate-900">제공 기능 비교</span>
+                </th>
+
+                <!-- 무료 열 -->
+                <th class="p-5 sm:p-6 w-1/5 text-center align-bottom border-l border-slate-100">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 mb-2">현재 웹 도구</span>
+                  <p class="text-lg font-extrabold text-slate-900">무료</p>
+                  <p class="text-xs text-slate-500 mt-0.5">웹 시뮬레이터</p>
+                </th>
+
+                <!-- 스탠다드 열 -->
+                
+
+                <!-- 프리미엄 열 (강조) -->
+                <th class="p-5 sm:p-6 w-1/5 text-center align-bottom border-l border-blue-200 bg-blue-50/60 relative">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white shadow-sm mb-2">추천 · 인기</span>
+                  <p class="text-lg font-extrabold text-blue-700">프리미엄</p>
+                  <p class="text-xs text-blue-600/80 font-medium mt-0.5">크몽 · 올인원 자동화 시트</p>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-100 text-sm">
+              <!-- 기능 1 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  ISA 절세·복리 시뮬레이션
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">일반계좌 vs ISA 장기 자산 및 세후 절세액 비교</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">✓</span>
+                </td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                </td>
+              </tr>
+
+              <!-- 기능 2 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  내 실제 보유 종목 다수 입력 &amp; 실시간 평가액 자동 연동
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">GOOGLEFINANCE 기반 국내·미국 주식/ETF 주가 및 환율 자동 반영</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100 text-slate-300 font-bold">—</td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                </td>
+              </tr>
+
+              <!-- 기능 3 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  다음 배당락일 D-day 및 예상 분배금 자동 계산
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">보유 수량 기준 다음 회차 세전·세후 예상 입금액 즉시 확인</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100 text-slate-300 font-bold">—</td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                  <span class="block text-[11px] text-blue-600 font-semibold mt-0.5">매일 자동 갱신</span>
+                </td>
+              </tr>
+
+              <!-- 기능 4 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  분배금 공시 자동 반영 (매일 2회)
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">운용사·거래소가 분배금을 공시하면 확정값으로 자동 업데이트, 공시 전에는 예상 일정 표시</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100 text-slate-300 font-bold">—</td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                </td>
+              </tr>
+
+              <!-- 기능 5 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  배당락일 3일 전 자동 이메일 알림 (Apps Script)
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">놓치기 쉬운 보유 종목 배당락일과 예상 분배금을 메일로 자동 발송</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100 text-slate-300 font-bold">—</td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                </td>
+              </tr>
+
+              <!-- 기능 6 -->
+              <tr class="hover:bg-slate-50/50 transition">
+                <td class="p-4 sm:px-6 font-semibold text-slate-800">
+                  구매자용 3분 세팅 가이드
+                  <p class="text-xs font-normal text-slate-500 mt-0.5">사본 복사·종목 입력·알림 켜기 순서를 단계별로 안내</p>
+                </td>
+                <td class="p-4 text-center border-l border-slate-100 text-slate-300 font-bold">—</td>
+                
+                <td class="p-4 text-center border-l border-blue-100 bg-blue-50/30">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs">✓</span>
+                </td>
+              </tr>
+            </tbody>
+
+            <!-- 하단 CTA 버튼 행 -->
+            <tfoot>
+              <tr class="border-t border-slate-200 bg-slate-50/50">
+                <td class="p-5 sm:px-6 text-xs text-slate-500">
+                  구글 계정만 있으면 PC·모바일 어디서나 무료로 복사해 바로 사용할 수 있습니다.
+                </td>
+                <td class="p-4 text-center border-l border-slate-100">
+                  <span class="inline-block px-3 py-2 text-xs font-semibold text-slate-400">이용 중</span>
+                </td>
+                
+                <td class="p-4 text-center border-l border-blue-200 bg-blue-50/60">
+                  <a
+                    id="kmongPremiumBtn"
+                    href="#template-compare"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center w-full px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 active:scale-[0.98] transition"
+                  >
+                    프리미엄 시작하기 →
+                  </a>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+<!-- ============================================================
+  [광고 슬롯: 하단 배너]  data-ad-slot="footer-banner"
+  · Google AdSense: 승인 후 이 div 안에 아래 형식의 코드를 붙여넣으세요.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  · Kakao AdFit: 매체 등록 후 아래 형식의 코드를 붙여넣으세요.
+      <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XXXXXXXX" data-ad-width="320" data-ad-height="100"></ins>
+      <script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script>
+  · 광고 코드를 넣기 전까지는 아래 점선 자리 표시를 그대로 두면 됩니다. (숨기려면 이 블록 전체를 삭제)
+============================================================ -->
+<div class="hub-ad" data-ad-slot="footer-banner" role="complementary" aria-label="광고 영역">
+  <b>광고 영역</b>
+  Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
+</div>
+
+<aside class="hub-upgrade">
+  <b>더 많은 무료 계산기</b> — 은퇴·세금·4대보험·FIRE 계산기를 <a href="/">무료 계산기 모음</a>에서 한눈에 볼 수 있습니다.
+</aside>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-slate-200 text-center text-xs text-slate-400">
+    © 2026 ISA 배당·절세 시뮬레이터. 본 계산 결과는 투자 참고용이며 법적 효력이 없습니다.
+  </footer>
+
+  <!-- 복사 완료 토스트 (alert 미사용) -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+  >
+    시뮬레이션 결과가 클립보드에 복사되었습니다!
+  </div>
+
+  <!-- 시뮬레이션 및 차트 스크립트 -->
+  <script>
+    /* ===== 크몽 상품 URL 설정 (승인 후 여기에만 붙여넣으세요) ===== */
+    const KMONG_URLS = {
+      premium: ''   // 예: 'https://kmong.com/gig/123456'
+    };
+
+    const els = {
+      initialNum: document.getElementById('initialNum'),
+      initialRange: document.getElementById('initialRange'),
+      initialHint: document.getElementById('initialHint'),
+      monthlyNum: document.getElementById('monthlyNum'),
+      monthlyRange: document.getElementById('monthlyRange'),
+      monthlyHint: document.getElementById('monthlyHint'),
+      yearsNum: document.getElementById('yearsNum'),
+      yearsRange: document.getElementById('yearsRange'),
+      yieldNum: document.getElementById('yieldNum'),
+      yieldRange: document.getElementById('yieldRange'),
+      growthNum: document.getElementById('growthNum'),
+      growthRange: document.getElementById('growthRange'),
+      isaTypeRadios: document.querySelectorAll('input[name="isaType"]'),
+      resetBtn: document.getElementById('resetBtn'),
+      copyResultBtn: document.getElementById('copyResultBtn'),
+      copyResultTopBtn: document.getElementById('copyResultTopBtn'),
+      chartLineBtn: document.getElementById('chartLineBtn'),
+      chartBarBtn: document.getElementById('chartBarBtn'),
+
+      // 요약 카드
+      cardIsaFinal: document.getElementById('cardIsaFinal'),
+      cardPrincipalSub: document.getElementById('cardPrincipalSub'),
+      cardTotalBenefit: document.getElementById('cardTotalBenefit'),
+      cardGeneralSub: document.getElementById('cardGeneralSub'),
+      cardIsaMonthlyDiv: document.getElementById('cardIsaMonthlyDiv'),
+      cardGenMonthlyDiv: document.getElementById('cardGenMonthlyDiv'),
+      cardTaxSaved: document.getElementById('cardTaxSaved'),
+      cardTaxCompare: document.getElementById('cardTaxCompare'),
+
+      // 상세 표
+      tblGenPrincipal: document.getElementById('tblGenPrincipal'),
+      tblIsaPrincipal: document.getElementById('tblIsaPrincipal'),
+      tblGenGrossDiv: document.getElementById('tblGenGrossDiv'),
+      tblIsaGrossDiv: document.getElementById('tblIsaGrossDiv'),
+      tblGenTax: document.getElementById('tblGenTax'),
+      tblIsaTax: document.getElementById('tblIsaTax'),
+      tblGenMonthlyDiv: document.getElementById('tblGenMonthlyDiv'),
+      tblIsaMonthlyDiv: document.getElementById('tblIsaMonthlyDiv'),
+      tblGenFinal: document.getElementById('tblGenFinal'),
+      tblIsaFinal: document.getElementById('tblIsaFinal'),
+      toast: document.getElementById('toast')
+    };
+
+    let chartInstance = null;
+    let currentChartType = 'line';
+    let lastResult = null;
+
+    /** 원화 포맷 (예: 12,345,678원) */
+    function formatKRW(amount) {
+      return Math.round(amount).toLocaleString('ko-KR') + '원';
+    }
+
+    /** 한글 단위 축약 포맷 (예: 1억 2,500만 원) */
+    function formatKoreanUnit(amount) {
+      const n = Math.round(amount);
+      if (n === 0) return '0원';
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      let str = '';
+      if (eok > 0) str += eok.toLocaleString('ko-KR') + '억 ';
+      if (man > 0) str += man.toLocaleString('ko-KR') + '만 ';
+      if (eok === 0 && man === 0) return n.toLocaleString('ko-KR') + '원';
+      return str.trim() + '원';
+    }
+
+    /** 차트 Y축 축약 포맷 */
+    function formatShortKRW(amount) {
+      if (amount >= 100000000) {
+        return (amount / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+      }
+      if (amount >= 10000) {
+        return Math.round(amount / 10000).toLocaleString('ko-KR') + '만';
+      }
+      return Math.round(amount).toLocaleString('ko-KR');
+    }
+
+    /** 입력값 읽기 및 보정 */
+    function getInputs() {
+      const initialKRW = Math.max(0, parseFloat(els.initialNum.value) || 0);
+      const monthlyKRW = Math.max(0, parseFloat(els.monthlyNum.value) || 0);
+      const years = Math.max(1, Math.min(30, parseInt(els.yearsNum.value, 10) || 1));
+      const annualYield = Math.max(0, Math.min(20, parseFloat(els.yieldNum.value) || 0));
+      const annualGrowth = Math.max(0, Math.min(20, parseFloat(els.growthNum.value) || 0));
+
+      let taxFreeLimit = 2000000;
+      els.isaTypeRadios.forEach((radio) => {
+        if (radio.checked) taxFreeLimit = parseInt(radio.value, 10);
+      });
+
+      return {
+        initialKRW,
+        monthlyKRW,
+        years,
+        annualYield,
+        annualGrowth,
+        taxFreeLimit,
+        isaTypeName: taxFreeLimit === 4000000 ? '서민형(비과세 400만 원)' : '일반형(비과세 200만 원)'
+      };
+    }
+
+    /**
+     * 월복리 시뮬레이션 계산
+     * - 일반계좌: 매월 배당금 15.4% 원천징수 후 세후 배당금 재투자 + 주가상승
+     * - ISA 계좌: 보유 중 과세이연·전액 재투자 + 주가상승, 정산 시 누적 배당수익 비과세 초과분 9.9% 분리과세
+     */
+    function calculateSimulation(params) {
+      const { initialKRW, monthlyKRW, years, annualYield, annualGrowth, taxFreeLimit } = params;
+      const monthlyDivRate = (annualYield / 100) / 12;
+      const monthlyGrowthRate = (annualGrowth / 100) / 12;
+      const totalMonths = years * 12;
+
+      const GENERAL_TAX_RATE = 0.154;
+      const ISA_EXCESS_TAX_RATE = 0.099;
+
+      let principal = initialKRW;
+      let genBalance = initialKRW;
+      let genGrossDivTotal = 0;
+      let genTaxTotal = 0;
+
+      let isaBalance = initialKRW;
+      let isaGrossDivTotal = 0;
+
+      const yearlyLabels = [];
+      const yearlyGeneralNet = [];
+      const yearlyIsaNet = [];
+
+      for (let m = 1; m <= totalMonths; m++) {
+        // 1. 일반계좌
+        const genDiv = genBalance * monthlyDivRate;
+        const genTax = genDiv * GENERAL_TAX_RATE;
+        const genNetDiv = genDiv - genTax;
+        const genPriceGain = genBalance * monthlyGrowthRate;
+
+        genGrossDivTotal += genDiv;
+        genTaxTotal += genTax;
+        genBalance += genPriceGain + genNetDiv + monthlyKRW;
+
+        // 2. ISA 계좌 (과세이연)
+        const isaDiv = isaBalance * monthlyDivRate;
+        const isaPriceGain = isaBalance * monthlyGrowthRate;
+
+        isaGrossDivTotal += isaDiv;
+        isaBalance += isaPriceGain + isaDiv + monthlyKRW;
+
+        // 3. 누적 원금
+        principal += monthlyKRW;
+
+        // 매년 말 스냅샷
+        if (m % 12 === 0) {
+          const year = m / 12;
+          const isaTaxNow = Math.max(0, isaGrossDivTotal - taxFreeLimit) * ISA_EXCESS_TAX_RATE;
+          const isaNetNow = isaBalance - isaTaxNow;
+
+          yearlyLabels.push(year + '년차');
+          yearlyGeneralNet.push(Math.round(genBalance));
+          yearlyIsaNet.push(Math.round(isaNetNow));
+        }
+      }
+
+      const finalGenNet = genBalance;
+      const finalIsaTax = Math.max(0, isaGrossDivTotal - taxFreeLimit) * ISA_EXCESS_TAX_RATE;
+      const finalIsaNet = isaBalance - finalIsaTax;
+
+      const totalBenefit = finalIsaNet - finalGenNet;
+      const directTaxSaved = Math.max(0, genTaxTotal - finalIsaTax);
+
+      // 만기 시점 예상 월배당금
+      const genMonthlyDivNet = finalGenNet * monthlyDivRate * (1 - GENERAL_TAX_RATE);
+      const isaMonthlyDiv = finalIsaNet * monthlyDivRate;
+
+      return {
+        params,
+        principal,
+        genGrossDivTotal,
+        genTaxTotal,
+        finalGenNet,
+        isaGrossDivTotal,
+        finalIsaTax,
+        finalIsaNet,
+        totalBenefit,
+        directTaxSaved,
+        genMonthlyDivNet,
+        isaMonthlyDiv,
+        yearlyLabels,
+        yearlyGeneralNet,
+        yearlyIsaNet
+      };
+    }
+
+    /** UI 업데이트 */
+    function updateUI() {
+      try {
+        const params = getInputs();
+        els.initialHint.textContent = formatKoreanUnit(params.initialKRW);
+        els.monthlyHint.textContent = formatKoreanUnit(params.monthlyKRW);
+
+        const res = calculateSimulation(params);
+        lastResult = res;
+
+        // 상단 4개 요약 카드
+        els.cardIsaFinal.textContent = formatKRW(res.finalIsaNet);
+        els.cardPrincipalSub.textContent = '총 투자 원금: ' + formatKRW(res.principal);
+        els.cardTotalBenefit.textContent = '+' + formatKRW(res.totalBenefit);
+        els.cardGeneralSub.textContent = '일반계좌 세후: ' + formatKRW(res.finalGenNet);
+        els.cardIsaMonthlyDiv.textContent = formatKRW(res.isaMonthlyDiv);
+        els.cardGenMonthlyDiv.textContent = '일반계좌 세후 월배당: ' + formatKRW(res.genMonthlyDivNet);
+        els.cardTaxSaved.textContent = formatKRW(res.directTaxSaved);
+        els.cardTaxCompare.textContent = `일반 ${formatShortKRW(res.genTaxTotal)} vs ISA ${formatShortKRW(res.finalIsaTax)}`;
+
+        // 상세 비교 표
+        els.tblGenPrincipal.textContent = formatKRW(res.principal);
+        els.tblIsaPrincipal.textContent = formatKRW(res.principal);
+        els.tblGenGrossDiv.textContent = formatKRW(res.genGrossDivTotal);
+        els.tblIsaGrossDiv.textContent = formatKRW(res.isaGrossDivTotal);
+        els.tblGenTax.textContent = '-' + formatKRW(res.genTaxTotal);
+        els.tblIsaTax.textContent = '-' + formatKRW(res.finalIsaTax);
+        els.tblGenMonthlyDiv.textContent = formatKRW(res.genMonthlyDivNet) + ' (세후)';
+        els.tblIsaMonthlyDiv.textContent = formatKRW(res.isaMonthlyDiv);
+        els.tblGenFinal.textContent = formatKRW(res.finalGenNet);
+        els.tblIsaFinal.textContent = formatKRW(res.finalIsaNet);
+
+        // ISA 납입한도(연 2,000만 원, 총 1억 원, 미사용분 이월) 초과 여부 안내
+        const warnEl = document.getElementById('isaLimitWarn');
+        const yearlyIn = params.monthlyKRW * 12;
+        const msgs = [];
+        if (res.principal > 100000000) msgs.push('총 투자 원금이 ISA 총 납입한도 1억 원을 넘습니다.');
+        if (params.initialKRW > 20000000) msgs.push('초기 투자금이 연 납입한도 2,000만 원을 넘습니다(가입 후 쓰지 않은 한도가 이월된 경우는 예외).');
+        if (yearlyIn > 20000000) msgs.push('연간 적립액이 연 납입한도 2,000만 원을 넘습니다.');
+        if (msgs.length) {
+          warnEl.textContent = '⚠ ' + msgs.join(' ') + ' 실제 ISA에는 한도까지만 납입할 수 있어, 초과분은 일반계좌로 투자하는 것으로 보는 것이 현실적입니다. (이 계산은 한도를 적용하지 않은 단순 비교입니다)';
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        renderChart(res);
+      } catch (err) {
+        console.error('계산 오류:', err);
+      }
+    }
+
+    /** Chart.js 렌더링 */
+    function renderChart(res) {
+      const ctx = document.getElementById('growthChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      const isLine = currentChartType === 'line';
+
+      chartInstance = new Chart(ctx, {
+        type: currentChartType,
+        data: {
+          labels: res.yearlyLabels,
+          datasets: [
+            {
+              label: '중개형 ISA (세후)',
+              data: res.yearlyIsaNet,
+              borderColor: '#2563EB',
+              backgroundColor: isLine ? 'rgba(37, 99, 235, 0.10)' : 'rgba(37, 99, 235, 0.85)',
+              borderWidth: 2.5,
+              pointRadius: isLine ? 2.5 : 0,
+              pointHoverRadius: 5,
+              fill: isLine,
+              tension: 0.3,
+              borderRadius: isLine ? 0 : 5
+            },
+            {
+              label: '일반계좌 (세후)',
+              data: res.yearlyGeneralNet,
+              borderColor: '#94A3B8',
+              backgroundColor: isLine ? 'rgba(148, 163, 184, 0.08)' : 'rgba(148, 163, 184, 0.65)',
+              borderWidth: 2,
+              borderDash: isLine ? [5, 5] : [],
+              pointRadius: isLine ? 2 : 0,
+              pointHoverRadius: 5,
+              fill: false,
+              tension: 0.3,
+              borderRadius: isLine ? 0 : 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { size: 12, family: 'Pretendard, sans-serif' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatKRW(ctx.parsed.y)
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, color: '#64748B', maxTicksLimit: 10 }
+            },
+            y: {
+              border: { display: false },
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { size: 11 },
+                color: '#64748B',
+                callback: (val) => formatShortKRW(val)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /** 입력창 <-> 슬라이더 동기화 */
+    function bindInputPair(numEl, rangeEl) {
+      rangeEl.addEventListener('input', () => {
+        numEl.value = rangeEl.value;
+        updateUI();
+      });
+      numEl.addEventListener('input', () => {
+        const val = parseFloat(numEl.value);
+        if (!isNaN(val)) {
+          rangeEl.value = Math.min(parseFloat(rangeEl.max), Math.max(parseFloat(rangeEl.min), val));
+        }
+        updateUI();
+      });
+    }
+
+    /** 토스트 알림 */
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('opacity-0', 'translate-y-2');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-2');
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    /** 결과 텍스트 클립보드 복사 (execCommand 호환) */
+    function copySimulationResult() {
+      if (!lastResult) return;
+      const r = lastResult;
+      const p = r.params;
+
+      const text = [
+        `📊 [ISA vs 일반계좌 배당·절세 시뮬레이션 결과]`,
+        `• 투자조건: 초기 ${formatKRW(p.initialKRW)} / 월 ${formatKRW(p.monthlyKRW)} / ${p.years}년`,
+        `• 기대수익: 연 배당률 ${p.annualYield}% / 연 주가상승률 ${p.annualGrowth}%`,
+        `• ISA 유형: ${p.isaTypeName}`,
+        `──────────────────`,
+        `• 총 투자 원금: ${formatKRW(r.principal)}`,
+        `• 일반계좌 세후 자산: ${formatKRW(r.finalGenNet)} (예상 월배당 ${formatKRW(r.genMonthlyDivNet)})`,
+        `• 중개형 ISA 세후 자산: ${formatKRW(r.finalIsaNet)} (예상 월배당 ${formatKRW(r.isaMonthlyDiv)})`,
+        `✅ ISA 총 절세·복리 효과: +${formatKRW(r.totalBenefit)}`
+      ].join('\n');
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('시뮬레이션 결과가 클립보드에 복사되었습니다!');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 브라우저 권한을 확인해주세요.');
+      }
+    }
+
+    /** 초기화 */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindInputPair(els.initialNum, els.initialRange);
+      bindInputPair(els.monthlyNum, els.monthlyRange);
+      bindInputPair(els.yearsNum, els.yearsRange);
+      bindInputPair(els.yieldNum, els.yieldRange);
+      bindInputPair(els.growthNum, els.growthRange);
+
+      els.isaTypeRadios.forEach((r) => r.addEventListener('change', updateUI));
+
+      els.chartLineBtn.addEventListener('click', () => {
+        currentChartType = 'line';
+        els.chartLineBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        els.chartBarBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        if (lastResult) renderChart(lastResult);
+      });
+
+      els.chartBarBtn.addEventListener('click', () => {
+        currentChartType = 'bar';
+        els.chartBarBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        els.chartLineBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        if (lastResult) renderChart(lastResult);
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        els.initialNum.value = els.initialRange.value = 10000000;
+        els.monthlyNum.value = els.monthlyRange.value = 500000;
+        els.yearsNum.value = els.yearsRange.value = 10;
+        els.yieldNum.value = els.yieldRange.value = 5.0;
+        els.growthNum.value = els.growthRange.value = 4.0;
+        els.isaTypeRadios[0].checked = true;
+        updateUI();
+        showToast('기본 투자 조건으로 초기화되었습니다.');
+      });
+
+      els.copyResultBtn.addEventListener('click', copySimulationResult);
+      els.copyResultTopBtn.addEventListener('click', copySimulationResult);
+
+      // 크몽 버튼: URL이 없으면 '오픈 준비 중'으로 비활성 표시
+      [['kmongPremiumBtn', KMONG_URLS.premium]].forEach(([id, url]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (url) {
+          btn.href = url;
+        } else {
+          btn.removeAttribute('target');
+          btn.textContent = '오픈 준비 중';
+          btn.classList.add('opacity-50', 'pointer-events-none');
+          btn.setAttribute('aria-disabled', 'true');
+        }
+      });
+
+      updateUI();
+    });
+  </script>
+</body>
+</html>

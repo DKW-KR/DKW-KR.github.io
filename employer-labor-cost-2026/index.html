@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 사장님 총인건비·노무 리스크 키트</title>
+
+  <meta name="description" content="직원 1명을 채용할 때 시급·주휴수당·4대보험·퇴직금까지 포함한 월·연 총인건비와 노무 리스크를 계산하는 무료 도구입니다." />
+  <link rel="canonical" href="https://dkw-kr.github.io/employer-labor-cost-2026/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="2026 사장님 총인건비·노무 리스크 키트" />
+  <meta property="og:description" content="직원 1명을 채용할 때 시급·주휴수당·4대보험·퇴직금까지 포함한 월·연 총인건비와 노무 리스크를 계산하는 무료 도구입니다." />
+  <meta property="og:url" content="https://dkw-kr.github.io/employer-labor-cost-2026/" />
+  <meta name="twitter:card" content="summary" />
+
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --accent:#0f766e;--accent-ink:#134e4a;--accent-soft:#ecfdf5;--accent-line:#99f6e4;
+  --bg:#f2f5f5;--panel:#ffffff;--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#dbe2e4;--soft:#f8fafb;
+  --ok:#15803d;--okbg:#ecfdf3;--okline:#a7f3d0;--warn:#b45309;--warnbg:#fffbeb;--warnline:#fde68a;--bad:#b91c1c;--badbg:#fef2f2;--badline:#fecaca;
+  --radius:14px;
+}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.58;padding-bottom:62px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:260px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.brand .t{font-weight:750;font-size:15px;letter-spacing:-.01em;line-height:1.2}
+.brand .s{font-size:11.5px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:650;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:#b8c0cd;background:#fafbfc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.28fr .92fr;gap:14px;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.how h1{font-size:20px;line-height:1.3;letter-spacing:-.015em;margin:0 0 10px}
+.three{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;color:var(--ink2);font-size:13.5px}
+.three li::marker{font-weight:800;color:var(--accent)}
+.disclaim{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5;border-top:1px dashed var(--line);padding-top:9px}
+.status{background:linear-gradient(180deg,#fbfefe,#f1faf8);border:1px solid var(--accent-line);border-left:4px solid var(--accent);display:flex;flex-direction:column}
+.status-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;border:1px solid transparent}
+.badge.ok{background:var(--okbg);color:var(--ok);border-color:var(--okline)}
+.badge.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
+.badge.bad{background:var(--badbg);color:var(--bad);border-color:var(--badline)}
+.badge.info{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-line)}
+.status .big{font-size:32px;font-weight:850;letter-spacing:-.02em;margin:8px 0 2px;line-height:1.12}
+.substats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px}
+.substat{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted)}
+.substat b{font-size:15px;color:var(--ink);font-weight:750}
+.status-foot{margin-top:10px;font-size:12px;color:var(--ink2);border-top:1px solid var(--accent-line);padding-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}
+.tab{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:9px 14px;border-radius:10px 10px 0 0;border-bottom-color:transparent;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab:hover{background:var(--soft)}
+.tab.active{background:var(--panel);color:var(--accent-ink);border-bottom-color:var(--panel);box-shadow:inset 0 3px 0 var(--accent)}
+.tabpanel{display:none}
+.tabpanel.active{display:block}
+.tabpanel>.panel{border-top-left-radius:0;margin-top:-1px}
+h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.h2sub{font-weight:500;font-size:12.5px;color:var(--muted);margin-left:6px}
+h3{font-size:13.5px;margin:18px 0 8px;color:var(--ink2)}
+.subhead{font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.02em;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:start;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:700;color:var(--ink2)}
+.field .hint{font-size:11px;color:var(--muted)}
+input[type=number],input[type=text],input[type=date],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink2);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.check input{accent-color:var(--accent);width:15px;height:15px}
+.result-card{background:linear-gradient(180deg,#ffffff,#f7fbfa);border:1px solid var(--accent-line);border-radius:12px;padding:14px 16px}
+.rc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-label{font-size:12px;font-weight:700;color:var(--muted)}
+.rc-big{font-size:30px;font-weight:850;letter-spacing:-.02em;margin:4px 0 2px}
+.rc-sub{font-size:12.5px;color:var(--ink2)}
+.stackwrap{margin:10px 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.legend em{font-style:normal;color:var(--muted)}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{font-size:11px;letter-spacing:.04em;color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line);font-weight:800}
+.table td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.table tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none;padding-top:9px}
+.r{text-align:right}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:11px;color:var(--muted);font-weight:700}
+.tile .v{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.tile .s{font-size:11px;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin:10px 0;background:var(--soft)}
+.callout.ok{background:var(--okbg);border-color:var(--okline)}
+.callout.warn{background:var(--warnbg);border-color:var(--warnline)}
+.callout.bad{background:var(--badbg);border-color:var(--badline)}
+.card{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff;margin-bottom:8px}
+.card.bad{border-left:4px solid var(--bad);background:#fffafa}
+.card.warn{border-left:4px solid var(--warn);background:#fffdf7}
+.card .c-t{font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card .c-law{font-size:11.5px;color:var(--muted);margin-top:2px}
+.card .c-pen{font-size:12px;color:var(--bad);font-weight:700;margin-top:4px}
+.card .c-fix{font-size:12px;color:var(--ink2);margin-top:4px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.qrow:last-child{border-bottom:none}
+.qrow .q{font-weight:650}
+.qrow .q small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.qrow select{width:112px;flex:none;padding:6px 8px;font-size:12.5px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.doc pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.7;margin:0;color:var(--ink)}
+.doc+.doc{margin-top:12px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(16px);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.18s;z-index:120;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+.bottombar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:11.5px;color:var(--muted)}
+.bottombar .btns{display:flex;gap:6px;flex-wrap:wrap}
+.print-head{display:none}
+.psheet h3{border-bottom:1px solid var(--line);padding-bottom:4px}
+@media(max-width:920px){
+  .hero,.split{grid-template-columns:1fr}
+  .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .status .big{font-size:28px}
+}
+@media(max-width:560px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .wrap{padding:0 12px}
+  .actions{justify-content:flex-start}
+}
+@media print{
+  body{background:#fff;padding:0;font-size:10.5pt}
+  .no-print,.topbar,.tabs,.hero,.bottombar,.toast,.actions{display:none!important}
+  .tabpanel{display:none!important}
+  .tabpanel.active{display:block!important}
+  .wrap{max-width:none;padding:0}
+  .panel{border:none;box-shadow:none;padding:0}
+  .tabpanel>.panel{border-radius:0;margin:0}
+  .print-head{display:block;font-size:9pt;color:#555;border-bottom:1px solid #999;padding-bottom:4px;margin-bottom:10px}
+  .card,.result-card,.tile,.callout,.doc{break-inside:avoid}
+}
+</style>
+
+  <!-- ===== 무료 계산기 모음 공용 스타일 (상단바 · 광고 슬롯 · 업그레이드 안내) ===== -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+  <style>
+    .hub-topbar{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.3}
+    .hub-topbar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hub-home{color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+    .hub-home:hover{color:#93c5fd;text-decoration:none}
+    .hub-crumb{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hub-ad{box-sizing:border-box;width:100%;max-width:728px;margin:22px auto;padding:14px 12px;border:1px dashed rgba(100,116,139,.55);border-radius:12px;background:rgba(148,163,184,.10);color:#64748b;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11.5px;line-height:1.5}
+    .hub-ad b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+    .hub-ad-wrap{padding:0 16px}
+    .hub-upgrade{box-sizing:border-box;width:100%;max-width:780px;margin:16px auto 0;padding:13px 16px;border:1px solid rgba(100,116,139,.3);border-radius:12px;background:rgba(148,163,184,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.6;color:inherit}
+    .hub-upgrade b{font-weight:700}
+    .hub-upgrade a{font-weight:700;color:#2563eb;text-decoration:underline}
+    @media (prefers-color-scheme: dark){.hub-upgrade a{color:#93c5fd}.hub-ad{color:#94a3b8}}
+    html[data-theme="dark"] .hub-upgrade a{color:#93c5fd}
+    html[data-theme="dark"] .hub-ad{color:#94a3b8}
+    @media print{.hub-topbar,.hub-ad,.hub-upgrade,.hub-ad-wrap{display:none!important}}
+  </style>
+</head>
+<body>
+
+<!-- 공용 상단바: 무료 계산기 모음으로 돌아가기 -->
+<nav class="hub-topbar" aria-label="무료 계산기 모음">
+  <div class="hub-topbar-in">
+    <a class="hub-home" href="/">← 무료 계산기 모음</a>
+    <span class="hub-crumb">2026 사장님 총인건비·노무 리스크 키트</span>
+  </div>
+</nav>
+
+
+<header class="topbar no-print">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="mark">인</div>
+      <div>
+        <div class="t">2026 사장님 총인건비·노무 리스크 키트</div>
+        <div class="s">최저임금 10,320원 · 4대보험 2026 요율 반영 · 100% 오프라인</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnSample" type="button">샘플로 되돌리기</button>
+      <button class="btn" id="btnExport" type="button">JSON 내보내기</button>
+      <button class="btn" id="btnImport" type="button">JSON 불러오기</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      <button class="btn primary" id="btnPrint" type="button">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+
+  <section class="hero no-print">
+    <div class="panel how">
+      <h1>직원 1명을 뽑으면, 월급 말고 얼마가 더 나갈까 — 2026 기준으로 계산합니다.</h1>
+      <ol class="three">
+        <li>시급·요일별 근무시간을 넣으면 <b>주휴수당·4대보험(사업주 부담)·퇴직금 충당</b>까지 포함한 <b>월·연 총인건비</b>를 계산합니다.</li>
+        <li>최저임금(10,320원)·수습 감액·주휴수당·계약서 교부 누락을 <b>자가점검</b>해 예상 제재와 할 일을 짚어 줍니다.</li>
+        <li>근로기준법 §17 항목을 채운 <b>근로계약서·교부확인서 초안</b>과 <b>두루누리 80% 지원액</b>을 바로 만들어 줍니다.</li>
+      </ol>
+      <p class="disclaim">이 도구는 노무·세무·법률 자문이 아닙니다. 표시된 요율·제재는 2026년 공개 자료 기준의 참고값이며, 실제 부과·처분은 관계 기관(고용노동부·근로복지공단·국민연금공단·국민건강보험공단)의 확인이 필요합니다. 입력한 정보는 이 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
+    </div>
+    <div class="panel status" id="heroStatus"></div>
+  </section>
+
+  <nav class="tabs no-print" role="tablist" aria-label="기능 탭">
+    <button class="tab active" data-tab="t1" role="tab" type="button">① 직원 1명 총원가</button>
+    <button class="tab" data-tab="t2" role="tab" type="button">② 위반 자가점검</button>
+    <button class="tab" data-tab="t3" role="tab" type="button">③ 근로계약서 만들기</button>
+    <button class="tab" data-tab="t4" role="tab" type="button">④ 두루누리·지원</button>
+    <button class="tab" data-tab="t5" role="tab" type="button">⑤ 인쇄 요약</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section id="t1" class="tabpanel active">
+    <div class="panel">
+      <div class="print-head">2026 사장님 총인건비·노무 리스크 키트 — ① 직원 1명 총원가</div>
+      <h2>① 직원 1명 총원가 <span class="h2sub">값을 바꾸면 오른쪽 금액이 즉시 다시 계산됩니다</span></h2>
+      <div class="split">
+        <div>
+          <div class="subhead">급여 기준</div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f_payType">급여 형태</label>
+              <select id="f_payType">
+                <option value="hourly">시급제 (알바·단시간)</option>
+                <option value="monthly">월급제 (정규·기간제)</option>
+              </select>
+            </div>
+            <div class="field" id="wrapHourly">
+              <label for="f_hourly">시급 (원)</label>
+              <input type="number" id="f_hourly" step="10" min="0">
+            </div>
+            <div class="field" id="wrapMonthly" style="display:none">
+              <label for="f_monthly">월급 (원)</label>
+              <input type="number" id="f_monthly" step="1000" min="0">
+            </div>
+            <div class="field">
+              <label for="f_meal">식대·복리후생 (월, 원)</label>
+              <input type="number" id="f_meal" step="10000" min="0">
+              <span class="hint">식대 20만 원까지 비과세(보험료 기준 제외)로 단순 가정</span>
+            </div>
+            <div class="field">
+              <label for="f_allowance">기타 과세 수당 (월, 원)</label>
+              <input type="number" id="f_allowance" step="10000" min="0">
+            </div>
+            <div class="field">
+              <label for="f_tenure">예상 근속 (개월)</label>
+              <input type="number" id="f_tenure" step="1" min="0">
+              <span class="hint">12개월 미만이면 퇴직금 충당 0 · 주 15시간 미만도 0</span>
+            </div>
+          </div>
+
+          <div class="subhead">요일별 소정근로시간 (휴게 제외, 시간/일)</div>
+          <div class="grid4" id="dayInputs">
+            <div class="field"><label for="f_d_mon">월</label><input type="number" id="f_d_mon" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_tue">화</label><input type="number" id="f_d_tue" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_wed">수</label><input type="number" id="f_d_wed" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_thu">목</label><input type="number" id="f_d_thu" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_fri">금</label><input type="number" id="f_d_fri" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_sat">토</label><input type="number" id="f_d_sat" min="0" max="24" step="0.5"></div>
+            <div class="field"><label for="f_d_sun">일</label><input type="number" id="f_d_sun" min="0" max="24" step="0.5"></div>
+          </div>
+
+          <div class="subhead">사업주 부담 4대보험 · 부담금 설정 (2026 요율)</div>
+          <div class="grid3">
+            <label class="check"><input type="checkbox" id="f_insNp"> 국민연금 4.75%</label>
+            <label class="check"><input type="checkbox" id="f_insHi"> 건강보험 3.595%</label>
+            <label class="check"><input type="checkbox" id="f_insLtc"> 장기요양 0.4724%</label>
+            <label class="check"><input type="checkbox" id="f_insEi"> 고용보험 (실업 0.9%+)</label>
+            <label class="check"><input type="checkbox" id="f_insWc"> 산재보험 (업종별)</label>
+            <label class="check"><input type="checkbox" id="f_insFund"> 임금채권보장기금 0.09%</label>
+            <label class="check"><input type="checkbox" id="f_insSev"> 퇴직금 충당 (월급×1/12)</label>
+          </div>
+          <div class="grid2" style="margin-top:10px">
+            <div class="field">
+              <label for="f_wcRate">산재보험료율 (사업주, %)</label>
+              <input type="number" id="f_wcRate" step="0.01" min="0">
+              <span class="hint">업종별 요율 — 예: 도소매 0.86%, 평균 약 1.47% (근로복지공단 고시 확인)</span>
+            </div>
+            <div class="field">
+              <label for="f_eiStab">고용안정·직업능력개발 (사업주, %)</label>
+              <select id="f_eiStab">
+                <option value="0.25">0.25% — 150인 미만</option>
+                <option value="0.45">0.45% — 150인 이상 우선지원대상기업</option>
+                <option value="0.65">0.65% — 150~1,000인 미만</option>
+                <option value="0.85">0.85% — 1,000인 이상·국가·지자체</option>
+              </select>
+            </div>
+          </div>
+          <p class="note" style="margin-top:10px">기준: 2026년 국민연금 9.5%(노사 각 4.75%, 기준소득월액 상한 659만 원·하한 41만 원) · 건강보험 7.19%(각 3.595%) · 장기요양 0.9448%(건강보험료의 13.14%) · 고용보험 실업급여 1.8%(각 0.9%) · 최저임금 시급 10,320원(월 2,156,880원, 209시간). 월 환산은 4.345주/월(365÷12÷7) 기준이며, 실제 고지액은 공단 고지서로 확인하세요.</p>
+        </div>
+        <div id="t1_out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="t2" class="tabpanel">
+    <div class="panel">
+      <div class="print-head">2026 사장님 총인건비·노무 리스크 키트 — ② 위반 자가점검</div>
+      <h2>② 위반 자가점검 <span class="h2sub">질문에 답하면 예상 제재와 고칠 점이 나옵니다</span></h2>
+      <div class="split">
+        <div>
+          <div class="subhead">근로계약서</div>
+          <div class="qrow"><div class="q">근로계약서를 서면으로 작성했나요?<small>구두 계약도 위반 · 5인 미만·알바도 적용</small></div>
+            <select id="r_contractWritten"><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <div class="qrow"><div class="q">작성한 계약서를 근로자에게 교부했나요?<small>작성만 하고 안 주면 위반</small></div>
+            <select id="r_contractDelivered"><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <div class="qrow"><div class="q">법정 필수 항목을 모두 적었나요?<small>임금·소정근로시간·휴일·연차·근무장소·업무 (기간제는 계약기간·개시일)</small></div>
+            <select id="r_contractItems"><option value="yes">예</option><option value="no">아니오</option></select></div>
+
+          <div class="subhead">임금 · 주휴수당</div>
+          <div class="qrow"><div class="q">주휴수당을 지급하고 있나요?<small>주 15시간 이상 개근 시 의무 · <span id="t2_weeklyNote"></span></small></div>
+            <select id="r_holidayPay"><option value="yes">예</option><option value="no">아니오</option><option value="na">해당 없음</option></select></div>
+          <div class="qrow"><div class="q">임금명세서를 교부하고 있나요?<small>임금 구성·계산방법·공제내역 서면(전자문서) 교부 의무</small></div>
+            <select id="r_payslip"><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <div class="qrow"><div class="q">수습 감액(최저임금 90%)을 적용 중인가요?<small>적용 중이라 아래 요건을 확인하세요</small></div>
+            <select id="r_probation"><option value="no">아니오</option><option value="yes">예</option></select></div>
+          <div class="grid3" style="margin:8px 0 4px">
+            <div class="field"><label for="r_probation1yr">계약기간 1년 이상?</label>
+              <select id="r_probation1yr"><option value="yes">예</option><option value="no">아니오</option></select></div>
+            <div class="field"><label for="r_probationSimple">단순노무직인가요?</label>
+              <select id="r_probationSimple"><option value="no">아니오</option><option value="yes">예</option></select></div>
+            <div class="field"><label for="r_probation3m">수습 3개월 이내?</label>
+              <select id="r_probation3m"><option value="yes">예</option><option value="no">아니오</option></select></div>
+          </div>
+
+          <div class="subhead">사업장 규모 · 5인 이상에게만 적용되는 항목</div>
+          <div class="qrow"><div class="q">상시 근로자가 5명 이상인가요?<small>5인 이상이면 연차·가산수당·해고예고 의무가 추가됩니다</small></div>
+            <select id="r_fivePlus"><option value="no">아니오 (5인 미만)</option><option value="yes">예 (5인 이상)</option></select></div>
+          <div class="qrow"><div class="q">연차유급휴가를 부여하고 있나요?<small>5인 이상만 적용</small></div>
+            <select id="r_annualLeave"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <div class="qrow"><div class="q">연장·야간·휴일 가산수당을 지급하고 있나요?<small>5인 이상만 적용 · 연장 1.5배, 야간 1.5배, 휴일 1.5~2배</small></div>
+            <select id="r_premium"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <div class="qrow"><div class="q">해고 시 30일 전 예고 또는 해고예고수당을 지급했나요?<small>5인 이상만 적용</small></div>
+            <select id="r_dismissal"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
+          <p class="note">최저임금 충족 여부는 ① 탭에서 입력한 시급·근무시간으로 자동 계산됩니다. 법 조항과 제재는 2026년 12월 기준 공개 법령을 따랐으며, 구체적인 사안은 노무사·고용노동부 확인이 필요합니다.</p>
+        </div>
+        <div id="t2_out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="t3" class="tabpanel">
+    <div class="panel">
+      <div class="print-head">2026 사장님 총인건비·노무 리스크 키트 — ③ 근로계약서</div>
+      <h2>③ 근로계약서 만들기 <span class="h2sub">근로기준법 §17 항목을 채운 2부(사업주용·근로자용) 계약서와 교부확인서</span></h2>
+      <div class="split">
+        <div>
+          <div class="subhead">사업장</div>
+          <div class="grid2">
+            <div class="field"><label for="c_bizName">사업장명(상호)</label><input type="text" id="c_bizName"></div>
+            <div class="field"><label for="c_ceo">대표자 성명</label><input type="text" id="c_ceo"></div>
+            <div class="field"><label for="c_bizAddr">사업장 주소</label><input type="text" id="c_bizAddr"></div>
+            <div class="field"><label for="c_bizTel">연락처</label><input type="text" id="c_bizTel"></div>
+          </div>
+          <div class="subhead">근로자</div>
+          <div class="grid2">
+            <div class="field"><label for="c_worker">성명</label><input type="text" id="c_worker"></div>
+            <div class="field"><label for="c_workerTel">연락처</label><input type="text" id="c_workerTel"></div>
+            <div class="field" style="grid-column:1/-1"><label for="c_workerAddr">주소</label><input type="text" id="c_workerAddr"></div>
+          </div>
+          <div class="subhead">계약 조건</div>
+          <div class="grid2">
+            <div class="field"><label for="c_empType">고용형태</label>
+              <select id="c_empType">
+                <option value="parttime">단시간근로자 (알바)</option>
+                <option value="fixed">기간제 근로자</option>
+                <option value="regular">기간의 정함이 없는 근로자</option>
+              </select></div>
+            <div class="field"><label for="c_start">근로개시일</label><input type="date" id="c_start"></div>
+            <div class="field" id="wrapEnd"><label for="c_end">계약종료일</label><input type="date" id="c_end"></div>
+            <div class="field"><label for="c_workplace">근무장소</label><input type="text" id="c_workplace"></div>
+            <div class="field"><label for="c_duties">업무 내용</label><input type="text" id="c_duties"></div>
+            <div class="field"><label for="c_restDay">주휴일</label><input type="text" id="c_restDay"></div>
+            <div class="field"><label for="c_breakMin">일 휴게시간 (분)</label><input type="number" id="c_breakMin" min="0" step="10"></div>
+            <div class="field"><label for="c_payday">임금 지급일 (매월)</label><input type="number" id="c_payday" min="1" max="31"></div>
+            <div class="field"><label for="c_probation">수습기간 적용</label>
+              <select id="c_probation"><option value="no">아니오</option><option value="yes">예 (3개월·최저임금 90%)</option></select></div>
+          </div>
+          <p class="note" style="margin-top:10px">시급·월급, 요일별 근무시간, 5인 이상 여부는 <b>① 총원가</b>·<b>② 자가점검</b> 탭의 값을 그대로 씁니다. 계약서를 다 쓴 뒤 [계약서 복사]로 워드·한글에 붙여 넣거나 [계약서 인쇄]로 PDF로 저장하세요.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn sm" type="button" data-act="copy-contract">계약서 복사</button>
+            <button class="btn sm" type="button" data-act="copy-receipt">교부확인서 복사</button>
+            <button class="btn sm" type="button" data-act="print-doc">계약서 인쇄</button>
+          </div>
+        </div>
+        <div>
+          <div class="doc"><pre id="contractOut"></pre></div>
+          <div class="doc"><pre id="receiptOut"></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="t4" class="tabpanel">
+    <div class="panel">
+      <div class="print-head">2026 사장님 총인건비·노무 리스크 키트 — ④ 두루누리 지원</div>
+      <h2>④ 두루누리 사회보험료 지원 <span class="h2sub">10명 미만 사업장·월 270만 원 미만 신규 가입자 — 국민연금·고용보험 80%, 최대 36개월</span></h2>
+      <div class="split">
+        <div>
+          <div class="subhead">사업장 · 근로자 요건</div>
+          <div class="grid2">
+            <div class="field"><label for="s_staff">상시 근로자 수 (명)</label><input type="number" id="s_staff" min="0" step="1"></div>
+            <div class="field"><label>월 평균 보수 (① 탭에서 자동)</label><input type="text" id="s_wageView" readonly></div>
+            <div class="field"><label for="s_newHire">신규 가입 근로자인가요?</label>
+              <select id="s_newHire"><option value="yes">예</option><option value="no">아니오</option></select></div>
+            <div class="field"><label for="s_noHistory">최근 1년간 고용보험·국민연금 가입 이력이 없나요?</label>
+              <select id="s_noHistory"><option value="yes">예 (없음)</option><option value="no">아니오 (있음)</option></select></div>
+            <div class="field"><label for="s_notExcluded">재산 6억·종합소득 4,300만 원 미만인가요?</label>
+              <select id="s_notExcluded"><option value="yes">예 (해당 없음)</option><option value="no">아니오 (초과)</option></select></div>
+            <div class="field"><label>제외 대상 아님</label><input type="text" value="건강보험·산재는 지원 제외" readonly></div>
+          </div>
+          <div class="callout warn" style="margin-top:12px"><b>신청은 공단에서 확인:</b> 근로복지공단·국민연금공단(4대보험 정보연계센터)에 사업주가 신청하며, 신청한 달부터 지원됩니다(소급 없음·예산 범위 내). 실제 지원 여부·금액은 공단 확인이 필요합니다.</div>
+          <p class="note">2026년 기준: 사업 규모 10명 미만 + 월평균보수 270만 원 미만 + 신규 가입자(신청일 직전 1년간 사회보험 취득 이력 없음). 지원 수준은 근로자·사업주가 부담하는 국민연금·고용보험 보험료의 80%, 최대 36개월. 월 최대 지원액은 근로자 103,960원(고용 16,560 + 국민연금 87,400), 사업주 108,560원(고용 21,160 + 국민연금 87,400)이며, 월 보수 230만~270만 원 구간은 230만 원을 기준으로 상한이 적용됩니다.</p>
+        </div>
+        <div id="t4_out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5 -->
+  <section id="t5" class="tabpanel">
+    <div class="panel">
+      <div class="print-head">2026 사장님 총인건비·노무 리스크 키트 — 인쇄 요약</div>
+      <h2>⑤ 인쇄 요약 <span class="h2sub">A4 1장으로 저장·출력할 수 있는 요약 시트</span></h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0" class="no-print">
+        <button class="btn primary" type="button" data-act="print-now">이 요약 인쇄 / PDF</button>
+        <button class="btn" type="button" data-act="csv-summary">요약 CSV 내보내기</button>
+      </div>
+      <div class="psheet" id="printSheet"></div>
+    </div>
+  </section>
+
+
+<!-- ============================================================
+  [광고 슬롯: 하단 배너]  data-ad-slot="footer-banner"
+  · Google AdSense: 승인 후 이 div 안에 아래 형식의 코드를 붙여넣으세요.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  · Kakao AdFit: 매체 등록 후 아래 형식의 코드를 붙여넣으세요.
+      <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XXXXXXXX" data-ad-width="320" data-ad-height="100"></ins>
+      <script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script>
+  · 광고 코드를 넣기 전까지는 아래 점선 자리 표시를 그대로 두면 됩니다. (숨기려면 이 블록 전체를 삭제)
+============================================================ -->
+<div class="hub-ad" data-ad-slot="footer-banner" role="complementary" aria-label="광고 영역">
+  <b>광고 영역</b>
+  Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
+</div>
+
+<aside class="hub-upgrade">
+  <b>더 정밀한 실전 도구가 필요하다면</b> — 이 페이지는 무료 공개용 계산기입니다. 정밀 가이드·문서 패키지 등 유료 실전 도구는 크몽 스토어 ‘금취뽀’(<a href="https://kmong.com/@금취뽀" target="_blank" rel="noopener noreferrer">kmong.com/@금취뽀</a>)에서 확인할 수 있습니다.
+</aside>
+
+<footer style="margin-top:8px;padding:14px 0 20px;font-size:11.5px;line-height:1.7;color:var(--muted);border-top:1px solid var(--line)">
+  <b style="color:var(--ink2)">면책 안내</b> — 이 도구는 노무·세무·법률 자문이 아닙니다. 표시된 최저임금·보험료율·제재는 2026년 공개 자료 기준의 참고값이며, 실제 부과·처분·지원 여부는 고용노동부·근로복지공단·국민연금공단·국민건강보험공단의 최신 안내와 고지서로 확인하세요. 입력값은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.
+</footer>
+</main>
+<div class="bottombar no-print">
+  <div class="wrap bottombar-in">
+    <span>모든 데이터는 이 브라우저(localStorage)에만 저장 · 서버 전송 0</span>
+    <div class="btns">
+      <button class="btn sm" type="button" data-act="sample">샘플로 되돌리기</button>
+      <button class="btn sm" type="button" data-act="export">JSON 내보내기</button>
+      <button class="btn sm primary" type="button" data-act="print-now">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ============ 2026 기준 상수 (검증: 국민연금공단·국민건강보험공단·고용노동부 고시) ============ */
+const KEY = 'geum08_labor_cost_v1';
+const MIN_WAGE = 10320, MIN_WAGE_MONTH = 2156880, PROBATION_MIN = 9288;
+const NP_RATE = 0.095, HI_RATE = 0.0719, LTC_RATE = 0.009448, EI_UI = 0.018;
+const NP_CAP_HI = 6590000, NP_CAP_LO = 410000;
+const SUBSIDY_PAY_LIMIT = 2700000, SUBSIDY_BASE_CAP = 2300000;
+const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
+const DAY_KO = ['월','화','수','목','금','토','일'];
+
+const DEFAULTS = {
+  payType:'hourly', hourly:10320, monthly:2156880, meal:100000, allowance:0, tenureMonths:13,
+  days:[4,4,4,4,4,0,0],
+  insNp:true, insHi:true, insLtc:true, insEi:true, insWc:true, insFund:true, insSev:true,
+  wcRate:1.47, eiStab:0.25,
+  r_contractWritten:'yes', r_contractDelivered:'no', r_contractItems:'yes', r_holidayPay:'yes',
+  r_payslip:'no', r_probation:'no', r_probation1yr:'yes', r_probationSimple:'no', r_probation3m:'yes',
+  r_fivePlus:'no', r_annualLeave:'na', r_premium:'na', r_dismissal:'na',
+  c_worker:'김민지', c_workerAddr:'서울 마포구 합정동 45-12', c_workerTel:'010-2345-6789',
+  c_bizName:'달빛카페 합정점', c_ceo:'김서준', c_bizAddr:'서울 마포구 합정동 123-4 1층', c_bizTel:'02-123-4567',
+  c_empType:'parttime', c_start:'2027-01-01', c_end:'2027-06-30', c_workplace:'매장 내', c_duties:'음료 제조·주문 접수·매장 정리',
+  c_restDay:'일요일', c_breakMin:30, c_payday:10, c_probation:'no',
+  s_staff:3, s_newHire:'yes', s_noHistory:'yes', s_notExcluded:'yes'
+};
+
+const $ = id => document.getElementById(id);
+const f10 = x => Math.floor((isFinite(x) ? x : 0) / 10) * 10;
+const num = x => Math.round(isFinite(x) ? x : 0).toLocaleString('ko-KR');
+const won = x => num(x) + '원';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const koToday = () => { const d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일'; };
+const koDate = s => {
+  if (!s) return '____년 __월 __일';
+  const p = String(s).split('-'); if (p.length !== 3) return s;
+  return Number(p[0]) + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+};
+
+/* ============ 상태 저장 ============ */
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function mergeDefaults(def, o){
+  const out = clone(def);
+  if (o && typeof o === 'object') {
+    for (const k in def) {
+      if (k in o) {
+        if (k === 'days' && Array.isArray(o[k])) { out[k] = o[k].slice(0,7).map(v => Number(v) || 0); while (out[k].length < 7) out[k].push(0); }
+        else out[k] = o[k];
+      }
+    }
+  }
+  return out;
+}
+function loadState(){ try { const raw = localStorage.getItem(KEY); if (raw) return mergeDefaults(DEFAULTS, JSON.parse(raw)); } catch(e){} return clone(DEFAULTS); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = loadState();
+
+const BIND = {
+  payType:'f_payType', hourly:'f_hourly', monthly:'f_monthly', meal:'f_meal', allowance:'f_allowance', tenureMonths:'f_tenure',
+  insNp:'f_insNp', insHi:'f_insHi', insLtc:'f_insLtc', insEi:'f_insEi', insWc:'f_insWc', insFund:'f_insFund', insSev:'f_insSev',
+  wcRate:'f_wcRate', eiStab:'f_eiStab',
+  r_contractWritten:'r_contractWritten', r_contractDelivered:'r_contractDelivered', r_contractItems:'r_contractItems',
+  r_holidayPay:'r_holidayPay', r_payslip:'r_payslip', r_probation:'r_probation', r_probation1yr:'r_probation1yr',
+  r_probationSimple:'r_probationSimple', r_probation3m:'r_probation3m', r_fivePlus:'r_fivePlus',
+  r_annualLeave:'r_annualLeave', r_premium:'r_premium', r_dismissal:'r_dismissal',
+  c_worker:'c_worker', c_workerAddr:'c_workerAddr', c_workerTel:'c_workerTel',
+  c_bizName:'c_bizName', c_ceo:'c_ceo', c_bizAddr:'c_bizAddr', c_bizTel:'c_bizTel',
+  c_empType:'c_empType', c_start:'c_start', c_end:'c_end', c_workplace:'c_workplace', c_duties:'c_duties',
+  c_restDay:'c_restDay', c_breakMin:'c_breakMin', c_payday:'c_payday', c_probation:'c_probation',
+  s_staff:'s_staff', s_newHire:'s_newHire', s_noHistory:'s_noHistory', s_notExcluded:'s_notExcluded'
+};
+const NUM_KEYS = {hourly:1, monthly:1, meal:1, allowance:1, tenureMonths:1, wcRate:1, eiStab:1, c_breakMin:1, c_payday:1, s_staff:1};
+
+function readState(){
+  for (const k in BIND) {
+    const el = $(BIND[k]); if (!el) continue;
+    if (el.type === 'checkbox') S[k] = el.checked;
+    else if (NUM_KEYS[k]) S[k] = Math.max(0, parseFloat(el.value) || 0);
+    else S[k] = el.value;
+  }
+  S.days = DAYS.map(d => { const v = parseFloat($('f_d_' + d).value); return Math.min(24, Math.max(0, isFinite(v) ? v : 0)); });
+}
+function writeInputs(){
+  for (const k in BIND) {
+    const el = $(BIND[k]); if (!el) continue;
+    if (el.type === 'checkbox') el.checked = !!S[k];
+    else el.value = S[k];
+  }
+  DAYS.forEach((d, i) => { $('f_d_' + d).value = S.days[i]; });
+}
+
+/* ============ 계산 ============ */
+function buildInsurance(base){
+  const npBase = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, base));
+  const rows = [];
+  if (S.insNp) rows.push({k:'국민연금', rate:'4.75%', v:f10(npBase * 0.0475), note:'기준소득월액 ' + num(npBase) + '원 (상한 659만·하한 41만)'});
+  if (S.insHi) rows.push({k:'건강보험', rate:'3.595%', v:f10(base * 0.03595), note:'전체 7.19%의 50%'});
+  if (S.insLtc) rows.push({k:'장기요양', rate:'0.4724%', v:f10(base * 0.004724), note:'건강보험료 × 13.14%의 50%'});
+  if (S.insEi) rows.push({k:'고용보험', rate:(0.9 + S.eiStab).toFixed(2) + '%', v:f10(base * (0.009 + S.eiStab / 100)), note:'실업급여 0.9% + 고용안정·직능 ' + S.eiStab + '%'});
+  if (S.insWc) rows.push({k:'산재보험', rate:S.wcRate + '%', v:f10(base * (S.wcRate / 100)), note:'업종별 요율 · 사업주 전액'});
+  if (S.insFund) rows.push({k:'임금채권보장기금', rate:'0.09%', v:f10(base * 0.0009), note:'사업주 부담'});
+  return rows;
+}
+
+function calcCost(){
+  const WEEKS = 4.3452;
+  const weekly = S.days.reduce((a, b) => a + b, 0);
+  const weeklyBase = Math.min(weekly, 40);
+  const holidayHours = weekly >= 15 ? (weeklyBase / 40) * 8 : 0;
+  const monthlyHours = (weekly + holidayHours) * WEEKS;
+  let hourlyEq, monthlyWage, basePay, holidayPay;
+  if (S.payType === 'hourly') {
+    hourlyEq = S.hourly;
+    basePay = weekly * S.hourly * WEEKS;
+    holidayPay = holidayHours * S.hourly * WEEKS;
+    monthlyWage = basePay + holidayPay;
+  } else {
+    monthlyWage = S.monthly;
+    hourlyEq = monthlyHours > 0 ? monthlyWage / monthlyHours : 0;
+    holidayPay = holidayHours * hourlyEq * WEEKS;
+    basePay = Math.max(0, monthlyWage - holidayPay);
+  }
+  const taxableBase = monthlyWage + S.allowance + Math.max(0, S.meal - 200000);
+  const ins = buildInsurance(taxableBase);
+  const insTotal = ins.reduce((a, x) => a + x.v, 0);
+  const sev = (S.insSev && weekly >= 15 && S.tenureMonths >= 12) ? f10(monthlyWage / 12) : 0;
+  const total = monthlyWage + S.meal + S.allowance + insTotal + sev;
+  const annual = total * 12;
+  const extraPct = monthlyWage > 0 ? ((total - monthlyWage) / monthlyWage) * 100 : 0;
+  const minShort = hourlyEq + 0.5 < MIN_WAGE ? Math.max(0, (MIN_WAGE - hourlyEq) * monthlyHours) : 0;
+  const npBase = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, taxableBase));
+  const workerDeduct = (S.insNp ? f10(npBase * 0.0475) : 0) + (S.insHi ? f10(taxableBase * 0.03595) : 0) + (S.insLtc ? f10(taxableBase * 0.004724) : 0) + (S.insEi ? f10(taxableBase * 0.009) : 0);
+  const netPay = Math.max(0, monthlyWage - workerDeduct);
+  // 최저임금 풀타임 1명 비교
+  const ftWage = MIN_WAGE_MONTH;
+  const ftIns = (function(){
+    const b = ftWage;
+    const npB = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, b));
+    return f10(npB * 0.0475) + f10(b * 0.03595) + f10(b * 0.004724) + f10(b * (0.009 + S.eiStab / 100)) + f10(b * (S.wcRate / 100)) + f10(b * 0.0009);
+  })();
+  const ftSev = f10(ftWage / 12);
+  const ftTotal = ftWage + ftIns + ftSev;
+  return {weekly, weeklyBase, holidayHours, monthlyHours, hourlyEq, monthlyWage, basePay, holidayPay, taxableBase, ins, insTotal, sev, total, annual, extraPct, minShort, workerDeduct, netPay, ftWage, ftIns, ftSev, ftTotal};
+}
+
+function calcRisk(c){
+  const findings = [];
+  const weekly = c.weekly;
+  const fivePlus = S.r_fivePlus === 'yes';
+  const probation = S.r_probation === 'yes';
+  const probationValid = probation && S.r_probation1yr === 'yes' && S.r_probationSimple === 'no' && S.r_probation3m === 'yes';
+  const minRequired = probationValid ? PROBATION_MIN : MIN_WAGE;
+
+  // 최저임금
+  let minWage = {ok:true, required:minRequired, hourlyEq:c.hourlyEq, short:0, probationValid:probationValid};
+  if (c.monthlyWage > 0 && c.hourlyEq + 0.5 < minRequired) {
+    const shortMonthly = (minRequired - c.hourlyEq) * c.monthlyHours;
+    minWage.ok = false; minWage.short = shortMonthly;
+    findings.push({
+      sev:'bad',
+      title:'최저임금 미달 — 시급 환산 ' + num(Math.round(c.hourlyEq)) + '원 (법정 ' + num(minRequired) + '원)',
+      law:'최저임금법 제6조·제28조 — 3년 이하 징역 또는 2,000만 원 이하 벌금',
+      pen:'월 차액 약 ' + won(shortMonthly) + ' 지급 의무(소급)',
+      cap:20000000,
+      fix:'시급을 ' + num(minRequired) + '원 이상으로 올리고, 그동안의 차액을 소급 지급하세요. 계약서·급여명세서도 함께 고쳐야 합니다.'
+    });
+  }
+  if (probation && !probationValid) {
+    findings.push({
+      sev:'bad',
+      title:'수습 감액 요건 미충족 — 90% 감액 부적법',
+      law:'최저임금법 시행령 제3조 — 1년 이상 계약 + 단순노무직 제외 + 3개월 이내에만 최저임금의 90%(9,288원) 적용 가능',
+      pen:'요건 밖이면 10,320원 전액 지급 대상',
+      cap:0,
+      fix:'수습 감액 세 요건을 충족하지 못하면 10,320원으로 정산하세요.'
+    });
+  }
+  // 근로계약서
+  if (S.r_contractWritten === 'no' || S.r_contractDelivered === 'no' || S.r_contractItems === 'no') {
+    const what = S.r_contractWritten === 'no' ? '작성·교부 누락' : (S.r_contractDelivered === 'no' ? '작성했지만 교부 누락' : '법정 필수 항목 누락');
+    findings.push({
+      sev:'bad',
+      title:'근로계약서 ' + what,
+      law:'근로기준법 제17조·제114조 — 500만 원 이하 벌금 (5인 미만·알바도 적용)',
+      pen:'작성만 하고 교부하지 않아도 위반 · 시정 전까지 지속',
+      cap:5000000,
+      fix:'임금·소정근로시간·휴일·연차·근무장소·업무 등 항목을 서면으로 적어 2부 작성 → 1부를 근로자에게 교부하고 교부확인서를 받으세요. [③ 근로계약서 만들기] 탭에서 바로 만들 수 있습니다.'
+    });
+    if (S.c_empType !== 'regular') {
+      findings.push({
+        sev:'warn',
+        title:'기간제·단시간 근로자 서면 미교부 — 과태료 별도',
+        law:'기간제 및 단시간근로자 보호 등에 관한 법률 제17조·제24조 — 500만 원 이하 과태료',
+        pen:'근로기준법 벌금과 별도로 과태료가 부과될 수 있음',
+        cap:5000000,
+        fix:'계약기간·근무개시일·소정근로시간·휴게·근로일과 비근로일을 반드시 서면에 적으세요.'
+      });
+    }
+  }
+  // 주휴수당
+  if (weekly >= 15 && S.r_holidayPay === 'no') {
+    findings.push({
+      sev:'bad',
+      title:'주휴수당 미지급 — 주 ' + weekly + '시간(15시간 이상)',
+      law:'근로기준법 제55조·제43조, 제107조(2026.12.10. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%(제37조)',
+      pen:'월 ' + won(c.holidayPay) + ' 미지급 추정',
+      cap:50000000,
+      fix:'주 15시간 이상 개근 시 (주 소정근로시간÷40)×8×시급 이상을 주휴수당으로 지급하세요. 이 도구 계산은 월 ' + won(c.holidayPay) + '입니다.'
+    });
+  }
+  // 임금명세서
+  if (S.r_payslip === 'no') {
+    findings.push({
+      sev:'warn',
+      title:'임금명세서 미교부',
+      law:'근로기준법 제48조②, 같은 법 시행령 제27조의2 — 과태료 100만 원 이하 (5인 미만 포함)',
+      pen:'1회 30만 원부터 단계적 과태료',
+      cap:1000000,
+      fix:'임금 지급 시 구성항목·계산방법·공제내역을 적은 임금명세서를 서면 또는 전자문서로 교부하세요.'
+    });
+  }
+  // 5인 이상 항목
+  if (fivePlus) {
+    if (S.r_annualLeave === 'no') findings.push({sev:'bad', title:'연차유급휴가 미부여', law:'근로기준법 제60조·제110조 — 2년 이하 징역 또는 2천만 원 이하 벌금', pen:'5인 이상 사업장 적용', cap:20000000, fix:'1년 미만은 1개월 개근 시 1일, 1년 이상은 15일 이상 부여하고 미사용분은 연차수당으로 정산하세요.'});
+    if (S.r_premium === 'no') findings.push({sev:'bad', title:'연장·야간·휴일 가산수당 미지급', law:'근로기준법 제56조·제107조(2026.12.10. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%', pen:'5인 이상 사업장 적용', cap:50000000, fix:'연장 1.5배, 야간(22시~06시) 1.5배, 휴일 8시간 이내 1.5배·초과 2배를 가산해 지급하세요.'});
+    if (S.r_dismissal === 'no') findings.push({sev:'warn', title:'해고예고 미이행', law:'근로기준법 제26조·제110조 — 2년 이하 징역 또는 2천만 원 이하 벌금', pen:'30일 전 예고 또는 30일분 통상임금(해고예고수당)', cap:20000000, fix:'해고 시 30일 전 서면 예고하거나 해고예고수당을 지급하세요.'});
+  }
+  const exposure = findings.reduce((a, f) => a + f.cap, 0);
+  return {findings, exposure, minWage, probationValid, fivePlus};
+}
+
+function calcSubsidy(c){
+  const monthlyWage = c.monthlyWage;
+  const staffOk = S.s_staff < 10;
+  const payOk = monthlyWage > 0 && monthlyWage < SUBSIDY_PAY_LIMIT;
+  const newOk = S.s_newHire === 'yes' && S.s_noHistory === 'yes';
+  const etcOk = S.s_notExcluded === 'yes';
+  const eligible = staffOk && payOk && newOk && etcOk;
+  const base = Math.min(monthlyWage, SUBSIDY_BASE_CAP);
+  const npEach = Math.min(87400, f10(base * NP_RATE * 0.8));
+  const eiWorker = Math.min(16560, f10(base * 0.009 * 0.8));
+  const eiEmployer = Math.min(21160, f10(base * (0.009 + 0.0025) * 0.8));
+  const worker = npEach + eiWorker;
+  const employer = npEach + eiEmployer;
+  const monthlyTotal = eligible ? worker + employer : 0;
+  return {staffOk, payOk, newOk, etcOk, eligible, base, npEach, eiWorker, eiEmployer, worker, employer, monthlyTotal, total36: monthlyTotal * 36, capped: monthlyWage > SUBSIDY_BASE_CAP};
+}
+
+/* ============ 차트 ============ */
+function stackedSVG(parts, total){
+  const W = 640, H = 28;
+  let x = 0, rects = '';
+  parts.forEach(p => {
+    if (p.v <= 0 || total <= 0) return;
+    const w = (p.v / total) * W;
+    rects += '<rect x="' + x.toFixed(1) + '" y="0" width="' + Math.max(0.5, w - 1).toFixed(1) + '" height="' + H + '" rx="2" fill="' + p.c + '"></rect>';
+    x += w;
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="none" role="img" aria-label="총원가 구성 막대">' + rects + '</svg>';
+}
+function compareSVG(items){
+  const max = Math.max(1, ...items.map(i => i.v));
+  const W = 640, rowH = 32, labelW = 170, H = items.length * rowH;
+  let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="비교 막대">';
+  items.forEach((it, i) => {
+    const y = i * rowH;
+    const bw = Math.max(2, (it.v / max) * (W - labelW - 100));
+    out += '<text x="0" y="' + (y + 21) + '" font-size="12" fill="#334155" font-weight="700">' + esc(it.k) + '</text>';
+    out += '<rect x="' + labelW + '" y="' + (y + 7) + '" width="' + bw.toFixed(1) + '" height="20" rx="4" fill="' + it.c + '"></rect>';
+    out += '<text x="' + (labelW + bw + 6).toFixed(1) + '" y="' + (y + 21) + '" font-size="12" fill="#0f172a" font-weight="800">' + num(it.v) + '원</text>';
+  });
+  out += '</svg>';
+  return out;
+}
+
+/* ============ 렌더 ============ */
+function render(){
+  const c = calcCost();
+  const r = calcRisk(c);
+  const s = calcSubsidy(c);
+  $('wrapHourly').style.display = S.payType === 'monthly' ? 'none' : '';
+  $('wrapMonthly').style.display = S.payType === 'monthly' ? '' : 'none';
+  $('wrapEnd').style.display = S.c_empType === 'regular' ? 'none' : '';
+  $('s_wageView').value = won(c.monthlyWage);
+  $('t2_weeklyNote').textContent = '현재 주 ' + c.weekly + '시간';
+  renderHero(c, r);
+  renderTab1(c);
+  renderTab2(c, r);
+  renderContract(c);
+  renderTab4(c, s);
+  renderPrint(c, r, s);
+}
+
+function renderHero(c, r){
+  const minBadge = c.minShort > 0 || (r.minWage && !r.minWage.ok)
+    ? '<span class="badge bad">최저임금 미달</span>'
+    : '<span class="badge ok">최저임금 충족</span>';
+  const riskBadge = r.findings.length
+    ? '<span class="badge warn">점검 필요 ' + r.findings.length + '건</span>'
+    : '<span class="badge ok">체크리스트 통과</span>';
+  $('heroStatus').innerHTML =
+    '<div class="status-top">' + minBadge + riskBadge + '<span class="badge info">2026 기준</span></div>' +
+    '<div class="big num">' + won(c.total) + '</div>' +
+    '<div class="rc-label">직원 1명 월 총원가 (급여 + 주휴 + 4대보험 + 퇴직금 충당 + 식대·수당)</div>' +
+    '<div class="substats">' +
+      '<div class="substat"><span>월급(주휴 포함)</span><b class="num">' + won(c.monthlyWage) + '</b></div>' +
+      '<div class="substat"><span>사업주 4대보험·부담금</span><b class="num">' + won(c.insTotal) + '</b></div>' +
+      '<div class="substat"><span>퇴직금 충당</span><b class="num">' + won(c.sev) + '</b></div>' +
+      '<div class="substat"><span>월급 대비 추가 부담</span><b class="num">+' + c.extraPct.toFixed(1) + '%</b></div>' +
+    '</div>' +
+    '<div class="status-foot">연간 총인건비 <b class="num">' + won(c.annual) + '</b> · 최저임금 시급 환산 <b class="num">' + won(Math.round(c.hourlyEq)) + '</b></div>';
+}
+
+function renderTab1(c){
+  const parts = [
+    {k:'기본 급여', v:c.basePay, c:'#0f766e'},
+    {k:'주휴수당', v:c.holidayPay, c:'#2dd4bf'},
+    {k:'식대·수당', v:S.meal + S.allowance, c:'#94a3b8'},
+    {k:'4대보험(사업주)', v:c.insTotal, c:'#f59e0b'},
+    {k:'퇴직금 충당', v:c.sev, c:'#6366f1'}
+  ];
+  const legend = parts.map(p => '<span><i style="background:' + p.c + '"></i>' + p.k + ' ' + won(p.v) + ' <em>' + (c.total > 0 ? (p.v / c.total * 100).toFixed(1) : '0.0') + '%</em></span>').join('');
+  const insRows = c.ins.map(x => '<tr><td>' + x.k + '</td><td class="r num">' + x.rate + '</td><td class="r num">' + won(x.v) + '</td><td class="note">' + x.note + '</td></tr>').join('');
+  const minText = c.monthlyWage > 0
+    ? (c.hourlyEq + 0.5 >= MIN_WAGE
+        ? '<div class="callout ok"><b>최저임금 충족</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' ≥ 2026 최저임금 10,320원. (월 환산 근로시간 ' + c.monthlyHours.toFixed(1) + '시간 기준)</div>'
+        : '<div class="callout bad"><b>최저임금 미달</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' &lt; 10,320원. 월 약 <b>' + won(c.minShort) + '</b>을 더 줘야 합니다. [② 위반 자가점검] 탭에서 제재를 확인하세요.</div>')
+    : '<div class="callout warn">요일별 근무시간을 입력하세요.</div>';
+
+  const html =
+    '<div class="result-card">' +
+      '<div class="rc-top">' + (c.minShort > 0 ? '<span class="badge bad">최저임금 미달</span>' : '<span class="badge ok">최저임금 충족</span>') +
+      '<span class="rc-label">직원 1명 월 총원가</span></div>' +
+      '<div class="rc-big num">' + won(c.total) + '</div>' +
+      '<div class="rc-sub">월급 ' + won(c.monthlyWage) + ' 대비 <b>+' + c.extraPct.toFixed(1) + '%</b> · 연간 <b>' + won(c.annual) + '</b></div>' +
+      '<div class="stackwrap">' + stackedSVG(parts, c.total) + '</div>' +
+      '<div class="legend">' + legend + '</div>' +
+    '</div>' +
+    minText +
+    '<table class="table" style="margin-top:6px">' +
+      '<thead><tr><th>항목</th><th class="r">월</th><th class="r">연간</th></tr></thead><tbody>' +
+      '<tr><td>기본급 <span class="note">(' + (S.payType === 'hourly' ? '시급 ' + num(S.hourly) + '원 × ' + c.weekly + '시간 × 4.345주' : '월급 기준') + ')</span></td><td class="r num">' + won(c.basePay) + '</td><td class="r num">' + won(c.basePay * 12) + '</td></tr>' +
+      '<tr><td>주휴수당 <span class="note">(주 ' + c.holidayHours.toFixed(1) + '시간 · 주 ' + won(c.holidayPay / 4.3452) + ')</span></td><td class="r num">' + won(c.holidayPay) + '</td><td class="r num">' + won(c.holidayPay * 12) + '</td></tr>' +
+      (S.meal ? '<tr><td>식대·복리후생</td><td class="r num">' + won(S.meal) + '</td><td class="r num">' + won(S.meal * 12) + '</td></tr>' : '') +
+      (S.allowance ? '<tr><td>기타 수당</td><td class="r num">' + won(S.allowance) + '</td><td class="r num">' + won(S.allowance * 12) + '</td></tr>' : '') +
+      '<tr><td>사업주 4대보험·부담금 합계</td><td class="r num">' + won(c.insTotal) + '</td><td class="r num">' + won(c.insTotal * 12) + '</td></tr>' +
+      '<tr><td>퇴직금 충당 <span class="note">(월급 × 1/12' + (c.sev === 0 ? ' — 주 15시간 미만 또는 1년 미만으로 0' : '') + ')</span></td><td class="r num">' + won(c.sev) + '</td><td class="r num">' + won(c.sev * 12) + '</td></tr>' +
+      '<tr class="total"><td>월 총인건비</td><td class="r num">' + won(c.total) + '</td><td class="r num">' + won(c.annual) + '</td></tr>' +
+      '</tbody></table>' +
+    '<h3>사업주 부담 4대보험·부담금 (2026)</h3>' +
+    '<table class="table"><thead><tr><th>항목</th><th class="r">요율</th><th class="r">월 부담</th><th>비고</th></tr></thead><tbody>' +
+      (insRows || '<tr><td colspan="4" class="note">선택된 보험이 없습니다.</td></tr>') +
+      '<tr class="total"><td>합계</td><td></td><td class="r num">' + won(c.insTotal) + '</td><td class="note">보수월액 ' + num(c.taxableBase) + '원 기준</td></tr>' +
+    '</tbody></table>' +
+    '<div class="grid2" style="margin-top:10px">' +
+      '<div class="tile"><div class="k">근로자 급여 공제(참고)</div><div class="v num">' + won(c.workerDeduct) + '</div><div class="s">실수령 참고 ' + won(c.netPay) + '</div></div>' +
+      '<div class="tile"><div class="k">주당 인건비(충당 포함)</div><div class="v num">' + won(c.total / 4.3452) + '</div><div class="s">주 ' + c.weekly + '시간 · 월 환산 ' + c.monthlyHours.toFixed(1) + '시간</div></div>' +
+    '</div>' +
+    '<h3>최저임금 풀타임 1명과 비교</h3>' +
+    compareSVG([
+      {k:'현재 직원 월급', v:c.monthlyWage, c:'#5eead4'},
+      {k:'현재 직원 월 총원가', v:c.total, c:'#0f766e'},
+      {k:'최저임금 풀타임 총원가', v:c.ftTotal, c:'#94a3b8'}
+    ]) +
+    '<p class="note">최저임금 풀타임(시급 10,320원 × 209시간 = 월 2,156,880원) 1명의 사업주 부담 포함 총원가 약 ' + won(c.ftTotal) + ' (4대보험 ' + won(c.ftIns) + ' + 퇴직금 충당 ' + won(c.ftSev) + ').</p>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn sm" type="button" data-act="csv-cost">총원가 명세 CSV</button>' +
+      '<button class="btn sm" type="button" data-goto="t2">② 위반 자가점검으로 →</button>' +
+      '<button class="btn sm" type="button" data-goto="t3">③ 근로계약서 만들기로 →</button>' +
+    '</div>';
+  $('t1_out').innerHTML = html;
+}
+
+function renderTab2(c, r){
+  let html = '';
+  if (r.findings.length === 0) {
+    html += '<div class="callout ok"><b>현재 입력대로는 주요 위반 항목이 발견되지 않았습니다.</b> 계약서·급여명세서를 계속 보관하고, 최저임금·요율 변경을 매년 점검하세요.</div>';
+  } else {
+    html += '<div class="result-card" style="border-color:var(--badline);background:linear-gradient(180deg,#ffffff,#fffafa)">' +
+      '<div class="rc-top"><span class="badge bad">위반 위험 ' + r.findings.length + '건</span><span class="rc-label">예상 제재 상한(단순 합산)</span></div>' +
+      '<div class="rc-big num" style="color:var(--bad)">' + won(r.exposure) + '</div>' +
+      '<div class="rc-sub">벌금·과태료의 법정 상한을 더한 참고값입니다. 실제 처분은 경합·감경·시정 기회(14일 등)에 따라 달라집니다.</div>' +
+      '</div>';
+    html += r.findings.map(f =>
+      '<div class="card ' + f.sev + '">' +
+        '<div class="c-t"><span>' + esc(f.title) + '</span>' + (f.cap ? '<span class="badge ' + f.sev + '">상한 ' + won(f.cap) + '</span>' : '') + '</div>' +
+        '<div class="c-law">' + esc(f.law) + '</div>' +
+        '<div class="c-pen">' + esc(f.pen) + '</div>' +
+        '<div class="c-fix">→ ' + esc(f.fix) + '</div>' +
+      '</div>'
+    ).join('');
+  }
+  html += '<div class="tile" style="margin-top:10px">' +
+    '<div class="k">최저임금 대조 (① 탭 자동 계산)</div>' +
+    '<div class="v num">' + won(Math.round(r.minWage.hourlyEq)) + ' vs ' + won(r.minWage.required) + '</div>' +
+    '<div class="s">' + (r.minWage.ok ? '✓ 충족 (시급 환산 기준)' : '✗ 미달 — 월 차액 약 ' + won(r.minWage.short)) +
+    (S.r_probation === 'yes' ? (r.probationValid ? ' · 수습 감액 요건 충족(9,288원 적용)' : ' · 수습 감액 요건 미충족') : '') + '</div></div>';
+
+  html += '<h3>5인 이상 vs 5인 미만 — 적용 범위</h3>' +
+    '<table class="table"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>' +
+    '<tr><td><b>5인 미만에도 적용</b></td><td>최저임금 · 주휴수당(주 15시간 이상) · 퇴직금(1년 이상) · 근로계약서 서면 교부 · 임금명세서 · 4대보험 · 해고 사유 서면통지(§27)</td></tr>' +
+    '<tr><td><b>5인 이상만 적용</b></td><td>연차유급휴가(§60) · 연장·야간·휴일 가산수당(§56) · 해고예고(§26) · 부당해고 구제신청 · 주 52시간 상한 · 휴업수당</td></tr>' +
+    '</tbody></table>' +
+    '<p class="note">현재 선택: <b>' + (r.fivePlus ? '5인 이상' : '5인 미만') + '</b> — 위 표에서 해당 열만 적용됩니다. 최저임금법은 별개 법률이라 5인 미만에도 전면 적용됩니다.</p>';
+
+  $('t2_out').innerHTML = html;
+}
+
+function buildContract(c){
+  const typeLabel = {parttime:'단시간근로자', fixed:'기간제 근로자', regular:'기간의 정함이 없는 근로자'}[S.c_empType] || '근로자';
+  const fivePlus = S.r_fivePlus === 'yes';
+  const schedParts = DAY_KO.map((d, i) => S.days[i] > 0 ? d + ' ' + S.days[i] + '시간' : null).filter(Boolean);
+  const sched = schedParts.length ? schedParts.join(', ') : '협의';
+  const weekly = c.weekly;
+  const period = S.c_empType === 'regular'
+    ? '근로개시일: ' + koDate(S.c_start) + ' (계약기간의 정함이 없음)'
+    : koDate(S.c_start) + '부터 ' + koDate(S.c_end) + '까지';
+  const wageLine = S.payType === 'hourly'
+    ? '시급 ' + num(S.hourly) + '원 (일급 ' + num(S.hourly * 8) + '원, 월 ' + num(c.monthlyWage) + '원)'
+    : '월급 ' + num(S.monthly) + '원';
+  const holidayLine = weekly >= 15
+    ? '주휴일은 매주 ' + (S.c_restDay || '일요일') + '로 하며, 주 소정근로시간 15시간 이상 개근 시 주휴수당(주 ' + c.holidayHours.toFixed(1) + '시간분, 월 ' + num(c.holidayPay) + '원)을 지급한다.'
+    : '주휴일은 매주 ' + (S.c_restDay || '일요일') + '로 한다. (주 소정근로시간 15시간 미만으로 주휴수당은 지급하지 않는다.)';
+  const leaveLine = fivePlus
+    ? '사업주는 근로기준법 제60조에 따라 연차유급휴가를 부여한다. (1년 미만: 1개월 개근 시 1일 / 1년 이상: 15일 이상)'
+    : '사업장 상시 근로자 수가 5명 미만이므로 근로기준법 제60조의 연차유급휴가 규정은 적용되지 않는다. (법정 유급휴일은 준수한다.)';
+  const probationLine = S.c_probation === 'yes'
+    ? '\n제9조 (수습) ① 수습기간은 입사일부터 3개월로 한다. ② 수습기간 중 임금은 최저임금의 100분의 90(시급 9,288원)으로 한다. 단, 계약기간이 1년 이상이고 단순노무직이 아닌 경우에만 적용한다.'
+    : '';
+  const breakMin = S.c_breakMin > 0 ? S.c_breakMin + '분' : '없음';
+
+  const contract =
+'근 로 계 약 서\n[' + typeLabel + '용]\n\n' +
+'■ 사업주\n' +
+'  · 상호(사업장명): ' + (S.c_bizName || '') + '\n' +
+'  · 대표자: ' + (S.c_ceo || '') + '\n' +
+'  · 사업장 주소: ' + (S.c_bizAddr || '') + '\n' +
+'  · 연락처: ' + (S.c_bizTel || '') + '\n\n' +
+'■ 근로자\n' +
+'  · 성명: ' + (S.c_worker || '') + '\n' +
+'  · 주소: ' + (S.c_workerAddr || '') + '\n' +
+'  · 연락처: ' + (S.c_workerTel || '') + '\n\n' +
+'사업주와 근로자는 아래 근로조건을 서면으로 확인하고, 이를 성실히 이행할 것을 약정한다.\n\n' +
+'제1조 (계약기간) ' + period + '\n' +
+'제2조 (근무장소 및 업무) ① 근무장소: ' + (S.c_workplace || '') + ' ② 업무: ' + (S.c_duties || '') + '\n' +
+'제3조 (소정근로시간 및 휴게시간)\n' +
+'  ① 소정근로시간: ' + sched + ' (주 ' + weekly + '시간)\n' +
+'  ② 휴게시간: 근무일마다 ' + breakMin + ' (근로기준법 제54조 — 4시간 이상 30분 이상, 8시간 이상 1시간 이상)\n' +
+'  ③ 근로일 및 비근로일: 근무일은 ' + (schedParts.length ? schedParts.map(s => s.split(' ')[0]).join('·') : '협의') + ', 비근로일은 그 외 요일로 한다.\n' +
+'제4조 (휴일) ' + holidayLine + '\n' +
+'제5조 (임금)\n' +
+'  ① 임금: ' + wageLine + '\n' +
+'  ② 임금 구성: 기본급(소정근로시간 × 시급) + 주휴수당' + (S.allowance > 0 ? ' + 수당 ' + num(S.allowance) + '원' : '') + (S.meal > 0 ? ' + 식대 ' + num(S.meal) + '원' : '') + '\n' +
+'  ③ 지급일: 매월 ' + (S.c_payday || 10) + '일  ④ 지급방법: 근로자 명의 예금통장에 입금\n' +
+'제6조 (연차유급휴가) ' + leaveLine + '\n' +
+'제7조 (사회보험) 사업주는 근로자를 국민연금·건강보험·고용보험·산재보험에 가입하고 법령에 따라 보험료를 부담한다. (근로자 부담분은 임금에서 공제)\n' +
+'제8조 (퇴직금) 1년 이상 계속 근로하고 주 소정근로시간이 15시간 이상인 경우 근로자퇴직급여 보장법에 따라 퇴직금을 지급한다.' + probationLine + '\n' +
+'제10조 (기타) ① 이 계약서는 2부를 작성하여 사업주와 근로자가 각 1부씩 보관한다. ② 이 계약서에 정하지 않은 사항은 근로기준법 등 관련 법령과 사업장 취업규칙에 따른다. ③ 취업규칙을 작성·변경하는 경우 근로자에게 고지한다.\n\n' +
+'작성일: ' + koToday() + '\n\n' +
+'사업주: ' + (S.c_ceo || '') + '  (서명 또는 날인)\n' +
+'근로자: ' + (S.c_worker || '') + '  (서명 또는 날인)';
+
+  const receipt =
+'근 로 계 약 서  교 부  확 인 서\n\n' +
+'사업장명: ' + (S.c_bizName || '') + ' (대표자: ' + (S.c_ceo || '') + ')\n' +
+'근로자 성명: ' + (S.c_worker || '') + '\n\n' +
+'위 사업주는 근로기준법 제17조에 따라 근로조건을 서면으로 명시한 근로계약서 1부를 위 근로자에게 교부하였음을 확인합니다.\n\n' +
+'교부일: ' + koToday() + '\n\n' +
+'사업주: ' + (S.c_ceo || '') + '  (서명 또는 인)\n' +
+'근로자: ' + (S.c_worker || '') + '  (서명 또는 인)';
+  return {contract, receipt};
+}
+
+function renderContract(){
+  const c = calcCost();
+  const d = buildContract(c);
+  $('contractOut').textContent = d.contract;
+  $('receiptOut').textContent = d.receipt;
+}
+
+function renderTab4(c, s){
+  const ok = (b, t) => '<div class="qrow"><div class="q">' + t + '</div>' + (b ? '<span class="badge ok">충족</span>' : '<span class="badge bad">미충족</span>') + '</div>';
+  let html = '';
+  if (s.eligible) {
+    html += '<div class="result-card">' +
+      '<div class="rc-top"><span class="badge ok">지원 대상 후보</span><span class="rc-label">두루누리 월 지원액 (근로자+사업주)</span></div>' +
+      '<div class="rc-big num">' + won(s.monthlyTotal) + '</div>' +
+      '<div class="rc-sub">최대 36개월 총 <b>' + won(s.total36) + '</b> (예산 범위 내 · 공단 확인 필요)</div>' +
+      '</div>';
+  } else {
+    html += '<div class="result-card" style="border-color:var(--warnline);background:linear-gradient(180deg,#ffffff,#fffdf7)">' +
+      '<div class="rc-top"><span class="badge warn">지원 대상 아님(입력 기준)</span></div>' +
+      '<div class="rc-big num" style="font-size:22px">요건을 다시 확인하세요</div>' +
+      '<div class="rc-sub">아래 미충족 항목을 해소하면 지원 대상이 될 수 있습니다.</div>' +
+      '</div>';
+  }
+  html += '<div class="tile" style="margin-top:10px">' + ok(s.staffOk, '상시 근로자 10명 미만 (' + S.s_staff + '명)') + ok(s.payOk, '월 평균 보수 270만 원 미만 (' + won(c.monthlyWage) + ')') + ok(s.newOk, '신규 가입자 · 최근 1년 가입 이력 없음') + ok(s.etcOk, '재산 6억·종합소득 4,300만 원 미만') + '</div>';
+
+  html += '<h3>월 지원액 구성' + (s.capped ? ' <span class="note">(월 230만 원 상한 기준)</span>' : '') + '</h3>' +
+    '<table class="table"><thead><tr><th>구분</th><th class="r">항목</th><th class="r">월 지원액</th></tr></thead><tbody>' +
+    '<tr><td rowspan="2">근로자</td><td>국민연금 80%</td><td class="r num">' + won(s.eligible ? s.npEach : 0) + '</td></tr>' +
+    '<tr><td>고용보험 80%</td><td class="r num">' + won(s.eligible ? s.eiWorker : 0) + '</td></tr>' +
+    '<tr><td rowspan="2">사업주</td><td>국민연금 80%</td><td class="r num">' + won(s.eligible ? s.npEach : 0) + '</td></tr>' +
+    '<tr><td>고용보험 80% (실업 0.9% + 고용안정 0.25%)</td><td class="r num">' + won(s.eligible ? s.eiEmployer : 0) + '</td></tr>' +
+    '<tr class="total"><td colspan="2">월 합계</td><td class="r num">' + won(s.monthlyTotal) + '</td></tr>' +
+    '<tr><td colspan="2">최대 36개월</td><td class="r num">' + won(s.total36) + '</td></tr>' +
+    '</tbody></table>' +
+    '<p class="note">지원 기준 보수: ' + won(s.base) + ' (월 보수 ' + won(c.monthlyWage) + ' · 상한 230만 원 적용). 국민연금은 근로자·사업주 각 월 최대 87,400원, 고용보험은 근로자 최대 16,560원·사업주 최대 21,160원까지입니다. 신청 후 월 보험료를 완납하면 다음 달 고지에서 차감됩니다.</p>' +
+    '<div style="margin-top:10px"><button class="btn sm" type="button" data-goto="t5">⑤ 인쇄 요약으로 →</button></div>';
+  $('t4_out').innerHTML = html;
+}
+
+function renderPrint(c, r, s){
+  const f = r.findings;
+  const todo = [];
+  if (r.minWage && !r.minWage.ok) todo.push('시급을 10,320원 이상으로 올리고 그동안의 차액(월 약 ' + won(r.minWage.short) + ')을 소급 지급');
+  if (S.r_contractWritten === 'no' || S.r_contractDelivered === 'no' || S.r_contractItems === 'no') todo.push('근로계약서 2부 작성 → 1부 서면 교부 + 교부확인서 수령');
+  if (S.r_holidayPay === 'no' && c.weekly >= 15) todo.push('주휴수당(월 ' + won(c.holidayPay) + ') 지급 및 급여명세서에 표시');
+  if (S.r_payslip === 'no') todo.push('임금 지급 시 임금명세서 교부');
+  if (S.r_fivePlus === 'yes' && S.r_annualLeave === 'no') todo.push('연차유급휴가 부여·연차수당 정산');
+  if (S.r_fivePlus === 'yes' && S.r_premium === 'no') todo.push('연장·야간·휴일 가산수당 지급');
+  if (S.r_fivePlus === 'yes' && S.r_dismissal === 'no') todo.push('해고 시 30일 전 예고 또는 해고예고수당 지급');
+  if (s.eligible) todo.push('두루누리 지원 신청(근로복지공단·국민연금공단) — 월 최대 ' + won(s.monthlyTotal));
+  if (!todo.length) todo.push('현재 점검 항목 위반 없음 — 2027년 최저임금·보험료율 변경 공지 확인');
+
+  $('printSheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px">' +
+      '<div><b style="font-size:16px">' + esc(S.c_bizName || '내 사업장') + ' — 2026 인건비·노무 점검 요약</b>' +
+      '<div class="note">기준일 ' + koToday() + ' · 2026 최저임금 10,320원 · 4대보험 2026 요율 적용</div></div>' +
+      '<div style="text-align:right"><div class="note">직원 1명 월 총원가</div><b class="num" style="font-size:20px">' + won(c.total) + '</b></div>' +
+    '</div>' +
+
+    '<h3>1. 총인건비 (시급제 아님: ' + (S.payType === 'hourly' ? '시급제' : '월급제') + ' · 주 ' + c.weekly + '시간)</h3>' +
+    '<table class="table"><tbody>' +
+      '<tr><td>월급(주휴 포함)</td><td class="r num">' + won(c.monthlyWage) + '</td><td>주휴수당 포함 월 환산 ' + c.monthlyHours.toFixed(1) + '시간</td></tr>' +
+      '<tr><td>식대·수당</td><td class="r num">' + won(S.meal + S.allowance) + '</td><td class="note">식대 20만 원까지 비과세 가정</td></tr>' +
+      '<tr><td>사업주 4대보험·부담금</td><td class="r num">' + won(c.insTotal) + '</td><td class="note">' + c.ins.map(x => x.k + ' ' + x.rate).join(' · ') + '</td></tr>' +
+      '<tr><td>퇴직금 충당 (월급×1/12)</td><td class="r num">' + won(c.sev) + '</td><td class="note">주 15시간 이상·1년 이상 근속 가정</td></tr>' +
+      '<tr class="total"><td>월 총원가</td><td class="r num">' + won(c.total) + '</td><td class="note">월급 대비 +' + c.extraPct.toFixed(1) + '% · 연 ' + won(c.annual) + '</td></tr>' +
+    '</tbody></table>' +
+
+    '<h3>2. 최저임금·위반 자가점검 (' + (f.length ? '위험 ' + f.length + '건 · 제재 상한 ' + won(r.exposure) : '발견 없음') + ')</h3>' +
+    (f.length ? f.map(x => '<div class="card ' + x.sev + '" style="margin-bottom:6px"><div class="c-t"><span>' + esc(x.title) + '</span>' + (x.cap ? '<span>상한 ' + won(x.cap) + '</span>' : '') + '</div><div class="c-law">' + esc(x.law) + '</div></div>').join('') : '<p class="note">입력 기준 주요 위반 없음.</p>') +
+    '<p class="note">최저임금 대조: 시급 환산 ' + won(Math.round(r.minWage.hourlyEq)) + ' vs 법정 ' + won(r.minWage.required) + ' (' + (r.minWage.ok ? '충족' : '미달') + ')</p>' +
+
+    '<h3>3. 두루누리 지원 예상</h3>' +
+    '<p>' + (s.eligible ? '대상 후보 — 월 <b>' + won(s.monthlyTotal) + '</b> · 36개월 <b>' + won(s.total36) + '</b> (국민연금 80% + 고용보험 80%, 공단 확인 필요)' : '입력 기준 지원 요건 미충족 — 요건 확인 필요') + '</p>' +
+
+    '<h3>4. 지금 할 일</h3>' +
+    '<ol style="margin:4px 0 0;padding-left:20px;font-size:13px">' + todo.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+
+    '<h3>5. 기준·출처·면책</h3>' +
+    '<p class="note">· 국민연금 9.5%(노사 각 4.75%) — 국민연금공단/4대사회보험 정보연계센터(2026.1 기준)<br>' +
+    '· 건강보험 7.19%, 장기요양 0.9448%(건강보험료의 13.14%) — 국민건강보험공단(2026년도 보험료율 안내)<br>' +
+    '· 고용보험 실업급여 1.8%(각 0.9%) + 고용안정·직업능력개발 0.25%(150인 미만, 사업주) · 산재 업종별 · 임금채권보장기금 0.09%<br>' +
+    '· 최저임금 시급 10,320원·월 2,156,880원(209시간) — 고용노동부고시 제2025-47호<br>' +
+    '· 두루누리 — 2026년 사회보험사각지대해소사업 운영지침(고용노동부·보건복지부, 2026.1)<br>' +
+    '이 문서는 노무·세무·법률 자문이 아니며 참고용입니다. 실제 신고·부과·처분은 관계 기관 확인이 필요합니다.</p>';
+}
+
+/* ============ 유틸 ============ */
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 1900);
+}
+async function copyText(txt, okMsg){
+  try { await navigator.clipboard.writeText(txt); toast(okMsg || '복사했습니다'); }
+  catch(e){
+    try {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove();
+      toast(ok ? (okMsg || '복사했습니다') : '복사가 차단되었습니다 — 직접 선택해 복사하세요');
+    } catch(_) { toast('복사가 차단되었습니다 — 직접 선택해 복사하세요'); }
+  }
+}
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  toast(name + ' 저장을 시작했습니다');
+}
+function csvCell(s){ s = String(s == null ? '' : s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCSV(rows){ return '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); }
+
+/* ============ 액션 ============ */
+function activateTab(id){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.tabpanel').forEach(p => p.classList.toggle('active', p.id === id));
+  window.scrollTo({top: 0, behavior: 'auto'});
+}
+function resetSample(){
+  S = clone(DEFAULTS);
+  writeInputs(); save(); render(); toast('샘플 데이터로 되돌렸습니다');
+}
+function exportJSON(){
+  download('08_노무키트_데이터_' + todayStr() + '.json', JSON.stringify(S, null, 2), 'application/json');
+}
+function exportCostCSV(){
+  const c = calcCost();
+  const rows = [['항목','월 금액(원)','연간(원)']];
+  rows.push(['기본급', Math.round(c.basePay), Math.round(c.basePay * 12)]);
+  rows.push(['주휴수당', Math.round(c.holidayPay), Math.round(c.holidayPay * 12)]);
+  rows.push(['식대·수당', Math.round(S.meal + S.allowance), Math.round((S.meal + S.allowance) * 12)]);
+  c.ins.forEach(x => rows.push([x.k, x.v, x.v * 12]));
+  rows.push(['퇴직금 충당', c.sev, c.sev * 12]);
+  rows.push(['월 총원가', Math.round(c.total), Math.round(c.annual)]);
+  download('08_총원가명세_' + todayStr() + '.csv', toCSV(rows), 'text/csv;charset=utf-8');
+}
+function exportSummaryCSV(){
+  const c = calcCost(), r = calcRisk(c), s = calcSubsidy(c);
+  const rows = [['구분','항목','값']];
+  rows.push(['총원가','월급(주휴 포함)', Math.round(c.monthlyWage)]);
+  rows.push(['총원가','사업주 4대보험·부담금', c.insTotal]);
+  rows.push(['총원가','퇴직금 충당', c.sev]);
+  rows.push(['총원가','월 총원가', Math.round(c.total)]);
+  rows.push(['총원가','연간 총원가', Math.round(c.annual)]);
+  rows.push(['최저임금','시급 환산', Math.round(c.hourlyEq)]);
+  rows.push(['최저임금','법정 최저시급', MIN_WAGE]);
+  rows.push(['점검','위반 위험 건수', r.findings.length]);
+  rows.push(['점검','제재 상한 합계', r.exposure]);
+  r.findings.forEach(f => rows.push(['위반', f.title, f.law]));
+  rows.push(['두루누리','월 지원액', s.monthlyTotal]);
+  rows.push(['두루누리','36개월 합계', s.total36]);
+  download('08_요약_' + todayStr() + '.csv', toCSV(rows), 'text/csv;charset=utf-8');
+}
+
+/* ============ 이벤트 ============ */
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id === 'fileImport' || !e.target.closest || !e.target.closest('#app')) return;
+  readState(); save(); render();
+});
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id === 'fileImport' || !e.target.closest || !e.target.closest('#app')) return;
+  readState(); save(); render();
+});
+document.addEventListener('click', e => {
+  const tabBtn = e.target.closest('.tab');
+  if (tabBtn) { activateTab(tabBtn.dataset.tab); return; }
+  const go = e.target.closest('[data-goto]');
+  if (go) { activateTab(go.dataset.goto); return; }
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const a = btn.dataset.act;
+  if (a === 'sample') resetSample();
+  else if (a === 'export') exportJSON();
+  else if (a === 'print-now') window.print();
+  else if (a === 'print-doc') window.print();
+  else if (a === 'csv-cost') exportCostCSV();
+  else if (a === 'csv-summary') exportSummaryCSV();
+  else if (a === 'copy-contract') copyText($('contractOut').textContent, '근로계약서를 복사했습니다');
+  else if (a === 'copy-receipt') copyText($('receiptOut').textContent, '교부확인서를 복사했습니다');
+});
+$('btnSample').addEventListener('click', resetSample);
+$('btnExport').addEventListener('click', exportJSON);
+$('btnPrint').addEventListener('click', () => window.print());
+$('btnImport').addEventListener('click', () => $('fileImport').click());
+$('fileImport').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(String(reader.result));
+      S = mergeDefaults(DEFAULTS, obj);
+      writeInputs(); save(); render(); toast('JSON을 불러왔습니다');
+    } catch(err) { toast('JSON을 읽지 못했습니다 — 파일 형식을 확인하세요'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+/* ============ 시작 ============ */
+writeInputs();
+save();
+render();
+</script>
+</body>
+</html>

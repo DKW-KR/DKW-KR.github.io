@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>실전 세금·건보료 계산기</title>
+
+  <meta name="description" content="퇴직 후 건보료, 퇴직금 세금, 월급 실수령액, 피부양자 판정을 한 번에 계산하는 무료 세금·건보료 계산기입니다." />
+  <link rel="canonical" href="https://dkw-kr.github.io/tax-nhis-calculator/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="실전 세금·건보료 계산기" />
+  <meta property="og:description" content="퇴직 후 건보료, 퇴직금 세금, 월급 실수령액, 피부양자 판정을 한 번에 계산하는 무료 세금·건보료 계산기입니다." />
+  <meta property="og:url" content="https://dkw-kr.github.io/tax-nhis-calculator/" />
+  <meta name="twitter:card" content="summary" />
+
+<style>
+:root{
+  --paper:#FAF6EC;
+  --paper2:#F2EADA;
+  --card:#FFFDF7;
+  --ink:#15130F;
+  --ink2:#6A6155;
+  --ink3:#6B6257;
+  --line:#E2D8C4;
+  --line2:#CBBDA2;
+  --gold:#9C6A0E;
+  --gold-bg:#F6E7C4;
+  --save:#1B6B4C;
+  --save-bg:#E2F0E7;
+  --warn:#A33A1F;
+  --warn-bg:#F8E4DD;
+  --shadow:0 1px 0 rgba(21,19,15,.05), 0 26px 50px -38px rgba(21,19,15,.55);
+  --mono:"JetBrains Mono", "JetBrains Mono NL", ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", "Nanum Gothic Coding", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+  --sans:"Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif:"Hahmlet", "Nanum Myeongjo", "Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#110F0C; --paper2:#191612; --card:#17140F;
+    --ink:#F5EEE1; --ink2:#AFA494; --ink3:#9A9080;
+    --line:#2F2A22; --line2:#443B2E;
+    --gold:#E4B45F; --gold-bg:#3B2C13;
+    --save:#65C79C; --save-bg:#12332A;
+    --warn:#E7906F; --warn-bg:#3A211A;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 30px 60px -40px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#110F0C; --paper2:#191612; --card:#17140F;
+  --ink:#F5EEE1; --ink2:#AFA494; --ink3:#9A9080;
+  --line:#2F2A22; --line2:#443B2E;
+  --gold:#E4B45F; --gold-bg:#3B2C13;
+  --save:#65C79C; --save-bg:#12332A;
+  --warn:#E7906F; --warn-bg:#3A211A;
+  --shadow:0 1px 0 rgba(0,0,0,.4), 0 30px 60px -40px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html{font-family:var(--sans);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ---------- header ---------- */
+.top{padding-top:max(14px, env(safe-area-inset-top));padding-bottom:4px}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.02em;color:var(--ink2)}
+.brand .mark{font-weight:700;color:var(--ink);letter-spacing:.04em}
+.stamp-date{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:999px;padding:3px 8px;color:var(--ink2)}
+.theme{
+  appearance:none;border:1px solid var(--line2);background:transparent;color:var(--ink2);
+  width:34px;height:34px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer;
+}
+.theme:active{transform:scale(.94)}
+h1{
+  font-family:var(--serif);font-weight:700;letter-spacing:-.02em;
+  font-size:clamp(30px, 8.4vw, 46px);line-height:1.12;margin:12px 0 6px;
+}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{margin:0;color:var(--ink2);font-size:13.5px;max-width:34em}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:sticky;top:0;z-index:6;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  margin:14px 0 0;padding:8px 0 0;
+  background:linear-gradient(var(--paper) 90%, rgba(0,0,0,0));
+}
+.tabs button{
+  appearance:none;cursor:pointer;min-width:0;
+  font-family:var(--sans);font-size:clamp(10.5px,3.15vw,13.5px);font-weight:600;letter-spacing:-.035em;
+  color:var(--ink2);background:transparent;border:0;border-bottom:2px solid transparent;
+  padding:9px 2px 11px;white-space:nowrap;border-radius:6px 6px 0 0;
+}
+.tabs button i{font-style:normal;font-family:var(--mono);font-size:10px;margin-right:4px;color:var(--ink3)}
+.t-full{display:inline}
+.t-short{display:none}
+@media (max-width:600px){
+  .t-full{display:none}
+  .t-short{display:inline}
+}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold);background:var(--paper2)}
+.tabs button[aria-selected="true"] i{color:var(--gold)}
+
+main{padding-top:8px}
+.panel{display:none}
+.panel.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- presets ---------- */
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 0}
+.presets .plabel{width:100%;font-size:11px;letter-spacing:.04em;color:var(--ink3)}
+.preset{
+  appearance:none;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+  color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:7px 12px;
+  -webkit-tap-highlight-color:transparent;transition:background .16s,border-color .16s,transform .1s;
+}
+.preset:active{transform:scale(.97)}
+.preset.hit{background:var(--gold-bg);border-color:var(--gold)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:18px 18px 16px;box-shadow:var(--shadow);overflow:hidden;
+  margin-top:12px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 13px);
+  opacity:.65;
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.kicker{font-size:11.5px;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase}
+.verdict{
+  font-family:var(--serif);font-size:12.5px;font-weight:700;letter-spacing:.01em;
+  border:1.5px dashed currentColor;border-radius:4px;padding:2px 8px;
+  color:var(--save);transform:rotate(-1.6deg);white-space:nowrap;
+}
+.verdict.cost{color:var(--warn)}
+.hero-num{
+  display:flex;align-items:baseline;gap:6px;margin:10px 0 0;
+  font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:clamp(34px, 11vw, 54px);font-weight:700;letter-spacing:-.045em;line-height:1;
+}
+.hero-num small{font-size:15px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.hero-num.flash{animation:pop .32s ease}
+@keyframes pop{0%{transform:scale(.985)}60%{transform:scale(1.012)}100%{transform:none}}
+.hero-line{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--ink);font-weight:600;letter-spacing:-.015em}
+.hero-line b{font-weight:700;color:var(--gold)}
+.hero-cap{margin:7px 0 0;color:var(--ink2);font-size:12.5px}
+.hero-foot{display:flex;gap:26px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.hero-foot b{display:block;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.02em}
+.hero-foot span{font-size:11.5px;color:var(--ink3)}
+.hero-tip{margin:11px 0 0;font-size:11px;color:var(--ink3)}
+
+/* ---------- cards / grid ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.grid > *{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.card h2{
+  font-family:var(--serif);font-size:15px;font-weight:700;margin:0 0 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;letter-spacing:-.01em;
+}
+.card h2 .tag{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink3);letter-spacing:0}
+
+/* ---------- fields ---------- */
+.field{padding:11px 0;border-bottom:1px dashed var(--line)}
+.field:last-child{border-bottom:0;padding-bottom:2px}
+.field > label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px}
+.field > label .lbl{font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:-.015em}
+.field > label .hint{font-size:11px;font-weight:400;color:var(--ink3);text-align:right}
+.inp{display:flex;align-items:baseline;gap:6px}
+.inp input{
+  flex:1;min-width:0;appearance:none;background:transparent;border:0;border-bottom:1px solid var(--line2);
+  padding:3px 0 5px;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:21px;font-weight:600;color:var(--ink);text-align:right;letter-spacing:-.02em;border-radius:0;
+}
+.inp input:focus{outline:none;border-bottom-color:var(--gold)}
+.inp .unit{font-size:12px;color:var(--ink3);min-width:26px}
+.amt{margin:5px 0 0;font-size:12px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;line-height:1.45}
+.amt .hangul{color:var(--ink);font-weight:700}
+.rng{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;margin:2px 0 0;background:transparent;cursor:pointer;
+}
+.rng::-webkit-slider-runnable-track{height:3px;background:var(--line2);border-radius:3px}
+.rng::-webkit-slider-thumb{
+  -webkit-appearance:none;width:17px;height:17px;margin-top:-7px;border-radius:50%;
+  background:var(--card);border:2px solid var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.12);
+}
+.rng::-moz-range-track{height:3px;background:var(--line2);border-radius:3px}
+.rng::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--card);border:2px solid var(--gold)}
+.field.date input{font-size:15px;text-align:left;font-family:var(--sans);border-bottom-color:var(--line2)}
+
+/* small segmented switch (input basis) */
+.modes{display:inline-flex;gap:2px;background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:2px;margin:1px 0 8px}
+.modes button{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--ink2);padding:4px 9px;border-radius:6px;
+}
+.modes button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+
+/* 4-choice picker */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}
+.seg button{
+  appearance:none;cursor:pointer;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink2);
+  background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:10px 0;
+}
+.seg button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--ink)}
+
+/* collapsible extra input */
+.more{margin-top:6px;border-top:1px dashed var(--line);padding-top:2px}
+.more-btn{
+  appearance:none;background:transparent;border:0;width:100%;display:flex;align-items:center;gap:7px;text-align:left;
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink2);padding:9px 0;cursor:pointer;
+}
+.more-btn .pm{font-family:var(--mono);font-size:14px;color:var(--gold);width:12px;line-height:1}
+.more-btn .hint{font-size:11px;font-weight:400;color:var(--ink3);margin-left:auto}
+.more-body{display:none}
+.more.open .more-body{display:block}
+.more-body .field{padding-top:2px;border-bottom:0}
+
+/* ---------- receipt rows ---------- */
+.rows{margin:0 0 4px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+.row + .row{border-top:1px solid color-mix(in srgb, var(--line) 55%, transparent)}
+.row .l{color:var(--ink2)}
+.row .l small{display:block;font-size:11px;color:var(--ink3);line-height:1.35}
+.row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.row.sub .l{padding-left:10px;font-size:12px}
+.row.sub .v{font-weight:500;color:var(--ink2);font-size:12.5px}
+.row.sum{border-top:1px solid var(--line2);margin-top:2px;padding-top:10px;font-weight:700}
+.row.sum .v{font-size:16px}
+.row.sum.neg .v{color:var(--warn)}
+.row.sum.pos .v{color:var(--save)}
+.row.dim .v{color:var(--ink3)}
+
+/* ---------- bars ---------- */
+.chart{margin:14px 0 6px}
+.chart-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:6px;font-family:var(--mono)}
+.bar-row{display:grid;grid-template-columns:64px 1fr 84px;align-items:center;gap:8px;margin:5px 0;font-size:11.5px;color:var(--ink2)}
+.bar-row b{font-family:var(--mono);font-weight:600;color:var(--ink);text-align:right;font-size:12px}
+.bar-row svg{width:100%;height:10px;display:block;border-radius:5px;overflow:hidden}
+.bar-row svg rect{transition:width .35s cubic-bezier(.4,0,.2,1)}
+.bar-bg{fill:var(--paper2)}
+.bar-fill{fill:var(--line2)}
+.bar-fill.gold{fill:var(--gold)}
+.bar-fill.save{fill:var(--save)}
+.bar-fill.warn{fill:var(--warn)}
+
+/* ---------- notes ---------- */
+.note{
+  margin-top:14px;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.55;
+  background:var(--paper2);color:var(--ink2);border:1px solid var(--line);
+}
+.note b{color:var(--ink)}
+.note.bad{background:var(--warn-bg);border-color:transparent;color:var(--ink)}
+.note.good{background:var(--save-bg);border-color:transparent;color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:17px}
+.note li{margin:2px 0}
+.note .due{font-family:var(--mono);font-weight:700;color:var(--ink)}
+
+/* ---------- table ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.tbl th,.tbl td{padding:7px 4px;text-align:right;border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent)}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--ink2);padding-left:0}
+.tbl thead th{font-size:11px;font-weight:600;color:var(--ink3);font-family:var(--mono);letter-spacing:0;border-bottom-color:var(--line2)}
+.tbl td{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.02em}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.total td{font-weight:700;border-top:1px solid var(--line2);padding-top:10px}
+.tbl td.up{color:var(--warn)}
+.tbl td.down{color:var(--save)}
+.tbl td.mute{color:var(--ink3)}
+
+/* ---------- collapsible basis ---------- */
+details.basis{margin-top:16px;border-top:1px solid var(--line)}
+details.basis summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:600;color:var(--ink2);padding:12px 0;
+}
+details.basis summary::-webkit-details-marker{display:none}
+details.basis summary .pm{font-family:var(--mono);color:var(--gold);font-size:14px;line-height:1}
+details.basis .btxt{font-size:11.5px;color:var(--ink3);line-height:1.7;padding:0 0 8px}
+details.basis .btxt b{color:var(--ink2);font-weight:600}
+
+/* ---------- misc ---------- */
+.foot{margin-top:22px;padding:16px 0 8px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px;line-height:1.7}
+.foot .disc{color:var(--ink2);font-size:12px;background:var(--paper2);border-radius:10px;padding:11px 13px;margin:0}
+.foot a{color:var(--gold);text-decoration:none;border-bottom:1px solid color-mix(in srgb, var(--gold) 40%, transparent)}
+.ask{display:inline-block;margin-top:10px;font-size:12.5px}
+.ask b{font-weight:600}
+.buyer{margin-top:14px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:13px 14px}
+.buyer p{margin:0;font-size:12px;line-height:1.7;color:var(--ink2)}
+.buyer .bt{margin-bottom:4px;font-size:12.5px;color:var(--ink)}
+.buyer .bt b{font-weight:700}
+.buyer b{color:var(--ink);font-weight:600}
+.buyer .cr{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2);font-size:11.5px;line-height:1.6;color:var(--ink3)}
+.buyer .cr b{color:var(--ink2)}
+/* ---------- 피부양자 벽 게이지 ---------- */
+.wall{margin:13px 0 26px}
+.wall-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink3);margin-bottom:8px}
+.wall-head b{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.wall-track{position:relative;height:13px;border-radius:7px;background:var(--paper2);border:1px solid var(--line)}
+.wall-fill{position:absolute;left:0;top:0;bottom:0;width:10%;border-radius:6px;background:var(--save);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.wall-fill.over{background:var(--warn)}
+.wall-wall{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink2);opacity:.85}
+.wall-wall span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--ink2);white-space:nowrap}
+
+/* ---------- 그래서 지금 뭘 하지 ---------- */
+.act{margin-top:16px;border-top:1px solid var(--line);padding-top:2px}
+.act summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--ink);padding:11px 0;
+}
+.act summary::-webkit-details-marker{display:none}
+.act summary .pm{width:13px;font-family:var(--mono);font-size:14px;color:var(--gold);line-height:1}
+.act summary .pm::after{content:"＋"}
+.act[open] summary .pm::after{content:"−"}
+.act-n{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink3)}
+.step{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px dashed var(--line);cursor:pointer;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.step input{position:absolute;opacity:0;width:1px;height:1px}
+.step .box{
+  flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--line2);
+  border-radius:5px;position:relative;background:var(--card);transition:background .15s,border-color .15s;
+}
+.step input:checked + .box{background:var(--gold);border-color:var(--gold)}
+.step input:checked + .box::after{
+  content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;
+  border:2px solid var(--card);border-top:0;border-left:0;transform:rotate(42deg);
+}
+.step input:focus-visible + .box{outline:2px solid var(--gold);outline-offset:2px}
+.step .txt b{color:var(--ink);font-weight:700}
+.step input:checked ~ .txt{color:var(--ink3)}
+.fix{display:flex;gap:10px;padding:12px 0;border-top:1px dashed var(--line)}
+.fix:first-child{border-top:0;padding-top:2px}
+.fix .n{flex:0 0 20px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--gold);line-height:1.9}
+.fix .h{margin:0;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.fix .b{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--ink2)}
+.fix .b b{color:var(--ink)}
+.fix .eff{margin:4px 0 0;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--save);letter-spacing:-.01em}
+.fix .eff.warn{color:var(--warn)}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.jump{
+  appearance:none;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--gold);cursor:pointer;padding:2px 0;margin-top:12px;
+}
+
+@media (min-width:820px){
+  html[data-wide] .presets{margin-top:16px}
+  html[data-wide] .presets .plabel{width:auto;margin-right:2px}
+  html[data-wide] .panel.on{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px;align-items:start}
+  html[data-wide] .panel.on > .presets{grid-column:1/-1;grid-row:1}
+  html[data-wide] .panel.on > .hero{grid-column:2;grid-row:2;margin-top:0}
+  html[data-wide] .panel.on > .grid{display:contents}
+  html[data-wide] .panel.on > .grid > .card:nth-child(1){grid-column:1;grid-row:2 / span 2;position:sticky;top:64px}
+  html[data-wide] .panel.on > .grid > .card:nth-child(2){grid-column:2;grid-row:3}
+  html[data-wide] .panel.on > details.basis{grid-column:1 / -1;grid-row:4}
+  html[data-wide] #p4.on > .grid > .card:nth-child(3){grid-column:2;grid-row:4}
+  html[data-wide] #p4.on > details.basis{grid-row:5}
+  html[data-wide] .hero-foot{gap:40px}
+}
+@media (max-width:400px){
+  .bar-row{grid-template-columns:56px 1fr 76px}
+  .row{font-size:12.5px}
+}
+@media (max-width:359px){
+  .preset{font-size:12px;padding:7px 10px}
+}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  html,body{background:#fff!important;color:#000!important}
+  body{padding:0!important}
+  .wrap{max-width:none!important;padding:0!important}
+  .top .theme,.tabs,.presets,.modes,.more-btn,.rng,.jump,.seg button:not(.on){display:none!important}
+  .top{padding-top:0}
+  .panel{display:block!important;animation:none!important;break-before:page}
+  .panel:first-child{break-before:auto}
+  html[data-wide] .panel.on{display:block!important}
+  html[data-wide] .panel.on > .grid{display:block!important}
+  html[data-wide] .panel.on > .grid > .card:nth-child(1){position:static!important;top:auto!important}
+  html[data-wide] .panel.on > .hero{margin-top:10px!important}
+  .grid{display:block!important}
+  .hero,.card{box-shadow:none!important}
+  .row,.field,.note,.fix,.step{break-inside:avoid}
+  .seg button.on{background:#fff!important;border-color:#999!important;color:#000!important;box-shadow:none!important}
+  main{padding-top:0!important}
+}
+</style>
+
+  <!-- ===== 무료 계산기 모음 공용 스타일 (상단바 · 광고 슬롯 · 업그레이드 안내) ===== -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+  <style>
+    .hub-topbar{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.3}
+    .hub-topbar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hub-home{color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+    .hub-home:hover{color:#93c5fd;text-decoration:none}
+    .hub-crumb{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hub-ad{box-sizing:border-box;width:100%;max-width:728px;margin:22px auto;padding:14px 12px;border:1px dashed rgba(100,116,139,.55);border-radius:12px;background:rgba(148,163,184,.10);color:#64748b;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11.5px;line-height:1.5}
+    .hub-ad b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+    .hub-ad-wrap{padding:0 16px}
+    .hub-upgrade{box-sizing:border-box;width:100%;max-width:780px;margin:16px auto 0;padding:13px 16px;border:1px solid rgba(100,116,139,.3);border-radius:12px;background:rgba(148,163,184,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.6;color:inherit}
+    .hub-upgrade b{font-weight:700}
+    .hub-upgrade a{font-weight:700;color:#2563eb;text-decoration:underline}
+    @media (prefers-color-scheme: dark){.hub-upgrade a{color:#93c5fd}.hub-ad{color:#94a3b8}}
+    html[data-theme="dark"] .hub-upgrade a{color:#93c5fd}
+    html[data-theme="dark"] .hub-ad{color:#94a3b8}
+    @media print{.hub-topbar,.hub-ad,.hub-upgrade,.hub-ad-wrap{display:none!important}}
+  </style>
+</head>
+<body>
+
+<!-- 공용 상단바: 무료 계산기 모음으로 돌아가기 -->
+<nav class="hub-topbar" aria-label="무료 계산기 모음">
+  <div class="hub-topbar-in">
+    <a class="hub-home" href="/">← 무료 계산기 모음</a>
+    <span class="hub-crumb">실전 세금·건보료 계산기</span>
+  </div>
+</nav>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span class="mark">금취뽀</span>
+        <span>실전 계산기</span>
+        <span class="stamp-date">2026.12 요율</span>
+      </div>
+      <button class="theme" id="themeBtn" type="button" aria-label="화면 모드 바꾸기">◐</button>
+    </div>
+    <h1>세금·건보료 <em>원샷</em></h1>
+    <p class="sub">예시를 누르거나 숫자 몇 개만 넣으면 10초 안에 결론이 나옵니다. 회원가입 없이 바로 계산합니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 선택">
+    <button role="tab" id="tab1" data-tab="1" aria-selected="true" aria-controls="p1" type="button"><i>①</i><span class="t-full">퇴직 후 건보료</span><span class="t-short">건보료</span></button>
+    <button role="tab" id="tab2" data-tab="2" aria-selected="false" aria-controls="p2" type="button"><i>②</i><span class="t-full">퇴직금 세금</span><span class="t-short">퇴직금</span></button>
+    <button role="tab" id="tab3" data-tab="3" aria-selected="false" aria-controls="p3" type="button"><i>③</i><span class="t-full">월급 실수령</span><span class="t-short">실수령</span></button>
+    <button role="tab" id="tab4" data-tab="4" aria-selected="false" aria-controls="p4" type="button"><i>④</i><span class="t-full">피부양자 판정</span><span class="t-short">피부양자</span></button>
+  </nav>
+
+  <main>
+  <!-- ============================================================ ① -->
+  <section class="panel on" id="p1" role="tabpanel" aria-labelledby="tab1">
+    <div class="presets">
+      <span class="plabel">예시로 채우기</span>
+      <button class="preset" type="button" data-preset="1:0">전월세·연금 월 100만</button>
+      <button class="preset" type="button" data-preset="1:1">자가 5억·은퇴 준비</button>
+      <button class="preset" type="button" data-preset="1:2">자가 10억·이자배당 있음</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <span class="kicker">한 달 보험료 차이</span>
+        <span class="verdict" id="v1">임의계속이 유리</span>
+      </div>
+      <div class="hero-num" id="hero1"><span>79,210</span><small>원</small></div>
+      <p class="hero-line" id="line1">임의계속가입을 신청하면 한 달 <b>2만 3,690원</b> 덜 냅니다</p>
+      <p class="hero-cap" id="cap1">지역가입 221,560원 · 임의계속 142,350원</p>
+      <div class="hero-foot">
+        <div><b id="h1y">95만 원</b><span>1년 누적</span></div>
+        <div><b id="h1m">285만 원</b><span>36개월 누적</span></div>
+      </div>
+      <p class="hero-tip">아래 ‘내 조건’에서 숫자를 바꾸면 바로 다시 계산됩니다.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>내 조건 <span class="tag">숫자를 탭해 고치세요</span></h2>
+
+        <div class="field" data-field="t1.propAmt" data-kind="money" data-min="0" data-max="3000000000" data-step="5000000" data-scale="sqrt">
+          <label for="f-t1prop">
+            <span class="lbl">내 집 시세</span>
+            <span class="hint">매매가 · 전월세면 0</span>
+          </label>
+          <div class="modes" role="group" aria-label="재산 입력 기준">
+            <button type="button" data-mode="price" aria-pressed="true">시세</button>
+            <button type="button" data-mode="official" aria-pressed="false">공시가</button>
+            <button type="button" data-mode="taxbase" aria-pressed="false">과세표준</button>
+          </div>
+          <div class="inp"><input class="num" id="f-t1prop" type="text" inputmode="numeric" autocomplete="off" value="70,000"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="592" aria-label="내 집 시세">
+          <p class="amt"><span class="hangul">= 7억 원</span><span class="derived">→ 과세표준 약 2억 8,560만 원</span></p>
+        </div>
+
+        <div class="field" data-field="t1.penM" data-kind="money" data-default="2000000" data-min="0" data-max="6000000" data-step="10000" data-legacy="t1.pension" data-legacy-div="12">
+          <label for="f-t1pen">
+            <span class="lbl">월 받는 국민연금</span>
+            <span class="hint">없으면 0</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t1pen" type="text" inputmode="numeric" autocomplete="off" value="200"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="577" aria-label="월 국민연금">
+          <p class="amt"><span class="hangul">= 200만 원</span><span class="derived" data-derived="year">1년이면 2,400만 원</span></p>
+        </div>
+
+        <div class="field" data-field="t1.fin" data-kind="money" data-default="3000000" data-min="0" data-max="50000000" data-step="100000" data-scale="sqrt">
+          <label for="f-t1fin">
+            <span class="lbl">이자·배당 (연)</span>
+            <span class="hint">1년 합계 · 없으면 0</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t1fin" type="text" inputmode="numeric" autocomplete="off" value="300"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="245" aria-label="이자·배당 연 합계">
+          <p class="amt"><span class="hangul">= 300만 원</span><span class="derived" id="finDer">1,000만 원 이하면 보험료에 안 들어갑니다</span></p>
+        </div>
+
+        <div class="field" data-field="t1.prev" data-kind="money" data-default="3500000" data-min="0" data-max="10000000" data-step="10000" data-scale="sqrt">
+          <label for="f-t1prev">
+            <span class="lbl">퇴직 전 세전 월급</span>
+            <span class="hint">보너스 포함 평균</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t1prev" type="text" inputmode="numeric" autocomplete="off" value="350"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="592" aria-label="퇴직 전 월급">
+          <p class="amt"><span class="hangul">= 350만 원</span><span class="derived">임의계속가입 보험료의 기준</span></p>
+        </div>
+
+        <div class="more" id="more1">
+          <button class="more-btn" type="button" id="moreBtn1" aria-expanded="false" aria-controls="moreBody1">
+            <span class="pm">＋</span>고지서 납부기한으로 마감일 계산<span class="hint">선택</span>
+          </button>
+          <div class="more-body" id="moreBody1">
+            <div class="field date" data-field="t1.due" data-kind="date">
+              <label for="f-t1due">
+                <span class="lbl">최초 지역보험료 고지서 납부기한</span>
+                <span class="hint">모르면 비워두세요</span>
+              </label>
+              <div class="inp"><input class="num" id="f-t1due" type="date" autocomplete="off"><span class="unit"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>지역가입자로 계산 <span class="tag">2026년 요율</span></h2>
+        <div class="rows">
+          <div class="row"><span class="l">국민연금 연 환산<small id="penNote">월 200만 원 × 12</small></span><span class="v" id="r_penY">24,000,000원</span></div>
+          <div class="row"><span class="l">이자·배당<small id="finNote">1,000만 원 이하라 소득에서 빠짐</small></span><span class="v" id="r_fin">3,000,000원</span></div>
+          <div class="row"><span class="l">소득월액<small>연금 50% + 이자·배당 100%를 12로 나눔</small></span><span class="v" id="r_income">1,000,000원</span></div>
+          <div class="row sub"><span class="l">소득보험료 (×7.19%)</span><span class="v" id="r_incomePrem">71,900원</span></div>
+          <div class="row"><span class="l">재산 과세표준<small id="propNote">7억 원 × 68% × 60%</small></span><span class="v" id="r_propBase">285,600,000원</span></div>
+          <div class="row sub"><span class="l">1억 원 공제 후 → 등급 점수</span><span class="v" id="r_propAfter">185,600,000원 · 586점</span></div>
+          <div class="row sub"><span class="l">재산 보험료 (점수 × 211.5원)</span><span class="v" id="r_propPrem">123,939원</span></div>
+          <div class="row sum"><span class="l">건강보험료</span><span class="v" id="r_health">195,830원</span></div>
+          <div class="row sub"><span class="l">장기요양보험료</span><span class="v" id="r_ltc">25,730원</span></div>
+          <div class="row sum"><span class="l">월 합계</span><span class="v" id="r_total">221,560원</span></div>
+        </div>
+
+        <div class="chart">
+          <div class="chart-cap"><span>월 보험료</span><span id="s1_scale">최대 221,560원</span></div>
+          <div class="bar-row"><span>지역가입</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill warn" id="bar1a" x="0" y="0" width="100.0" height="10"></rect></svg><b id="bar1aV">221,560</b></div>
+          <div class="bar-row"><span>임의계속</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill save" id="bar1b" x="0" y="0" width="64.2" height="10"></rect></svg><b id="bar1bV">142,350</b></div>
+        </div>
+
+        <h2 style="margin-top:18px">임의계속가입으로 계산 <span class="tag">전액 본인 → 50% 경감</span></h2>
+        <div class="rows">
+          <div class="row"><span class="l">퇴직 전 월급<small>최근 12개월 평균 보수월액</small></span><span class="v" id="r_prev">3,500,000원</span></div>
+          <div class="row sub"><span class="l">건강보험료 (×7.19%의 50%)</span><span class="v" id="r_contHealth">125,820원</span></div>
+          <div class="row sub"><span class="l">장기요양보험료</span><span class="v" id="r_contLtc">16,530원</span></div>
+          <div class="row sum"><span class="l">월 합계</span><span class="v" id="r_contTotal">142,350원</span></div>
+        </div>
+
+        <div class="note" id="n1">
+          <b>임의계속가입</b>은 퇴직 전 18개월 중 직장가입 기간이 통산 1년 이상이어야 하고, 지역보험료 고지서의 <b>납부기한에서 2개월</b>이 지나면 신청할 수 없습니다. 최대 36개월(퇴직 다음 날부터) 유지됩니다.
+        </div>
+        <div class="note bad" id="deadlineNote" hidden></div>
+
+        <details class="act" id="act1">
+          <summary><span class="pm"></span>그래서 지금 뭘 해야 하나<span class="act-n" id="act1n">0/5</span></summary>
+          <label class="step"><input type="checkbox" data-todo="a1.1"><span class="box"></span><span class="txt"><b>첫 지역보험료 고지서의 납부기한</b>을 먼저 확인하세요. 임의계속가입은 그 납부기한에서 2개월이 지나기 전까지만 신청할 수 있습니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a1.2"><span class="box"></span><span class="txt"><b>퇴직 전 18개월 중 직장가입 기간이 통산 1년(365일)</b> 이상인지 확인하세요. 개인사업장 대표자 기간은 빠집니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a1.3"><span class="box"></span><span class="txt"><b>신청서는 임의계속(가입·탈퇴) 신청서</b>(시행규칙 별지 제39호서식)입니다. The건강보험 앱 민원여기요 &gt; 신청·납부, 홈페이지 민원여기요 &gt; 개인민원 &gt; 자격조회, 지사 방문·팩스·우편, 1577-1000으로 냅니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a1.4"><span class="box"></span><span class="txt"><b>처음 고지된 임의계속 보험료를 납부기한까지</b> 내야 유지됩니다. 2개월 넘게 밀리면 자격이 상실됩니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a1.5"><span class="box"></span><span class="txt"><b>36개월이 끝나기 전</b>에 다시 계산하세요. 임의계속가입자도 배우자·자녀를 피부양자로 올릴 수 있습니다.</span></label>
+        </details>
+      </div>
+    </div>
+
+    <details class="basis">
+      <summary><span class="pm">＋</span>계산 근거와 한계</summary>
+      <div class="btxt">
+        <b>재산 환산</b> 내 집 시세 × 68%(공시가격 수준) × 60%(공정시장가액비율)로 재산세 과세표준을 추정했습니다. 실제 고지서의 과세표준과 다를 수 있으니, 고지서가 있다면 ‘과세표준’을 직접 넣는 쪽이 정확합니다.
+      </div>
+      <div class="btxt">
+        <b>적용 기준</b> 2026년 건강보험료율 7.19%·장기요양 0.9448%(건강보험료의 13.14%)·재산 부과점수당 211.5원. 재산은 재산세 과세표준에서 1억원을 빼고 시행령 별표4의 60등급 점수로 환산합니다. 이자·배당은 합계 1,000만원 이하이면 소득에서 빼고, 연금·근로소득은 50%, 사업·기타소득은 전액 반영합니다. 소득월액 28만원 이하면 하한 20,160원, 상한 4,591,740원. 전월세 보증금(30% 환산)·주택대출 공제·경감은 반영하지 않았습니다.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ ② -->
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="tab2">
+    <div class="presets">
+      <span class="plabel">예시로 채우기</span>
+      <button class="preset" type="button" data-preset="2:0">1억·10년</button>
+      <button class="preset" type="button" data-preset="2:1">1.5억·15년</button>
+      <button class="preset" type="button" data-preset="2:2">3억·25년</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <span class="kicker">연금으로 나눠 받을 때</span>
+        <span class="verdict" id="v2">절세</span>
+      </div>
+      <div class="hero-num" id="hero2"><span>1,993,750</span><small>원</small></div>
+      <p class="hero-line" id="line2">연금으로 받으면 세금이 <b>199만 3,750원</b> 줄어요</p>
+      <p class="hero-cap" id="cap2">일시금 5,981,250원 → 연금 3,987,500원</p>
+      <div class="hero-foot">
+        <div><b id="h2a">33.3%</b><span>세금 감소</span></div>
+        <div><b id="h2b">1,000만 원</b><span>연 수령액(15년)</span></div>
+      </div>
+      <p class="hero-tip">아래 ‘내 조건’에서 숫자를 바꾸면 바로 다시 계산됩니다.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>내 조건 <span class="tag">숫자를 탭해 고치세요</span></h2>
+
+        <div class="field" data-field="t2.sev" data-kind="money" data-default="150000000" data-min="0" data-max="1000000000" data-step="1000000" data-scale="sqrt">
+          <label for="f-t2sev">
+            <span class="lbl">퇴직금 총액</span>
+            <span class="hint">세전</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t2sev" type="text" inputmode="numeric" autocomplete="off" value="15,000"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="387" aria-label="퇴직금 총액">
+          <p class="amt"><span class="hangul">= 1억 5,000만 원</span><span class="derived">회사에서 받는 세전 금액</span></p>
+        </div>
+
+        <div class="field" data-field="t2.years" data-kind="count" data-default="15" data-min="1" data-max="40" data-step="1">
+          <label for="f-t2years">
+            <span class="lbl">근속연수</span>
+            <span class="hint">입사부터 퇴직까지</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t2years" type="text" inputmode="numeric" autocomplete="off" value="15"><span class="unit">년</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="375" aria-label="근속연수">
+        </div>
+
+        <div class="field" data-field="t2.span" data-kind="seg" data-default="15">
+          <label>
+            <span class="lbl">연금으로 받을 기간</span>
+            <span class="hint">길수록 세금이 적어요</span>
+          </label>
+          <div class="seg" role="group" aria-label="연금 수령 기간">
+            <button type="button" data-v="10">10년</button>
+            <button type="button" data-v="15">15년</button>
+            <button type="button" data-v="20">20년</button>
+            <button type="button" data-v="25">25년</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>일시금으로 받으면 <span class="tag">퇴직소득세</span></h2>
+        <div class="rows">
+          <div class="row"><span class="l">퇴직금</span><span class="v" id="t2_sev">150,000,000원</span></div>
+          <div class="row sub"><span class="l">− 근속연수공제</span><span class="v" id="t2_yd">27,500,000원</span></div>
+          <div class="row sub"><span class="l">÷ 근속연수 × 12 = 환산급여</span><span class="v" id="t2_conv">98,000,000원</span></div>
+          <div class="row sub"><span class="l">− 환산급여공제</span><span class="v" id="t2_cd">60,600,000원</span></div>
+          <div class="row sub"><span class="l">= 과세표준</span><span class="v" id="t2_base">37,400,000원</span></div>
+          <div class="row"><span class="l">퇴직소득세</span><span class="v" id="t2_tax">5,437,500원</span></div>
+          <div class="row sub"><span class="l">지방소득세 (10%)</span><span class="v" id="t2_local">543,750원</span></div>
+          <div class="row sum"><span class="l">일시금 총 세금</span><span class="v" id="t2_total">5,981,250원</span></div>
+        </div>
+
+        <div class="chart">
+          <div class="chart-cap"><span>총 세금</span><span id="t2_scale">최대 5,981,250원</span></div>
+          <div class="bar-row"><span>일시금</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill warn" id="bar2a" x="0" y="0" width="100.0" height="10"></rect></svg><b id="bar2aV">5,981,250</b></div>
+          <div class="bar-row"><span>연금</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill save" id="bar2b" x="0" y="0" width="66.7" height="10"></rect></svg><b id="bar2bV">3,987,500</b></div>
+        </div>
+
+        <h2 style="margin-top:18px">연금으로 받으면 <span class="tag">퇴직소득세의 70·60·50%</span></h2>
+        <div class="rows">
+          <div class="row"><span class="l">세부담률 <small>퇴직소득세 ÷ 퇴직금</small></span><span class="v" id="t2_ratio">3.62%</span></div>
+          <div class="row"><span class="l">연 수령액 <small>한도 내 균등 수령 가정</small></span><span class="v" id="t2_perYear">10,000,000원</span></div>
+          <div class="row sub"><span class="l">1~10년차 · 30% 감면</span><span class="v" id="t2_g1">2,791,250원</span></div>
+          <div class="row sub"><span class="l">11~20년차 · 40% 감면</span><span class="v" id="t2_g2">1,196,250원</span></div>
+          <div class="row sub"><span class="l">21년차~ · 50% 감면</span><span class="v" id="t2_g3">—</span></div>
+          <div class="row sum"><span class="l">연금 총 세금 <small style="font-weight:400">지방소득세 포함</small></span><span class="v" id="t2_pTotal">3,987,500원</span></div>
+          <div class="row sum pos"><span class="l">일시금 대비 절세</span><span class="v" id="t2_save">1,993,750원</span></div>
+        </div>
+
+        <div class="note" id="n2">
+          <b>연금수령한도</b>는 해마다 <span class="due">잔액 ÷ (11 − 연차) × 120%</span>입니다. 한도를 넘겨 찾으면 그 금액은 연금외수령으로 보고 감면 없이 전액 과세됩니다. 10년 균등 수령이면 1년차 인출액이 잔액의 10%로 한도(12%) 안에 들어옵니다.
+        </div>
+        <div class="note bad" id="t2_note" hidden></div>
+        <div class="note" style="margin-top:10px">
+          연금으로 받으려면 <b>55세 이후</b>에 <b>IRP</b> 등 연금계좌로 옮겨 연금수령을 신청해야 합니다. 회사에서 세금을 떼고 퇴직금을 받았다면 받은 날부터 <b>60일 안</b>에 IRP에 넣고 퇴직소득세 환급을 신청할 수 있습니다.
+        </div>
+        <button class="jump" type="button" id="toDepend">이 퇴직금을 ④ 피부양자 판정에 넣기 →</button>
+
+        <details class="act" id="act2">
+          <summary><span class="pm"></span>그래서 지금 뭘 해야 하나<span class="act-n" id="act2n">0/5</span></summary>
+          <label class="step"><input type="checkbox" data-todo="a2.1"><span class="box"></span><span class="txt"><b>일시금으로 받았다면 받은 날부터 60일</b> 안에 IRP에 넣으세요. 그 안에 넣어야 퇴직소득세를 돌려받고 과세가 미뤄집니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a2.2"><span class="box"></span><span class="txt"><b>퇴직소득 원천징수영수증</b>을 챙기세요. 회사가 떼간 퇴직소득세·지방소득세가 적혀 있습니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a2.3"><span class="box"></span><span class="txt"><b>IRP를 만든 금융기관에 퇴직소득세 과오납금 환급</b>을 신청하세요. 입금이 확인되면 기관이 국세청에 환급을 신청합니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a2.4"><span class="box"></span><span class="txt"><b>55세 이후</b>에 연금수령을 신청하세요. 그 전에 찾으면 연금 외 수령으로 보아 기타소득으로 과세됩니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a2.5"><span class="box"></span><span class="txt"><b>해마다 연금수령한도</b>(잔액 ÷ (11 − 연차) × 120%)를 확인하세요. 넘겨 찾으면 감면 없이 전액 과세됩니다.</span></label>
+        </details>
+      </div>
+    </div>
+
+    <details class="basis">
+      <summary><span class="pm">＋</span>계산 근거와 한계</summary>
+      <div class="btxt">
+        <b>적용 기준</b> 근속연수공제(5년 이하 100만×연, 5~10년 500만+200만×, 10~20년 1,500만+250만×, 20년 초과 4,000만+300만×)와 환산급여공제(800만 이하 전액, 7,000만 이하 60%, 1억 이하 55%, 3억 이하 45%, 초과 35%)를 소득세법 제48조대로 적용하고 기본세율(6~45%)로 계산했습니다. 연금 감면은 소득세법 제129조 — 실제 수령 1~10년차 70%, 11~20년차 60%, 21년차부터 50%(2026년 수령분부터)를 냅니다. 운용수익 0%, 지방소득세 10% 포함.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ ③ -->
+  <section class="panel" id="p3" role="tabpanel" aria-labelledby="tab3">
+    <div class="presets">
+      <span class="plabel">예시로 채우기</span>
+      <button class="preset" type="button" data-preset="3:0">연봉 4,000만</button>
+      <button class="preset" type="button" data-preset="3:1">연봉 6,000만</button>
+      <button class="preset" type="button" data-preset="3:2">연봉 1억</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <span class="kicker">2027년 월 실수령</span>
+        <span class="verdict cost" id="v3">9,370원 줄어요</span>
+      </div>
+      <div class="hero-num" id="hero3"><span>3,523,777</span><small>원</small></div>
+      <p class="hero-line" id="line3">2027년에는 지금보다 매달 <b>9,370원</b> 덜 받습니다</p>
+      <p class="hero-cap" id="cap3">2026년 3,533,147원 → 2027년 3,523,777원</p>
+      <div class="hero-foot">
+        <div><b id="h3a">−9,370원</b><span>월 차이</span></div>
+        <div><b id="h3b">−11만 원</b><span>연 차이</span></div>
+      </div>
+      <p class="hero-tip">아래 ‘내 조건’에서 숫자를 바꾸면 바로 다시 계산됩니다.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>내 조건 <span class="tag">숫자를 탭해 고치세요</span></h2>
+
+        <div class="field" data-field="t3.salary" data-kind="money" data-default="50000000" data-min="0" data-max="200000000" data-step="1000000" data-scale="sqrt">
+          <label for="f-t3sal">
+            <span class="lbl">연봉</span>
+            <span class="hint">세전 · 식대 포함</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t3sal" type="text" inputmode="numeric" autocomplete="off" value="5,000"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="500" aria-label="연봉">
+          <p class="amt"><span class="hangul">= 5,000만 원</span><span class="derived">한 달 세전 416만 6,667원</span></p>
+        </div>
+
+        <div class="field" data-field="t3.meal" data-kind="money" data-default="200000" data-min="0" data-max="200000" data-step="10000">
+          <label for="f-t3meal">
+            <span class="lbl">비과세 식대 (월)</span>
+            <span class="hint">한도 20만원 · 초과분 과세</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t3meal" type="text" inputmode="numeric" autocomplete="off" value="20"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="500" aria-label="월 비과세 식대">
+          <p class="amt"><span class="hangul">= 20만 원</span><span class="derived">세금 안 떼는 급여 항목</span></p>
+        </div>
+
+        <div class="field" data-field="t3.deps" data-kind="count" data-default="1" data-min="1" data-max="8" data-step="1">
+          <label for="f-t3deps">
+            <span class="lbl">부양가족 수</span>
+            <span class="hint">본인 포함</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t3deps" type="text" inputmode="numeric" autocomplete="off" value="1"><span class="unit">명</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="부양가족 수">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>월 공제 내역 <span class="tag">근로자 부담분</span></h2>
+        <table class="tbl">
+          <thead>
+            <tr><th>항목</th><th>2026</th><th>2027</th><th>차이</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>국민연금</td><td id="c26_np">188,410</td><td id="c27_np">198,330</td><td id="cd_np" class="up">+9,920</td></tr>
+            <tr><td>건강보험</td><td id="c26_hi">142,600</td><td id="c27_hi">142,600</td><td id="cd_hi" class="mute">—</td></tr>
+            <tr><td>장기요양</td><td id="c26_lt">18,730</td><td id="c27_lt">19,820</td><td id="cd_lt" class="up">+1,090</td></tr>
+            <tr><td>고용보험</td><td id="c26_em">35,700</td><td id="c27_em">35,700</td><td id="cd_em" class="mute">—</td></tr>
+            <tr><td>소득세</td><td id="c26_it">225,530</td><td id="c27_it">224,040</td><td id="cd_it" class="down">−1,490</td></tr>
+            <tr><td>지방소득세</td><td id="c26_ltx">22,550</td><td id="c27_ltx">22,400</td><td id="cd_ltx" class="down">−150</td></tr>
+            <tr class="total"><td>공제 합계</td><td id="c26_sum">633,520</td><td id="c27_sum">642,890</td><td id="cd_sum" class="up">+9,370</td></tr>
+            <tr class="total"><td>월 실수령</td><td id="c26_net">3,533,147</td><td id="c27_net">3,523,777</td><td id="cd_net" class="up">−9,370</td></tr>
+          </tbody>
+        </table>
+
+        <div class="chart" style="margin-top:16px">
+          <div class="chart-cap"><span>월급에서 빠지는 것</span><span id="t3_scale">월급 4,166,667원 기준</span></div>
+          <div class="bar-row"><span>4대보험</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill gold" id="bar3a" x="0" y="0" width="9.5" height="10"></rect></svg><b id="bar3aV">396,450</b></div>
+          <div class="bar-row"><span>세금</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill warn" id="bar3b" x="0" y="0" width="5.9" height="10"></rect></svg><b id="bar3bV">246,440</b></div>
+          <div class="bar-row"><span>실수령</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" x="0" y="0" width="100" height="10"></rect><rect class="bar-fill save" id="bar3c" x="0" y="0" width="84.6" height="10"></rect></svg><b id="bar3cV">3,523,777</b></div>
+        </div>
+
+        <div class="note" id="n3">
+          <b>2027년에 달라지는 것</b>은 두 가지입니다. 국민연금 보험료율 <span class="due">9.5% → 10%</span>(근로자 5%), 장기요양보험료율 <span class="due">0.9448% → 0.9994%</span>(2026년 10월 30일 장기요양위원회 의결). 건강보험료율은 7.19%로 동결됐습니다. 세율표는 2026년과 같습니다. 국민연금 기준소득월액 상·하한은 2027년 7월에 다시 고시되므로 2026년 값(659만·41만원)을 그대로 썼습니다.
+        </div>
+      </div>
+    </div>
+
+    <details class="basis">
+      <summary><span class="pm">＋</span>계산 근거와 한계</summary>
+      <div class="btxt">
+        <b>적용 기준</b> 근로자 부담분만 계산했습니다. 국민연금 4.75%(2026)·5%(2027)로 기준소득월액 상한 659만원·하한 41만원, 건강보험 3.595%, 장기요양은 건강보험료 × 0.9448%/7.19%(2026)와 × 0.9994%/7.19%(2027), 고용보험 0.9%. 소득세는 연말정산 기준으로 근로소득공제·기본공제(1인 150만원)·연금보험료공제·표준세액공제 13만원·근로소득세액공제(한도 74/66/50/20만원)를 반영하고 12로 나눈 추정치입니다. 부양가족은 모두 기본공제 대상(연 150만원)으로 보았고, 보험료·의료비·교육비 공제와 자녀세액공제는 넣지 않았습니다. 원천징수 간이세액표와는 차이가 날 수 있습니다.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ ④ -->
+  <section class="panel" id="p4" role="tabpanel" aria-labelledby="tab4">
+    <div class="presets">
+      <span class="plabel">예시로 채우기</span>
+      <button class="preset" type="button" data-preset="4:0">아슬아슬 유지 1,800만</button>
+      <button class="preset" type="button" data-preset="4:1">이자배당 탓에 탈락 2,300만</button>
+      <button class="preset" type="button" data-preset="4:2">재산 9억 초과(시세 23억)</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <span class="kicker" id="k4">2,000만 원 벽까지 여유</span>
+        <span class="verdict" id="v4">피부양자 유지</span>
+      </div>
+      <div class="hero-num" id="hero4"><span>2,000,000</span><small>원</small></div>
+      <p class="hero-line" id="line4">합산 소득 <b>1,800만 원</b> · 200만 원 여유</p>
+      <p class="hero-cap" id="cap4">기준 2,000만 원 · 지금은 보험료 0원</p>
+      <div class="hero-foot">
+        <div><b id="h4a">1,800만 원</b><span>합산 소득</span></div>
+        <div><b id="h4b">12만 원</b><span>탈락 시 월 건보료</span></div>
+      </div>
+      <p class="hero-tip">①번 탭 숫자를 그대로 끌어옵니다. 여기서 고쳐도 ①번과 함께 바뀝니다.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>내 조건 <span class="tag">①번 탭과 연결</span></h2>
+
+        <div class="field" data-link="t1.penM" data-max="6000000" data-step="10000" data-scale="sqrt">
+          <label for="f-t4pen">
+            <span class="lbl">월 국민연금</span>
+            <span class="hint">공적연금은 전액 반영</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4pen" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="월 국민연금">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived" data-derived="year"></span></p>
+        </div>
+
+        <div class="field" data-link="t1.fin" data-max="50000000" data-step="100000" data-scale="sqrt">
+          <label for="f-t4fin">
+            <span class="lbl">이자·배당 (연)</span>
+            <span class="hint">1,000만 원 넘으면 전액</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4fin" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="이자·배당 연 합계">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived" data-der="cliff"></span></p>
+        </div>
+
+        <div class="field" data-field="t4.irp" data-kind="money" data-default="0" data-min="0" data-max="100000000" data-step="100000" data-scale="sqrt">
+          <label for="f-t4irp">
+            <span class="lbl">연 사적연금 인출</span>
+            <span class="hint">IRP·연금저축</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4irp" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="연 사적연금 인출액">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived" data-derived="month"></span></p>
+        </div>
+
+        <div class="field" data-field="t4.biz" data-kind="money" data-default="0" data-min="0" data-max="100000000" data-step="100000" data-scale="sqrt">
+          <label for="f-t4biz">
+            <span class="lbl">사업소득 (연)</span>
+            <span class="hint">필요경비 뺀 금액</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4biz" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="연 사업소득">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived"></span></p>
+        </div>
+
+        <div class="field" data-field="t4.bizreg" data-kind="seg" data-default="0">
+          <label>
+            <span class="lbl">사업자등록</span>
+            <span class="hint">등록 있으면 1원도 안 됨</span>
+          </label>
+          <div class="seg two" role="group" aria-label="사업자등록 여부">
+            <button type="button" data-v="0">등록 없음</button>
+            <button type="button" data-v="1">등록 있음</button>
+          </div>
+        </div>
+
+        <div class="field" data-field="t4.etc" data-kind="money" data-default="0" data-min="0" data-max="100000000" data-step="100000" data-scale="sqrt">
+          <label for="f-t4etc">
+            <span class="lbl">근로·기타소득 (연)</span>
+            <span class="hint">공제 전 금액</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4etc" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="연 근로·기타소득">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived"></span></p>
+        </div>
+
+        <div class="field" data-proplink>
+          <label for="f-t4prop">
+            <span class="lbl">재산</span>
+            <span class="hint">①번 탭과 연결 · 전월세면 0</span>
+          </label>
+          <div class="inp"><input class="num" id="f-t4prop" type="text" inputmode="numeric" autocomplete="off" value="0"><span class="unit">만원</span></div>
+          <input class="rng" type="range" min="0" max="1000" value="0" aria-label="재산 금액">
+          <p class="amt"><span class="hangul">= 0원</span><span class="derived" id="t4propDer"></span></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>피부양자 판정 <span class="tag" id="d4tag">현행 공단 기준</span></h2>
+        <div class="modes" id="dm4" role="group" aria-label="사적연금 반영 기준">
+          <button type="button" data-dm="now" aria-pressed="true">현행: 사적연금 제외</button>
+          <button type="button" data-dm="irp" aria-pressed="false">가정: 사적연금 합산</button>
+        </div>
+
+        <div class="wall">
+          <div class="wall-head"><span>연 합산 소득</span><b id="w4amt">1,800만 원</b></div>
+          <div class="wall-track">
+            <div class="wall-fill" id="w4fill" style="width:40%"></div>
+            <div class="wall-wall" id="w4mark" style="left:76.9%"><span id="w4wall">2,000만</span></div>
+          </div>
+        </div>
+
+        <div class="rows">
+          <div class="row"><span class="l">국민연금 연 환산<small id="d4_penN">월 100만 원 × 12 · 전액 반영</small></span><span class="v" id="d4_pen">12,000,000원</span></div>
+          <div class="row"><span class="l">이자·배당<small id="d4_finN">1,000만 원 이하 → 합산 0원</small></span><span class="v" id="d4_fin">0원</span></div>
+          <div class="row"><span class="l">사적연금 인출<small id="d4_irpN">현행 판정에서는 빠짐</small></span><span class="v" id="d4_irp">0원</span></div>
+          <div class="row"><span class="l">사업소득<small id="d4_bizN">사업자등록 없음</small></span><span class="v" id="d4_biz">0원</span></div>
+          <div class="row"><span class="l">근로·기타소득<small id="d4_etcN">공제 전 금액</small></span><span class="v" id="d4_etc">0원</span></div>
+          <div class="row sum"><span class="l">합산 소득</span><span class="v" id="d4_sum">12,000,000원</span></div>
+          <div class="row"><span class="l">재산 과세표준<small id="d4_propN">시세 × 68% × 60%</small></span><span class="v" id="d4_prop">0원</span></div>
+          <div class="row sub"><span class="l">재산 구간</span><span class="v" id="d4_band">5.4억 이하</span></div>
+          <div class="row sub"><span class="l">소득 한도</span><span class="v" id="d4_wall">연 2,000만 원</span></div>
+          <div class="row sum pos" id="d4_marginRow"><span class="l" id="d4_ml">남은 여유</span><span class="v" id="d4_margin">8,000,000원</span></div>
+        </div>
+
+        <div class="note" id="d4_note"></div>
+
+        <h2 style="margin-top:18px">탈락하면 매달 <span class="tag">지역가입자 전환</span></h2>
+        <div class="rows">
+          <div class="row"><span class="l">소득 보험료<small id="d4_incN">연금 50% + 이자·배당 + 사업·기타</small></span><span class="v" id="d4_incPrem">0원</span></div>
+          <div class="row"><span class="l">재산 보험료<small id="d4_propPN">과세표준에서 1억 원 공제</small></span><span class="v" id="d4_propPrem">0원</span></div>
+          <div class="row sub"><span class="l">장기요양보험료</span><span class="v" id="d4_ltc">0원</span></div>
+          <div class="row sum"><span class="l">월 합계</span><span class="v" id="d4_reg">0원</span></div>
+        </div>
+        <p class="hero-tip" style="margin-top:10px">본인 소유 재산·본인 세대 기준 추정치입니다. 임의계속가입이 가능하면 ①번 탭에서 두 금액을 비교하세요.</p>
+
+        <details class="act" id="act4">
+          <summary><span class="pm"></span>그래서 지금 뭘 해야 하나<span class="act-n" id="act4n">0/6</span></summary>
+          <label class="step"><input type="checkbox" data-todo="a4.1"><span class="box"></span><span class="txt"><b>상실·자격 변동 통지부터 확인</b>하세요. 공단은 요건을 충족하지 않는다고 확인한 날의 다음 날 자격을 상실 처리하고, 지역가입자로 자동 전환됩니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a4.2"><span class="box"></span><span class="txt"><b>첫 지역보험료 고지서의 납부기한</b>을 적어 두세요. 임의계속가입 신청 기한(납부기한에서 2개월)이 여기서 시작됩니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a4.3"><span class="box"></span><span class="txt"><b>직장가입 이력이 있으면 임의계속가입</b>을 검토하세요. 퇴직 전 18개월 중 직장가입 1년 이상이면 최대 36개월 유지되고, ①번 탭에서 금액을 비교할 수 있습니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a4.4"><span class="box"></span><span class="txt"><b>기혼자라면 배우자도 같이</b> 봐야 합니다. 부부 모두 소득·재산 요건을 채워야 해서 한 사람이 넘기면 둘 다 탈락합니다.</span></label>
+          <label class="step"><input type="checkbox" data-todo="a4.5"><span class="box"></span><span class="txt"><b>사업자등록이 있다면 정리 여부를 확인</b>하세요. 등록이 있으면 사업소득이 1원만 있어도 소득요건을 못 채웁니다(등록이 없을 때만 연 500만 원까지 인정).</span></label>
+          <label class="step"><input type="checkbox" data-todo="a4.6"><span class="box"></span><span class="txt"><b>소득이 줄면 재취득 신고</b>를 하세요. 자격 변동일부터 90일 안에 신고하면 사유가 생긴 날로 소급해 피부양자가 됩니다.</span></label>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>탈락을 막는 액션 <span class="tag">숫자로 본 효과</span></h2>
+        <div id="d4_fixes"></div>
+        <div class="note" id="d4_fixNote" hidden></div>
+        <div class="note" id="d4_fixTip">
+          액션은 소득을 줄이는 효과가 큰 순서입니다. 재산이 9억 원을 넘으면 소득을 줄여도 바뀌지 않으니, 재산 구성과 1세대 1주택 공정시장가액비율(43~45%) 적용 여부부터 확인하세요.
+        </div>
+      </div>
+    </div>
+
+    <details class="basis">
+      <summary><span class="pm">＋</span>판정 기준과 한계</summary>
+      <div class="btxt">
+        <b>소득요건</b> 국민건강보험법 시행규칙 별표 1의2 제1호 — 이자·배당·사업·근로·연금·기타소득을 합쳐 연 2,000만 원 이하이면서 사업소득이 없어야 합니다. 사업자등록이 없으면 사업소득 500만 원까지는 없는 것으로 보지만, 주택임대소득은 이 예외에서 빠집니다. 기혼자는 부부 모두 이 요건을 채워야 합니다.
+      </div>
+      <div class="btxt">
+        <b>이자·배당 1,000만 원 절벽</b> 시행규칙 제44조 제1항 단서 — 이자·배당 합계가 1,000만 원 이하이면 아예 합산하지 않고, 1원이라도 넘으면 <b>전액</b>이 합산됩니다. 초과분만 더하는 게 아닙니다. 이자 1만 원 차이로 월 보험료가 수만 원씩 갈립니다.
+      </div>
+      <div class="btxt">
+        <b>연금</b> 국민연금 같은 공적연금은 받은 금액 <b>전액</b>이 판정에 들어갑니다. ‘연금 50%’는 지역보험료를 매길 때의 규칙이지 피부양자 판정 규칙이 아닙니다. 연금저축·IRP 같은 사적연금은 2026년 12월 현재 공단이 판정에서 빼고 있지만, 법 조문(시행령 제41조 제1항 제5호)은 연금소득 전체를 포함하도록 되어 있어 바뀔 수 있습니다. 2026년 11월 공단이 사적연금 등 분리과세 소득에 보험료를 매기는 방안을 국회에 보고했고, 보건복지부는 아직 결정된 바 없다고 밝혔습니다.
+      </div>
+      <div class="btxt">
+        <b>재산요건</b> 재산세 과세표준 합계가 5.4억 원 이하이거나, 5.4억 원 초과 9억 원 이하이면서 소득이 연 1,000만 원 이하여야 합니다. 9억 원을 넘으면 소득과 상관없이 탈락입니다. 재산은 공시가격이 아니라 재산세 과세표준이고, 여기서는 ①번 탭과 같은 방식(시세 × 68% × 60%)으로 추정했습니다. 1세대 1주택은 공정시장가액비율이 43~45%라 과세표준이 더 낮을 수 있습니다.
+      </div>
+      <div class="btxt">
+        <b>탈락 시 보험료</b> 지역가입자 소득월액은 연금·근로 50%, 이자·배당·사업·기타 100%로 잡고, 1,000만 원 이하 이자·배당은 빼며, 재산은 과세표준에서 1억 원을 뺀 점수로 매깁니다(2026년 7.19%·점수당 211.5원). ‘근로·기타’ 칸은 전액 반영해 보수적으로 계산했습니다(근로소득만이면 50%라 실제가 더 적습니다). 본인이 세대주가 되어 본인 소유 재산으로 부과된다고 가정했고, 부양요건(관계·동거)과 형제자매 기준(1.8억 원)은 판정하지 않습니다.
+      </div>
+      <div class="btxt">
+        <b>확인처</b> 국민건강보험공단 1577-1000 · The건강보험. 실제 판정은 공단이 국세청 소득자료와 지방세 과세표준으로 하므로, 이 화면은 신고 전 점검용입니다.
+      </div>
+    </details>
+  </section>
+  </main>
+
+
+<!-- ============================================================
+  [광고 슬롯: 하단 배너]  data-ad-slot="footer-banner"
+  · Google AdSense: 승인 후 이 div 안에 아래 형식의 코드를 붙여넣으세요.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  · Kakao AdFit: 매체 등록 후 아래 형식의 코드를 붙여넣으세요.
+      <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XXXXXXXX" data-ad-width="320" data-ad-height="100"></ins>
+      <script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script>
+  · 광고 코드를 넣기 전까지는 아래 점선 자리 표시를 그대로 두면 됩니다. (숨기려면 이 블록 전체를 삭제)
+============================================================ -->
+<div class="hub-ad" data-ad-slot="footer-banner" role="complementary" aria-label="광고 영역">
+  <b>광고 영역</b>
+  Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
+</div>
+
+<aside class="hub-upgrade">
+  <b>더 정밀한 실전 도구가 필요하다면</b> — 이 페이지는 무료 공개용 계산기입니다. 정밀 가이드·문서 패키지 등 유료 실전 도구는 크몽 스토어 ‘금취뽀’(<a href="https://kmong.com/@금취뽀" target="_blank" rel="noopener noreferrer">kmong.com/@금취뽀</a>)에서 확인할 수 있습니다.
+</aside>
+
+  <footer class="foot">
+    <p class="disc">※ 본 계산기는 최신 공개 요율 기반 참고용 추정치이며, 실제 결정액은 홈택스·국민건강보험공단 기준입니다.</p>
+    <p style="margin-top:10px">
+      요율 확인: <a href="https://www.nhis.or.kr/nhis/etc/20251204_banner_pop01.do" target="_blank" rel="noopener">국민건강보험공단 2026년 보험료율</a> ·
+      <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7675&mi=2227" target="_blank" rel="noopener">국세청 세율</a> ·
+      <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>
+    </p>
+    <p style="margin-top:8px">금취뽀 · 2026년 12월 요율 기준 · 무설치 오프라인 HTML · 무료 공개용</p>
+  </footer>
+</div>
+
+<script>
+//<<CORE>>
+const RATES = {
+  y2026: {nhi: 0.0719, ltc: 0.009448 / 0.0719, np: 0.0475, emp: 0.009, point: 211.5},
+  y2027: {nhi: 0.0719, ltc: 0.009994 / 0.0719, np: 0.05,    emp: 0.009, point: 211.5}
+};
+const FLOOR_PREM = 20160, CEIL_PREM = 4591740;
+const PROP_UPPER = [450,900,1350,1800,2250,2700,3150,3600,4050,4500,5020,5590,6220,6930,7710,8590,9570,10700,11900,13300,14800,16400,18300,20400,22700,25300,28100,31300,34900,38800,43200,48100,53600,59700,66500,74000,82400,91800,103000,114000,127000,142000,158000,176000,196000,218000,242000,270000,300000,330000,363000,399300,439230,483153,531468,584615,643077,707385,778124,Infinity];
+const PROP_SCORE = [22,44,66,97,122,146,171,195,219,244,268,294,320,344,365,386,412,439,465,490,516,535,559,586,611,637,659,681,706,731,757,785,812,841,881,921,961,1001,1041,1091,1141,1191,1241,1291,1341,1391,1451,1511,1571,1641,1711,1781,1851,1921,1991,2061,2131,2201,2271,2341];
+const BRACKETS = [[14000000,0.06,0],[50000000,0.15,1260000],[88000000,0.24,5760000],[150000000,0.35,15440000],[300000000,0.38,19940000],[500000000,0.40,25940000],[1000000000,0.42,35940000],[Infinity,0.45,65940000]];
+
+const floor10 = n => Math.floor(n / 10 + 1e-6) * 10;
+
+function propScore(taxableWon){
+  if (taxableWon <= 0) return 0;
+  const man = taxableWon / 10000;
+  for (let i = 0; i < PROP_UPPER.length; i++) if (man <= PROP_UPPER[i]) return PROP_SCORE[i];
+  return 2341;
+}
+
+function calcRegional(inp, key){
+  const r = RATES[key];
+  const fin = (inp.fin > 10000000) ? inp.fin : 0;
+  const extra = inp.extra || 0;
+  const incomeYear = inp.pension * 0.5 + fin + extra;
+  const incomeMonth = incomeYear / 12;
+  const incomePrem = incomeMonth <= 280000 ? FLOOR_PREM : floor10(incomeMonth * r.nhi);
+  const propAfter = Math.max(0, inp.property - 100000000);
+  const score = propScore(propAfter);
+  const propPrem = Math.floor(score * r.point);
+  let health = incomePrem + propPrem;
+  health = Math.min(CEIL_PREM, Math.max(FLOOR_PREM, health));
+  health = floor10(health);
+  const ltc = floor10(health * r.ltc);
+  return {incomeYear, incomeMonth, incomePrem, propAfter, score, propPrem, health, ltc, total: health + ltc};
+}
+
+function calcContinued(prevSalary, key){
+  const r = RATES[key];
+  const full = prevSalary * r.nhi;
+  const health = floor10(full * 0.5);
+  const ltc = floor10(health * r.ltc);
+  return {full, health, ltc, total: health + ltc};
+}
+
+function bracketTax(base){
+  if (base <= 0) return 0;
+  for (const [cap, rate, ded] of BRACKETS) if (base <= cap) return Math.max(0, base * rate - ded);
+  return 0;
+}
+
+function yearsDeduction(y){
+  if (y <= 5) return 1000000 * y;
+  if (y <= 10) return 5000000 + 2000000 * (y - 5);
+  if (y <= 20) return 15000000 + 2500000 * (y - 10);
+  return 40000000 + 3000000 * (y - 20);
+}
+
+function conversionDeduction(cv){
+  if (cv <= 8000000) return cv;
+  if (cv <= 70000000) return 8000000 + (cv - 8000000) * 0.6;
+  if (cv <= 100000000) return 45200000 + (cv - 70000000) * 0.55;
+  if (cv <= 300000000) return 61700000 + (cv - 100000000) * 0.45;
+  return 151700000 + (cv - 300000000) * 0.35;
+}
+
+function retirementTax(sev, years){
+  years = Math.max(1, years);
+  if (sev <= 0) return {yd:0, conv:0, cd:0, base:0, gross:0, tax:0, local:0, total:0};
+  const yd = Math.min(yearsDeduction(years), sev);
+  const conv = (sev - yd) / years * 12;
+  const cd = conversionDeduction(conv);
+  const base = Math.max(0, conv - cd);
+  const gross = bracketTax(base);
+  const tax = Math.floor(gross / 12 * years);
+  const local = Math.floor(tax * 0.1);
+  return {yd, conv, cd, base, gross, tax, local, total: tax + local};
+}
+
+function pensionTax(sev, years, span){
+  const lump = retirementTax(sev, years);
+  span = Math.min(25, Math.max(1, span));
+  const ratio = sev > 0 ? lump.tax / sev : 0;
+  const per = sev / span;
+  let bal = sev, tax = 0;
+  const groups = {};
+  for (let y = 1; y <= span; y++){
+    const amt = Math.min(per, bal);
+    const rate = y <= 10 ? 0.7 : (y <= 20 ? 0.6 : 0.5);
+    const g = y <= 10 ? 'g1' : (y <= 20 ? 'g2' : 'g3');
+    const t = amt * ratio * rate;
+    tax += t;
+    groups[g] = (groups[g] || 0) + t;
+    bal = Math.max(0, bal - amt);
+  }
+  const local = tax * 0.1;
+  return {ratio, per, tax, local, total: tax + local, groups, lump};
+}
+
+function earnedIncomeDeduction(g){
+  if (g <= 5000000) return g * 0.7;
+  if (g <= 15000000) return 3500000 + (g - 5000000) * 0.4;
+  if (g <= 45000000) return 7500000 + (g - 15000000) * 0.15;
+  if (g <= 100000000) return 12000000 + (g - 45000000) * 0.05;
+  return 14750000 + (g - 100000000) * 0.02;
+}
+
+function calcTakeHome(salary, mealMonth, deps, key){
+  const r = RATES[key];
+  const nonTax = Math.min(200000, Math.max(0, mealMonth)) * 12;
+  const gross = Math.max(0, salary - nonTax);
+  const monthlyPay = gross / 12;
+  const npBase = Math.min(6590000, Math.max(410000, monthlyPay));
+  const hasPay = monthlyPay > 0;
+  const np = hasPay ? floor10(npBase * r.np) : 0;
+  const health = hasPay ? Math.max(10080, floor10(monthlyPay * r.nhi * 0.5)) : 0;
+  const ltc = floor10(health * r.ltc);
+  const emp = hasPay ? floor10(monthlyPay * r.emp) : 0;
+  const earnedDed = earnedIncomeDeduction(gross);
+  const basicDed = 1500000 * Math.max(1, deps);
+  const pensionDed = np * 12;
+  const taxBase = Math.max(0, gross - earnedDed - basicDed - pensionDed);
+  const grossTax = bracketTax(taxBase);
+  const limit = gross <= 33000000 ? 740000 : gross <= 70000000 ? 660000 : gross <= 120000000 ? 500000 : 200000;
+  let credit = grossTax <= 1300000 ? grossTax * 0.55 : 715000 + (grossTax - 1300000) * 0.3;
+  credit = Math.min(credit, limit);
+  const determined = Math.max(0, grossTax - credit - 130000);
+  const incomeTax = floor10(determined / 12);
+  const localTax = floor10(incomeTax * 0.1);
+  const sum = np + health + ltc + emp + incomeTax + localTax;
+  const monthlyGross = salary / 12;
+  return {gross, monthlyPay, np, health, ltc, emp, incomeTax, localTax, sum,
+          net: Math.max(0, monthlyGross - sum), monthlyGross, taxBase, grossTax, determined};
+}
+//<</CORE>>
+
+/* ---------------- formatting ---------------- */
+const nf = new Intl.NumberFormat('ko-KR');
+const won = n => nf.format(Math.round(n)) + '원';
+const num = n => nf.format(Math.round(n));
+const sign = (n, unit) => (n > 0 ? '+' : n < 0 ? '−' : '') + nf.format(Math.abs(Math.round(n))) + (unit || '');
+function shortWon(n){
+  const a = Math.abs(n);
+  const s = n < 0 ? '−' : '';
+  if (a === 0) return '0원';
+  if (a >= 100000000) return s + (a / 100000000).toFixed(a >= 1000000000 ? 0 : 1).replace(/\.0$/, '') + '억 원';
+  if (a >= 10000) return s + Math.round(a / 10000).toLocaleString('ko-KR') + '만 원';
+  return s + nf.format(Math.round(a)) + '원';
+}
+
+//<<UXLOGIC>>
+/* 일상 용어 → 계산 입력 환산 규칙 (값은 모두 원 단위로 다룬다) */
+const PROP_RATE = {price: 0.68 * 0.60, official: 0.60, taxbase: 1};
+const PROP_LABEL = {price:'내 집 시세', official:'공시가격', taxbase:'재산세 과세표준'};
+const PROP_HINT = {price:'매매가 · 전월세면 0', official:'공시가격 알리미에서 확인', taxbase:'재산세 고지서에 적힌 금액'};
+
+function propTaxBase(mode, amt){          /* 입력값 → 재산세 과세표준 */
+  return Math.round(amt * (PROP_RATE[mode] || 1));
+}
+function propAmtFrom(mode, taxBase){      /* 과세표준 → 각 기준의 금액 */
+  return Math.round(taxBase / (PROP_RATE[mode] || 1));
+}
+function roundMan(v){ return Math.round(v / 10000) * 10000; }
+
+/* 12345678 → "1,234만 5,678원" / 350000000 → "3억 5,000만 원" */
+function hangulWon(n){
+  n = Math.round(n);
+  if (!n) return '0원';
+  const s = n < 0 ? '−' : '';
+  n = Math.abs(n);
+  const eok = Math.floor(n / 100000000);
+  const man = Math.floor((n % 100000000) / 10000);
+  const rest = n % 10000;
+  const parts = [];
+  if (eok) parts.push(nf.format(eok) + '억');
+  if (man) parts.push(nf.format(man) + '만');
+  if (rest){ parts.push(nf.format(rest)); return s + parts.join(' ') + '원'; }
+  return s + parts.join(' ') + ' 원';
+}
+//<</UXLOGIC>>
+
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+const setBar = (id, pct) => { const el = $(id); if (el) el.setAttribute('width', Math.max(0, Math.min(100, pct)).toFixed(1)); };
+
+/* storage that never breaks the page (view-only link, private mode) */
+const keep = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+const sess = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
+};
+
+/* ---------------- state ---------------- */
+let boot = true;          /* 첫 로드 중에는 저장하지 않고 렌더만 */
+let suspend = false;      /* 프리셋으로 여러 칸을 한꺼번에 채우는 동안 */
+let flashOn = false;      /* 숫자가 크게 바뀐 순간(프리셋)에만 살짝 튀게 */
+const saveTimers = {};
+
+const byField = k => document.querySelector('[data-field="' + k + '"]');
+const val = k => { const f = byField(k); return f ? +(f.dataset.value || 0) : 0; };
+
+/* ---------------- money / number fields (만원 단위 표시) ---------------- */
+function setupNumber(f, key, kind){
+  const money = kind === 'money';
+  const numEl = f.querySelector('.num');
+  const rngEl = f.querySelector('.rng');
+  const hangEl = f.querySelector('.hangul');
+  const derEl = f.querySelector('.derived');
+  const max = +f.dataset.max;
+  const min = +f.dataset.min || 0;
+  const step = +f.dataset.step || (money ? 10000 : 1);
+  const sqrt = f.dataset.scale === 'sqrt';
+  const div = money ? 10000 : 1;
+
+  let initial = null;
+  const stored = keep.get(key);
+  if (stored !== null && stored !== '' && isFinite(+stored)) initial = +stored;
+  if (initial === null && f.dataset.legacy){
+    const lv = keep.get(f.dataset.legacy);
+    if (lv !== null && lv !== '' && isFinite(+lv)){
+      const conv = +lv / (+f.dataset.legacyDiv || 1);
+      initial = money ? roundMan(conv) : Math.round(conv);
+    }
+  }
+  if (initial === null) initial = +f.dataset.default;
+  let v = Math.min(max, Math.max(min, initial));
+
+  const toPos = x => {
+    const p = sqrt ? Math.sqrt(Math.max(0, x) / max) : Math.max(0, x) / max;
+    return Math.round(Math.min(1, Math.max(0, p)) * 1000);
+  };
+  const fromPos = p => {
+    const raw = sqrt ? max * Math.pow(p / 1000, 2) : max * (p / 1000);
+    const snapped = Math.round(raw / step) * step;
+    return Math.min(max, Math.max(min, snapped));
+  };
+  const fmt = x => nf.format(Math.round(x / div));
+  const derKind = derEl ? (derEl.dataset.derived || '') : '';
+  const derivedText = () => {
+    if (!derEl) return;
+    if (derKind === 'year') derEl.textContent = v > 0 ? '1년이면 ' + hangulWon(v * 12) : '월 금액을 넣어 주세요';
+    else if (derKind === 'month') derEl.textContent = v > 0 ? '월 평균 ' + hangulWon(v / 12) : '연 금액을 넣어 주세요';
+  };
+  const paint = () => {
+    f.dataset.value = String(v);
+    if (document.activeElement !== numEl) numEl.value = fmt(v);
+    if (rngEl) rngEl.value = String(toPos(v));
+    if (hangEl) hangEl.textContent = '= ' + hangulWon(v);
+    derivedText();
+  };
+  const commit = (nv, save, immediate) => {
+    v = Math.min(max, Math.max(min, Math.round(nv)));
+    paint();
+    if (save){
+      if (immediate){ clearTimeout(saveTimers[key]); keep.set(key, String(v)); }
+      else { clearTimeout(saveTimers[key]); saveTimers[key] = setTimeout(() => keep.set(key, String(v)), 350); }
+    }
+    if (!boot && !suspend) renderAll();
+  };
+
+  paint();
+
+  if (rngEl){
+    rngEl.addEventListener('input', () => commit(fromPos(+rngEl.value), true));
+  }
+
+  numEl.addEventListener('input', () => {
+    const digits = numEl.value.replace(/[^\d]/g, '');
+    const maxShown = Math.round(max / div), minShown = Math.round(min / div);
+    let shown = digits ? Math.min(+digits, maxShown) : minShown;
+    shown = Math.max(minShown, shown);
+    if (digits && +digits !== shown) numEl.value = nf.format(shown);
+    v = Math.min(max, Math.max(min, money ? shown * 10000 : shown));
+    f.dataset.value = String(v);
+    if (rngEl) rngEl.value = String(toPos(v));
+    if (hangEl) hangEl.textContent = '= ' + hangulWon(v);
+    derivedText();
+    clearTimeout(saveTimers[key]);
+    saveTimers[key] = setTimeout(() => keep.set(key, String(v)), 350);
+    if (!boot && !suspend) renderAll();
+  });
+
+  numEl.addEventListener('blur', () => { numEl.value = fmt(v); });
+  numEl.addEventListener('keydown', e => { if (e.key === 'Enter') numEl.blur(); });
+
+  f.__api = { set: commit };
+}
+
+/* ---------------- date field ---------------- */
+function setupDate(f, key){
+  const el = f.querySelector('.num');
+  const stored = keep.get(key);
+  if (stored) el.value = stored;
+  el.addEventListener('change', () => {
+    keep.set(key, el.value || '');
+    if (!boot && !suspend) renderAll();
+  });
+}
+
+/* ---------------- 4-choice picker ---------------- */
+function setupSeg(f, key){
+  const stored = keep.get(key);
+  const btns = Array.from(f.querySelectorAll('.seg button'));
+  const allowed = btns.map(b => +b.dataset.v);
+  let v = (stored !== null && stored !== '' && isFinite(+stored)) ? +stored : +f.dataset.default;
+  if (!allowed.includes(v)){
+    v = allowed.reduce((best, x) => Math.abs(x - v) < Math.abs(best - v) ? x : best, allowed[0]);
+  }
+  const paint = () => {
+    f.dataset.value = String(v);
+    btns.forEach(b => {
+      const on = +b.dataset.v === v;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    });
+  };
+  const set = (nv, save) => {
+    v = +nv;
+    paint();
+    if (save) keep.set(key, String(v));
+    if (!boot && !suspend) renderAll();
+  };
+  btns.forEach(b => b.addEventListener('click', () => set(+b.dataset.v, true)));
+  paint();
+  f.__api = { set };
+}
+
+/* ---------------- 집 시세 / 공시가 / 과세표준 ---------------- */
+const PROP = {mode:'price', amt:700000000, max:3000000000, step:5000000};
+
+function setupProperty(f){
+  const numEl = f.querySelector('.num');
+  const rngEl = f.querySelector('.rng');
+  const lbl = f.querySelector('.lbl');
+  const hint = f.querySelector('.hint');
+  const hangEl = f.querySelector('.hangul');
+  const derEl = f.querySelector('.derived');
+  const btns = Array.from(f.querySelectorAll('.modes button'));
+  const max = PROP.max, step = PROP.step, div = 10000;
+
+  const sm = keep.get('t1.propMode');
+  PROP.mode = (sm === 'official' || sm === 'taxbase') ? sm : 'price';
+
+  let amt = null;
+  const sa = keep.get('t1.propAmt');
+  if (sa !== null && sa !== '' && isFinite(+sa)) amt = +sa;
+  if (amt === null){
+    const lv = keep.get('t1.property');            /* 예전엔 과세표준을 받았다 */
+    if (lv !== null && lv !== '' && isFinite(+lv)) amt = roundMan(propAmtFrom(PROP.mode, +lv));
+  }
+  PROP.amt = Math.min(max, Math.max(0, amt === null ? 700000000 : amt));
+
+  const toPos = x => Math.round(Math.sqrt(Math.max(0, x) / max) * 1000);
+  const fromPos = p => Math.min(max, Math.round(max * Math.pow(p / 1000, 2) / step) * step);
+
+  const paint = () => {
+    f.dataset.value = String(PROP.amt);
+    if (document.activeElement !== numEl) numEl.value = nf.format(Math.round(PROP.amt / div));
+    rngEl.value = String(toPos(PROP.amt));
+    lbl.textContent = PROP_LABEL[PROP.mode];
+    hint.textContent = PROP_HINT[PROP.mode];
+    hangEl.textContent = '= ' + hangulWon(PROP.amt);
+    const tb = propTaxBase(PROP.mode, PROP.amt);
+    derEl.textContent = PROP.mode === 'taxbase'
+      ? '이 금액이 그대로 과세표준'
+      : '→ 과세표준 약 ' + hangulWon(tb);
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === PROP.mode ? 'true' : 'false'));
+  };
+
+  const commit = (nv) => {
+    PROP.amt = Math.min(max, Math.max(0, Math.round(nv)));
+    paint();
+    if (!boot && !suspend) renderAll();
+  };
+
+  paint();
+
+  rngEl.addEventListener('input', () => {
+    commit(fromPos(+rngEl.value));
+    clearTimeout(saveTimers['t1.propAmt']);
+    saveTimers['t1.propAmt'] = setTimeout(() => keep.set('t1.propAmt', String(PROP.amt)), 350);
+  });
+
+  numEl.addEventListener('input', () => {
+    const digits = numEl.value.replace(/[^\d]/g, '');
+    const maxShown = Math.round(max / div);
+    let shown = digits ? Math.min(+digits, maxShown) : 0;
+    if (digits && +digits !== shown) numEl.value = nf.format(shown);
+    PROP.amt = shown * 10000;
+    f.dataset.value = String(PROP.amt);
+    rngEl.value = String(toPos(PROP.amt));
+    const tb = propTaxBase(PROP.mode, PROP.amt);
+    hangEl.textContent = '= ' + hangulWon(PROP.amt);
+    derEl.textContent = PROP.mode === 'taxbase'
+      ? '이 금액이 그대로 과세표준'
+      : '→ 과세표준 약 ' + hangulWon(tb);
+    clearTimeout(saveTimers['t1.propAmt']);
+    saveTimers['t1.propAmt'] = setTimeout(() => keep.set('t1.propAmt', String(PROP.amt)), 350);
+    if (!boot && !suspend) renderAll();
+  });
+
+  numEl.addEventListener('blur', () => { numEl.value = nf.format(Math.round(PROP.amt / div)); });
+  numEl.addEventListener('keydown', e => { if (e.key === 'Enter') numEl.blur(); });
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.mode === PROP.mode) return;
+    const tb = propTaxBase(PROP.mode, PROP.amt);       /* 금액은 그대로, 기준만 바꾼다 */
+    PROP.mode = b.dataset.mode;
+    PROP.amt = Math.min(max, Math.max(0, roundMan(propAmtFrom(PROP.mode, tb))));
+    paint();
+    keep.set('t1.propMode', PROP.mode);
+    keep.set('t1.propAmt', String(PROP.amt));
+    if (!boot && !suspend) renderAll();
+  }));
+
+  f.__api = {
+    set(nv){ PROP.amt = Math.min(max, Math.max(0, Math.round(nv))); paint(); if (!boot && !suspend) renderAll(); },
+    setPreset(mode, nv){
+      PROP.mode = mode;
+      PROP.amt = Math.min(max, Math.max(0, Math.round(nv)));
+      paint();
+      keep.set('t1.propMode', mode);
+      keep.set('t1.propAmt', String(PROP.amt));
+      if (!boot && !suspend) renderAll();
+    }
+  };
+}
+
+/* ---------------- boot fields ---------------- */
+function setupFields(){
+  document.querySelectorAll('.field').forEach(f => {
+    const key = f.dataset.field;
+    if (!key) return;
+    const kind = f.dataset.kind || 'count';
+    if (kind === 'date') return setupDate(f, key);
+    if (kind === 'seg') return setupSeg(f, key);
+    if (f.querySelector('.modes')) return setupProperty(f);
+    setupNumber(f, key, kind);
+  });
+}
+
+/* ---------------- 접히는 입력 / 근거 ---------------- */
+function setupMore(){
+  const box = $('more1'), btn = $('moreBtn1');
+  if (!box || !btn) return;
+  btn.addEventListener('click', () => {
+    const open = box.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.querySelector('.pm').textContent = open ? '−' : '＋';
+  });
+}
+
+/* ---------------- 예시 값 ---------------- */
+const PRESETS = {
+  1: [
+    {v:{price:0, pen:1000000, fin:0, prev:3000000}},
+    {v:{price:500000000, pen:1500000, fin:3000000, prev:4000000}},
+    {v:{price:1000000000, pen:2000000, fin:20000000, prev:5000000}}
+  ],
+  2: [
+    {v:{sev:100000000, years:10, span:10}},
+    {v:{sev:150000000, years:15, span:15}},
+    {v:{sev:300000000, years:25, span:25}}
+  ],
+  3: [
+    {v:{salary:40000000}},
+    {v:{salary:60000000}},
+    {v:{salary:100000000}}
+  ],
+  4: [
+    {v:{price:600000000, pen:1000000, fin:6000000, irp:6000000, biz:0, bizreg:0, etc:6000000}},
+    {v:{price:500000000, pen:1000000, fin:11000000, irp:0, biz:0, bizreg:0, etc:0}},
+    {v:{price:2300000000, pen:800000, fin:3000000, irp:12000000, biz:0, bizreg:0, etc:0}}
+  ]
+};
+
+function applyPreset(tab, idx){
+  const p = PRESETS[tab] && PRESETS[tab][idx];
+  if (!p) return;
+  suspend = true;
+  const v = p.v;
+  const pf = byField('t1.propAmt');
+  if (v.price !== undefined && pf) pf.__api.setPreset('price', v.price);
+  const map = {pen:'t1.penM', fin:'t1.fin', prev:'t1.prev', sev:'t2.sev', years:'t2.years', span:'t2.span',
+               salary:'t3.salary', irp:'t4.irp', biz:'t4.biz', bizreg:'t4.bizreg', etc:'t4.etc'};
+  Object.keys(map).forEach(k => {
+    if (v[k] === undefined) return;
+    const f = byField(map[k]);
+    if (f && f.__api) f.__api.set(v[k], true, true);
+  });
+  suspend = false;
+  flashOn = true;
+  renderAll();
+  flashOn = false;
+}
+
+/* ---------------- tab switching ---------------- */
+function setTab(n){
+  document.querySelectorAll('.tabs button').forEach(b => {
+    const on = b.dataset.tab === String(n);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
+  sess.set('tab', String(n));
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- hero helpers ---------------- */
+function setHeroNum(el, v){
+  if (!el) return;
+  el.querySelector('span').textContent = num(v);
+  if (!flashOn) return;
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+function propNoteText(){
+  const h = hangulWon(PROP.amt);
+  if (PROP.mode === 'price') return h + ' × 68% × 60%';
+  if (PROP.mode === 'official') return h + ' × 60%';
+  return '직접 입력한 과세표준';
+}
+
+/* ---------------- ① ---------------- */
+function render1(){
+  const penM = val('t1.penM');
+  const penY = penM * 12;
+  const fin = val('t1.fin');
+  const prev = val('t1.prev');
+  const base = propTaxBase(PROP.mode, PROP.amt);
+  const reg = calcRegional({pension: penY, fin: fin, property: base}, 'y2026');
+  const con = calcContinued(prev, 'y2026');
+  const diff = reg.total - con.total;
+  const absDiff = Math.abs(diff);
+
+  setText('penNote', penM > 0 ? '월 ' + hangulWon(penM) + ' × 12' : '연금 없음');
+  setText('finDer', fin > 10000000 ? '1,000만 원을 넘으면 전액이 소득에 반영됩니다' : '1,000만 원 이하면 보험료에 안 들어갑니다');
+  setText('finNote', fin > 10000000 ? '1,000만 원 초과 → 전액 반영' : '1,000만 원 이하라 소득에서 빠짐');
+  setText('r_penY', won(penY));
+  setText('r_fin', won(fin));
+  setText('r_income', won(reg.incomeMonth));
+  setText('r_incomePrem', won(reg.incomePrem) + (reg.incomeMonth <= 280000 ? ' (하한)' : ''));
+  setText('propNote', propNoteText());
+  setText('r_propBase', won(base));
+  setText('r_propAfter', won(reg.propAfter) + (reg.score ? ' · ' + reg.score + '점' : ''));
+  setText('r_propPrem', won(reg.propPrem));
+  setText('r_health', won(reg.health));
+  setText('r_ltc', won(reg.ltc));
+  setText('r_total', won(reg.total));
+  setText('r_prev', won(prev));
+  setText('r_contHealth', won(con.health));
+  setText('r_contLtc', won(con.ltc));
+  setText('r_contTotal', won(con.total));
+
+  setHeroNum($('hero1'), absDiff);
+  setText('cap1', '지역가입 ' + won(reg.total) + ' · 임의계속 ' + won(con.total));
+  const v1 = $('v1');
+  v1.textContent = diff > 0 ? '임의계속이 유리' : diff < 0 ? '지역가입이 유리' : '차이 없음';
+  v1.classList.toggle('cost', diff < 0);
+  const line = $('line1');
+  if (Math.abs(diff) < 1){
+    line.innerHTML = '두 방식의 보험료가 같습니다.';
+  } else if (diff > 0){
+    line.innerHTML = '임의계속가입을 신청하면 한 달 <b>' + hangulWon(absDiff) + '</b> 덜 냅니다';
+  } else {
+    line.innerHTML = '지역가입자로 남으면 한 달 <b>' + hangulWon(absDiff) + '</b> 덜 냅니다';
+  }
+  setText('h1y', shortWon(absDiff * 12));
+  setText('h1m', shortWon(absDiff * 36));
+
+  const maxv = Math.max(reg.total, con.total, 1);
+  setBar('bar1a', reg.total / maxv * 100);
+  setBar('bar1b', con.total / maxv * 100);
+  const a = $('bar1a'), b = $('bar1b');
+  if (a) a.setAttribute('class', 'bar-fill ' + (diff >= 0 ? 'warn' : 'save'));
+  if (b) b.setAttribute('class', 'bar-fill ' + (diff >= 0 ? 'save' : 'warn'));
+  setText('bar1aV', num(reg.total));
+  setText('bar1bV', num(con.total));
+  setText('s1_scale', '최대 ' + won(maxv));
+
+  const n1 = $('n1');
+  n1.className = 'note ' + (diff >= 0 ? 'good' : '');
+  n1.innerHTML = diff >= 0
+    ? '<b>임의계속가입</b>이 월 <b>' + won(absDiff) + '</b> 쌉니다. 퇴직 전 18개월 중 직장가입 기간이 통산 1년 이상이어야 하고, 지역보험료 고지서의 <b>납부기한에서 2개월</b>이 지나면 신청할 수 없습니다. 최대 36개월(퇴직 다음 날부터) 유지됩니다.'
+    : '<b>지역가입자</b>로 남는 편이 월 <b>' + won(absDiff) + '</b> 쌉니다. 임의계속은 신청하지 않으면 됩니다. 다만 배우자·자녀의 직장에 <b>피부양자</b>로 등재될 수 있다면 보험료가 0원이 되니 함께 확인하세요.';
+
+  const due = $('f-t1due').value;
+  const dn = $('deadlineNote');
+  if (due){
+    const d = new Date(due + 'T00:00:00');
+    const _origDay = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + 2);
+    d.setDate(Math.min(_origDay, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    const dd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const left = Math.round((d - today) / 86400000);
+    dn.hidden = false;
+    if (left >= 0){
+      dn.className = 'note bad';
+      dn.innerHTML = '임의계속가입 신청 마감 <span class="due">' + dd + '</span> · 남은 날 ' + nf.format(left) + '일. 이 날이 지나면 신청할 수 없습니다.';
+    } else {
+      dn.className = 'note bad';
+      dn.innerHTML = '신청 마감 <span class="due">' + dd + '</span>이 이미 지났습니다(' + nf.format(-left) + '일 전). 지역가입자로 유지됩니다.';
+    }
+  } else {
+    dn.hidden = true;
+  }
+}
+
+/* ---------------- ② ---------------- */
+function render2(){
+  const sev = val('t2.sev'), years = Math.max(1, val('t2.years')), span = Math.max(1, val('t2.span'));
+  const lump = retirementTax(sev, years);
+  const pen = pensionTax(sev, years, span);
+  const diff = lump.total - pen.total;
+
+  setText('t2_sev', won(sev));
+  setText('t2_yd', won(lump.yd));
+  setText('t2_conv', won(lump.conv));
+  setText('t2_cd', won(lump.cd));
+  setText('t2_base', won(lump.base));
+  setText('t2_tax', won(lump.tax));
+  setText('t2_local', won(lump.local));
+  setText('t2_total', won(lump.total));
+  setText('t2_ratio', (pen.ratio * 100).toFixed(2) + '%');
+  setText('t2_perYear', won(pen.per));
+  setText('t2_g1', pen.groups.g1 ? won(pen.groups.g1 * 1.1) : '—');
+  setText('t2_g2', pen.groups.g2 ? won(pen.groups.g2 * 1.1) : '—');
+  setText('t2_g3', pen.groups.g3 ? won(pen.groups.g3 * 1.1) : '—');
+  setText('t2_pTotal', won(pen.total));
+  setText('t2_save', diff > 0 ? won(diff) : '없음');
+
+  setHeroNum($('hero2'), Math.max(0, diff));
+  setText('cap2', '일시금 ' + won(lump.total) + ' → 연금 ' + won(pen.total));
+  setText('h2a', lump.total > 0 ? ((diff / lump.total) * 100).toFixed(1) + '%' : '0%');
+  setText('h2b', shortWon(pen.per));
+  const v2 = $('v2');
+  v2.textContent = diff > 0 ? '절세' : '차이 없음';
+  v2.classList.toggle('cost', diff <= 0);
+  const line = $('line2');
+  if (diff > 0){
+    line.innerHTML = '퇴직금을 ' + span + '년 연금으로 받으면 세금이 <b>' + hangulWon(diff) + '</b> 줄어요';
+  } else if (sev > 0){
+    line.innerHTML = '연금으로 받아도 세금이 줄지 않습니다. 기간을 늘려 보세요.';
+  } else {
+    line.innerHTML = '퇴직금을 넣으면 계산합니다.';
+  }
+
+  const maxv = Math.max(lump.total, pen.total, 1);
+  setBar('bar2a', lump.total / maxv * 100);
+  setBar('bar2b', pen.total / maxv * 100);
+  setText('bar2aV', num(lump.total));
+  setText('bar2bV', num(pen.total));
+  setText('t2_scale', '최대 ' + won(maxv));
+
+  const note = $('t2_note');
+  const firstLimit = sev / 10 * 1.2;
+  if (span < 10){
+    note.hidden = false;
+    note.innerHTML = '수령 기간이 10년보다 짧으면 1년차 인출액이 한도(' + won(firstLimit) + ')를 넘어 감면이 사라질 수 있습니다.';
+  } else if (sev > 0 && pen.per > firstLimit){
+    note.hidden = false;
+    note.innerHTML = '1년차 인출액 ' + won(pen.per) + '이 한도 ' + won(firstLimit) + '을 넘습니다.';
+  } else {
+    note.hidden = true;
+  }
+}
+
+/* ---------------- ③ ---------------- */
+function render3(){
+  const salary = val('t3.salary'), meal = val('t3.meal'), deps = Math.max(1, val('t3.deps'));
+  const a = calcTakeHome(salary, meal, deps, 'y2026');
+  const b = calcTakeHome(salary, meal, deps, 'y2027');
+  const rows = [
+    ['np', a.np, b.np], ['hi', a.health, b.health], ['lt', a.ltc, b.ltc],
+    ['em', a.emp, b.emp], ['it', a.incomeTax, b.incomeTax], ['ltx', a.localTax, b.localTax]
+  ];
+  rows.forEach(([k, x, y]) => {
+    setText('c26_' + k, num(x));
+    setText('c27_' + k, num(y));
+    const d = y - x;
+    const cell = $('cd_' + k);
+    cell.textContent = d === 0 ? '—' : sign(d);
+    cell.className = d > 0 ? 'up' : d < 0 ? 'down' : 'mute';
+  });
+  setText('c26_sum', num(a.sum));
+  setText('c27_sum', num(b.sum));
+  setText('cd_sum', sign(b.sum - a.sum));
+  $('cd_sum').className = b.sum > a.sum ? 'up' : b.sum < a.sum ? 'down' : 'mute';
+  setText('c26_net', num(a.net));
+  setText('c27_net', num(b.net));
+  setText('cd_net', sign(b.net - a.net));
+  $('cd_net').className = b.net < a.net ? 'up' : b.net > a.net ? 'down' : 'mute';
+
+  const dNet = b.net - a.net;
+  setHeroNum($('hero3'), b.net);
+  setText('cap3', '2026년 ' + won(a.net) + ' → 2027년 ' + won(b.net));
+  const v3 = $('v3');
+  if (Math.abs(dNet) < 1){
+    v3.textContent = '변동 없음'; v3.classList.remove('cost');
+    setText('h3a', '0원');
+  } else if (dNet < 0){
+    v3.textContent = hangulWon(Math.abs(dNet)) + ' 줄어요'; v3.classList.add('cost');
+    setText('h3a', sign(dNet) + '원');
+  } else {
+    v3.textContent = hangulWon(dNet) + ' 늘어요'; v3.classList.remove('cost');
+    setText('h3a', sign(dNet) + '원');
+  }
+  setText('h3b', shortWon(dNet * 12));
+  const line = $('line3');
+  if (Math.abs(dNet) < 1) line.innerHTML = '2027년에도 월 실수령액이 같습니다.';
+  else if (dNet < 0) line.innerHTML = '2027년에는 지금보다 매달 <b>' + hangulWon(-dNet) + '</b> 덜 받습니다';
+  else line.innerHTML = '2027년에는 지금보다 매달 <b>' + hangulWon(dNet) + '</b> 더 받습니다';
+
+  const four = b.np + b.health + b.ltc + b.emp;
+  const taxes = b.incomeTax + b.localTax;
+  const maxv = Math.max(b.monthlyGross, 1);
+  setBar('bar3a', four / maxv * 100);
+  setBar('bar3b', taxes / maxv * 100);
+  setBar('bar3c', b.net / maxv * 100);
+  setText('bar3aV', num(four));
+  setText('bar3bV', num(taxes));
+  setText('bar3cV', num(b.net));
+  setText('t3_scale', '월급 ' + won(b.monthlyGross) + ' 기준');
+}
+
+/* ---------------- ④ 연결 입력 (①·재산과 같은 값) ---------------- */
+function setupLinks(){
+  document.querySelectorAll('[data-link]').forEach(f => {
+    const srcKey = f.dataset.link;
+    const src = byField(srcKey);
+    if (!src || !src.__api) return;
+    const numEl = f.querySelector('.num');
+    const rngEl = f.querySelector('.rng');
+    const hangEl = f.querySelector('.hangul');
+    const derEl = f.querySelector('.derived');
+    const max = +f.dataset.max, step = +f.dataset.step || 10000;
+    const div = 10000;
+    const toPos = x => Math.round(Math.min(1, Math.max(0, Math.sqrt(Math.max(0, x) / max))) * 1000);
+    const fromPos = p => Math.min(max, Math.round(max * Math.pow(p / 1000, 2) / step) * step);
+    const paint = () => {
+      const v = val(srcKey);
+      f.dataset.value = String(v);
+      if (document.activeElement !== numEl) numEl.value = nf.format(Math.round(v / div));
+      rngEl.value = String(toPos(v));
+      hangEl.textContent = '= ' + hangulWon(v);
+      if (!derEl) return;
+      if (derEl.dataset.der === 'cliff'){
+        derEl.textContent = v > 10000000 ? '1,000만 원을 넘어 전액 합산' : (v > 0 ? '1,000만 원 이하 → 합산 0원' : '이자·배당 없음');
+      } else if (derEl.dataset.derived === 'year'){
+        derEl.textContent = v > 0 ? '1년이면 ' + hangulWon(v * 12) : '월 금액을 넣어 주세요';
+      }
+    };
+    numEl.addEventListener('input', () => {
+      const digits = numEl.value.replace(/[^\d]/g, '');
+      const maxShown = Math.round(max / div);
+      let shown = digits ? Math.min(+digits, maxShown) : 0;
+      if (digits && +digits !== shown) numEl.value = nf.format(shown);
+      src.__api.set(shown * div, true, true);
+    });
+    numEl.addEventListener('blur', paint);
+    numEl.addEventListener('keydown', e => { if (e.key === 'Enter') numEl.blur(); });
+    rngEl.addEventListener('input', () => src.__api.set(fromPos(+rngEl.value), true, true));
+    f.__paint = paint;
+    paint();
+  });
+
+  document.querySelectorAll('[data-proplink]').forEach(f => {
+    const pf = byField('t1.propAmt');
+    if (!pf || !pf.__api) return;
+    const numEl = f.querySelector('.num');
+    const rngEl = f.querySelector('.rng');
+    const hangEl = f.querySelector('.hangul');
+    const derEl = f.querySelector('.derived');
+    const lbl = f.querySelector('.lbl');
+    const div = 10000;
+    const toPos = x => Math.round(Math.min(1, Math.max(0, Math.sqrt(Math.max(0, x) / PROP.max))) * 1000);
+    const fromPos = p => Math.min(PROP.max, Math.round(PROP.max * Math.pow(p / 1000, 2) / PROP.step) * PROP.step);
+    const paint = () => {
+      const v = PROP.amt;
+      f.dataset.value = String(v);
+      if (document.activeElement !== numEl) numEl.value = nf.format(Math.round(v / div));
+      rngEl.value = String(toPos(v));
+      lbl.textContent = PROP_LABEL[PROP.mode];
+      hangEl.textContent = '= ' + hangulWon(v);
+      derEl.textContent = PROP.mode === 'taxbase' ? '이 금액이 그대로 과세표준' : '→ 과세표준 약 ' + hangulWon(propTaxBase(PROP.mode, PROP.amt));
+    };
+    const set = nv => { pf.__api.set(nv); keep.set('t1.propAmt', String(PROP.amt)); };
+    numEl.addEventListener('input', () => {
+      const digits = numEl.value.replace(/[^\d]/g, '');
+      const maxShown = Math.round(PROP.max / div);
+      let shown = digits ? Math.min(+digits, maxShown) : 0;
+      if (digits && +digits !== shown) numEl.value = nf.format(shown);
+      set(shown * div);
+    });
+    numEl.addEventListener('blur', paint);
+    numEl.addEventListener('keydown', e => { if (e.key === 'Enter') numEl.blur(); });
+    rngEl.addEventListener('input', () => set(fromPos(+rngEl.value)));
+    f.__paint = paint;
+    paint();
+  });
+}
+
+/* ---------------- 체크리스트 ---------------- */
+function countTodos(){
+  ['act1', 'act2', 'act4'].forEach(id => {
+    const box = $(id), n = $(id + 'n');
+    if (!box || !n) return;
+    n.textContent = box.querySelectorAll('input[data-todo]:checked').length + '/' +
+                    box.querySelectorAll('input[data-todo]').length;
+  });
+}
+function setupTodos(){
+  document.querySelectorAll('input[data-todo]').forEach(cb => {
+    const k = 'todo.' + cb.dataset.todo;
+    cb.checked = keep.get(k) === '1';
+    cb.addEventListener('change', () => { keep.set(k, cb.checked ? '1' : '0'); countTodos(); });
+  });
+  countTodos();
+}
+
+/* ---------------- ④ 피부양자 연쇄 판정 ---------------- */
+const WALL_PROP = 540000000, WALL_PROP_MAX = 900000000;
+const WALL_INCOME = 20000000, WALL_INCOME_PROP = 10000000;
+let dependMode = keep.get('t4.mode') === 'irp' ? 'irp' : 'now';
+
+function dependCalc(withPrivate){
+  const penM = val('t1.penM');
+  const penY = penM * 12;
+  const fin = val('t1.fin');
+  const finIn = fin > 10000000 ? fin : 0;
+  const irp = val('t4.irp');
+  const biz = val('t4.biz');
+  const etc = val('t4.etc');
+  const bizreg = val('t4.bizreg') === 1;
+  const taxBase = propTaxBase(PROP.mode, PROP.amt);
+  const propFail = taxBase > WALL_PROP_MAX;
+  const wall = propFail ? 0 : (taxBase > WALL_PROP ? WALL_INCOME_PROP : WALL_INCOME);
+  const privateIn = withPrivate ? irp : 0;
+  const income = penY + finIn + biz + etc + privateIn;
+  const bizFail = bizreg ? biz > 0 : biz > 5000000;
+  const reg = calcRegional({pension: penY + privateIn, fin: fin, property: taxBase, extra: biz + etc}, 'y2026');
+  return {penM, penY, fin, finIn, irp, privateIn, biz, etc, bizreg, taxBase, propFail, wall, income,
+          bizFail, ok: !propFail && !bizFail && income <= wall, reg};
+}
+
+function dependFixes(w){
+  const wall = w.wall || WALL_INCOME;
+
+  if (w.propFail){
+    const overProp = w.taxBase - WALL_PROP_MAX;
+    return [
+      {gain: overProp, bad: true,
+        h: '재산 구간부터 9억 원 아래로',
+        b: '재산 과세표준 ' + hangulWon(w.taxBase) + '이 9억 원을 넘습니다. 소득을 0원으로 만들어도 피부양자가 될 수 없으니, 재산 구성(주택·토지)과 1세대 1주택 공정시장가액비율(43~45%) 적용 여부를 먼저 확인하세요.',
+        eff: '9억 원까지 ' + shortWon(overProp) + ' 초과'},
+      {gain: 0, bad: w.income > WALL_INCOME,
+        h: '재산을 낮춘 뒤의 소득',
+        b: '재산 과세표준이 5.4억 원 이하라면 소득 한도는 연 2,000만 원입니다. 지금 합산 소득 ' + hangulWon(w.income) + '은 ' +
+           (w.income <= WALL_INCOME ? '기준 안입니다.' : '이미 기준을 넘습니다.') + ' 두 요건을 같이 봐야 합니다.',
+        eff: w.income <= WALL_INCOME ? '여유 ' + shortWon(WALL_INCOME - w.income) : '초과 ' + shortWon(w.income - WALL_INCOME)}
+    ];
+  }
+
+  const stuck = w.bizFail;
+  const outcome = v => stuck ? '합산 ' + shortWon(v) + ' · 사업소득에서 계속 탈락'
+    : (v <= wall ? '합산 ' + shortWon(v) + ' → 유지' : '합산 ' + shortWon(v) + ' · ' + shortWon(v - wall) + ' 초과');
+  const items = [];
+
+  if (w.fin > 0){
+    if (w.finIn > 0){
+      const after = w.income - w.finIn;
+      items.push({gain: w.finIn, bad: stuck || after > wall,
+        h: '이자·배당을 1,000만 원 이하로',
+        b: '합계 ' + hangulWon(w.fin) + '이 1,000만 원을 넘어 <b>전액</b>이 소득에 잡혔습니다. 예금 만기를 나누고 ISA·비과세 상품으로 옮겨 1,000만 원 아래로 내리면 이 금액이 통째로 빠집니다.',
+        eff: outcome(after)});
+    } else {
+      items.push({gain: 0, bad: false,
+        h: '1,000만 원 선을 지키기',
+        b: '지금 ' + hangulWon(w.fin) + '은 1,000만 원 이하라 소득에서 빠집니다. 1원만 넘어도 전액이 들어오니 만기·배당이 한 해에 몰리지 않게 나누세요.',
+        eff: '1,000만 원까지 ' + shortWon(10000000 - w.fin) + ' 남음'});
+    }
+  }
+
+  if (w.irp > 0){
+    if (w.privateIn > 0){
+      const after = w.income - w.irp / 2;
+      items.push({gain: w.irp / 2, bad: stuck || after > wall,
+        h: '사적연금 인출을 절반으로',
+        b: 'IRP 연 ' + hangulWon(w.irp) + '을 수령 기간 2배로 나누면 연 인출액이 절반이 됩니다. 연금소득세(3.3~5.5%)는 그대로 낮습니다.',
+        eff: outcome(after)});
+    } else {
+      items.push({gain: 0, bad: false,
+        h: '사적연금은 지금은 빠짐',
+        b: '현행 공단 판정에서는 IRP 연 ' + hangulWon(w.irp) + '이 들어가지 않습니다. 다만 부과 추진이 보고된 만큼 인출 시기를 미리 나눠 두면 안전합니다.',
+        eff: '합산 가정 시 ' + shortWon(w.income + w.irp)});
+    }
+  }
+
+  if (w.penY > 0){
+    const others = w.income - w.penY;
+    const room = wall - others;
+    if (room > 0){
+      const capM = Math.floor(room / 12 / 10000) * 10000;
+      items.push({gain: Math.min(w.penY, Math.max(0, w.income - wall)), bad: stuck || others > wall,
+        h: '국민연금 수령액 조절',
+        b: '다른 소득이 그대로라면 국민연금을 연 ' + hangulWon(room) + '(월 ' + hangulWon(capM) + ') 이하로 받아야 유지됩니다. 조기수령은 1년에 6%씩, 최대 30% 깎입니다.',
+        eff: '월 ' + shortWon(capM) + ' 이하'});
+    } else {
+      items.push({gain: 0, bad: true,
+        h: '국민연금만으로 이미 초과',
+        b: '다른 소득이 0이어도 국민연금 연 ' + hangulWon(w.penY) + '이 기준을 넘습니다. 조기수령으로도 부족하니 재산·금융소득 쪽을 먼저 줄여야 합니다.',
+        eff: '초과 ' + shortWon(w.penY - wall)});
+    }
+  }
+
+  if (w.biz > 0){
+    const after = w.income - w.biz;
+    items.push({gain: w.biz, bad: after > wall,
+      h: '사업소득 정리',
+      b: w.bizreg ? '사업자등록이 있으면 사업소득 1원도 안 됩니다. 폐업·등록 정리 여부를 세무사와 확인하세요.' : '사업자등록이 없으면 500만 원까지 인정됩니다(주택임대소득 제외). 지금은 ' + hangulWon(w.biz) + '입니다.',
+      eff: w.bizFail ? '사업소득 ' + shortWon(w.biz) + '이 문제' : '사업소득 ' + shortWon(w.biz)});
+  }
+
+  items.sort((a, b) => b.gain - a.gain);
+  return items.slice(0, 3);
+}
+
+function render4(){
+  document.querySelectorAll('[data-link],[data-proplink]').forEach(f => { if (f.__paint) f.__paint(); });
+
+  const w = dependCalc(dependMode === 'irp');
+  const alt = dependCalc(dependMode !== 'irp');
+  const dispWall = w.wall || WALL_INCOME;
+
+  document.querySelectorAll('#dm4 button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.dm === dependMode ? 'true' : 'false'));
+  setText('d4tag', dependMode === 'irp' ? '사적연금 합산 가정' : '현행 공단 기준');
+
+  setText('d4_pen', won(w.penY));
+  setText('d4_penN', w.penM > 0 ? '월 ' + hangulWon(w.penM) + ' × 12 · 전액 반영' : '국민연금 없음');
+  setText('d4_fin', won(w.finIn));
+  setText('d4_finN', w.fin > 10000000 ? '받은 ' + hangulWon(w.fin) + ' · 1,000만 원 넘어 전액 합산'
+    : (w.fin > 0 ? '받은 ' + hangulWon(w.fin) + ' · 1,000만 원 이하라 0원' : '이자·배당 없음'));
+  setText('d4_irp', won(w.privateIn));
+  setText('d4_irpN', w.irp > 0
+    ? (dependMode === 'irp' ? '받은 ' + hangulWon(w.irp) + ' · 합산 가정' : '받은 ' + hangulWon(w.irp) + ' · 현행 판정 제외')
+    : '사적연금 인출 없음');
+  setText('d4_biz', won(w.biz));
+  setText('d4_bizN', w.bizreg ? '사업자등록 있음 · 1원도 안 됨' : (w.biz > 5000000 ? '등록 없음 · 500만 원 초과' : '사업자등록 없음'));
+  setText('d4_etc', won(w.etc));
+  setText('d4_etcN', w.etc > 0 ? '공제 전 금액 · 판정에는 전액' : '근로·기타소득 없음');
+  setText('d4_sum', won(w.income));
+  setText('d4_prop', won(w.taxBase));
+  setText('d4_propN', propNoteText());
+  setText('d4_band', w.propFail ? '9억 초과 → 재산 탈락' : (w.taxBase > WALL_PROP ? '5.4억 초과~9억' : '5.4억 이하'));
+  setText('d4_wall', w.propFail ? '재산에서 먼저 탈락' : '연 ' + shortWon(w.wall));
+
+  const mr = $('d4_marginRow');
+  if (w.propFail){
+    setText('d4_ml', '재산 과세표준 초과');
+    setText('d4_margin', won(w.taxBase - WALL_PROP_MAX));
+    mr.className = 'row sum neg';
+  } else if (w.bizFail && w.income <= w.wall){
+    setText('d4_ml', '사업소득에서 미충족');
+    setText('d4_margin', won(w.biz));
+    mr.className = 'row sum neg';
+  } else if (w.income <= w.wall){
+    setText('d4_ml', '남은 여유');
+    setText('d4_margin', won(w.wall - w.income));
+    mr.className = 'row sum pos';
+  } else {
+    setText('d4_ml', '기준 초과');
+    setText('d4_margin', won(w.income - w.wall));
+    mr.className = 'row sum neg';
+  }
+
+  let heroVal, line, cap, kicker;
+  if (w.propFail){
+    kicker = '재산 과세표준 초과';
+    heroVal = w.taxBase - WALL_PROP_MAX;
+    line = '재산 과세표준이 <b>9억 원</b>을 넘어, 소득이 0원이어도 피부양자가 될 수 없습니다';
+    cap = '과세표준 ' + hangulWon(w.taxBase) + ' · 9억 원보다 ' + hangulWon(w.taxBase - WALL_PROP_MAX) + ' 많음';
+  } else if (w.ok){
+    kicker = shortWon(w.wall) + ' 벽까지 여유';
+    heroVal = w.wall - w.income;
+    line = '합산 소득 ' + hangulWon(w.income) + ' · <b>' + hangulWon(w.wall - w.income) + '</b> 여유. 연 소득이 이만큼만 늘어도 탈락입니다';
+    cap = '기준 ' + shortWon(w.wall) + ' · 지금은 보험료 0원';
+  } else if (w.bizFail && w.income <= w.wall){
+    kicker = '사업소득 요건';
+    heroVal = w.biz;
+    line = w.bizreg ? '사업자등록이 있으면 사업소득 <b>' + hangulWon(w.biz) + '</b>만으로도 자격이 없습니다'
+                    : '사업소득 <b>' + hangulWon(w.biz) + '</b>이 연 500만 원을 넘습니다';
+    cap = '소득 합계 ' + hangulWon(w.income) + '은 기준 안이지만 사업소득에서 걸립니다';
+  } else {
+    kicker = '기준 초과';
+    heroVal = w.income - w.wall;
+    line = shortWon(w.wall) + ' 벽을 <b>' + hangulWon(w.income - w.wall) + '</b> 넘었습니다 → 지역가입자로 전환';
+    cap = '합산 소득 ' + hangulWon(w.income) + ' · 탈락하면 매달 ' + won(w.reg.total);
+  }
+  setText('k4', kicker);
+  setHeroNum($('hero4'), heroVal);
+  $('line4').innerHTML = line;
+  setText('cap4', cap);
+  const v4 = $('v4');
+  v4.textContent = w.ok ? '피부양자 유지' : '피부양자 탈락';
+  v4.classList.toggle('cost', !w.ok);
+  setText('h4a', shortWon(w.income));
+  setText('h4b', shortWon(w.reg.total));
+
+  const wf = $('w4fill');
+  wf.style.width = Math.min(100, w.income / (dispWall * 1.3) * 100).toFixed(1) + '%';
+  wf.classList.toggle('over', w.income > dispWall);
+  setText('w4amt', hangulWon(w.income));
+  setText('w4wall', nf.format(Math.round(dispWall / 10000)) + '만');
+
+  setText('d4_incPrem', won(w.reg.incomePrem));
+  setText('d4_incN', '소득월액 ' + won(w.reg.incomeMonth) + ' × 7.19%');
+  setText('d4_propPrem', won(w.reg.propPrem));
+  setText('d4_propPN', w.reg.score ? '과세표준 ' + hangulWon(w.reg.propAfter) + ' · ' + w.reg.score + '점' : '과세표준 1억 원 이하');
+  setText('d4_ltc', won(w.reg.ltc));
+  setText('d4_reg', won(w.reg.total));
+
+  const note = $('d4_note');
+  if (w.propFail){
+    note.className = 'note bad';
+    note.innerHTML = '재산 과세표준이 9억 원을 넘으면 소득을 아무리 줄여도 피부양자가 될 수 없습니다. 이때는 소득 액션보다 <b>재산 구간(5.4억·9억)</b>을 먼저 봐야 합니다.';
+  } else if (dependMode === 'now'){
+    if (w.irp > 0){
+      const over = alt.income - alt.wall;
+      note.className = 'note' + (alt.ok ? '' : ' bad');
+      note.innerHTML = alt.ok
+        ? 'IRP <b>' + hangulWon(w.irp) + '</b>까지 더해도 합산 ' + hangulWon(alt.income) + ' → 여유 <b>' + hangulWon(alt.wall - alt.income) + '</b>입니다. 다만 2026년 11월 공단이 사적연금 등 분리과세 소득에 보험료를 매기는 방안을 국회에 보고해, 기준이 바뀌면 이 판정도 달라집니다.'
+        : '여기에 IRP <b>' + hangulWon(w.irp) + '</b>까지 더하면 합산 ' + hangulWon(alt.income) + '으로 기준을 <b>' + hangulWon(over) + '</b> 넘습니다. 현행 공단 기준으로는 사적연금이 빠져 지금은 유지되지만, 제도가 바뀌면 바로 탈락입니다.';
+    } else {
+      note.className = 'note';
+      note.innerHTML = '사적연금 인출이 없습니다. IRP·연금저축에서 연금을 꺼내기 시작하면 이 칸에 넣어 두 기준을 함께 보세요. 현행 공단은 사적연금을 소득에서 빼지만, 법 조문은 연금소득 전체를 포함하도록 되어 있습니다.';
+    }
+  } else {
+    note.className = 'note' + (alt.ok ? '' : ' bad');
+    note.innerHTML = '사적연금을 넣은 가정입니다. 현행 공단 기준으로는 합산 ' + hangulWon(alt.income) + '으로 <b>'
+      + (alt.ok ? '유지(여유 ' + hangulWon(alt.wall - alt.income) + ')' : '탈락(' + hangulWon(alt.income - alt.wall) + ' 초과)')
+      + '</b>입니다. 사적연금 부과는 아직 결정되지 않았고, 2026년 11월 공단이 추진을 보고했습니다.';
+  }
+
+  const fixes = dependFixes(w);
+  $('d4_fixes').innerHTML = fixes.length ? fixes.map((f, i) =>
+    '<div class="fix"><span class="n">' + ('0' + (i + 1)).slice(-2) + '</span><div>' +
+    '<p class="h">' + f.h + '</p><p class="b">' + f.b + '</p>' +
+    '<p class="eff' + (f.bad ? ' warn' : '') + '">→ ' + f.eff + '</p></div></div>').join('')
+    : '<p class="b">소득 항목이 없습니다. 국민연금·이자·배당·사업소득을 넣으면 줄일 수 있는 것을 짚어 드립니다.</p>';
+
+  const prev = val('t1.prev');
+  const fx = $('d4_fixNote');
+  if (!w.ok && prev > 0){
+    const con = calcContinued(prev, 'y2026');
+    const cheaper = con.total < w.reg.total;
+    fx.hidden = false;
+    fx.className = 'note ' + (cheaper ? 'good' : '');
+    fx.innerHTML = '탈락하면 <b>임의계속가입</b>이 지역가입자보다 매달 <b>' + won(Math.abs(w.reg.total - con.total)) + '</b> '
+      + (cheaper ? '쌉니다' : '비쌉니다') + ' (임의계속 ' + won(con.total) + ' · 지역 ' + won(w.reg.total)
+      + '). 퇴직 전 18개월 중 직장가입 1년 이상이면 신청할 수 있고, 기한은 첫 지역보험료 납부기한에서 2개월입니다.';
+  } else {
+    fx.hidden = true;
+  }
+}
+
+document.querySelectorAll('#dm4 button').forEach(b => {
+  b.addEventListener('click', () => {
+    dependMode = b.dataset.dm === 'irp' ? 'irp' : 'now';
+    keep.set('t4.mode', dependMode);
+    render4();
+  });
+});
+
+$('toDepend').addEventListener('click', () => {
+  const sev = val('t2.sev'), years = Math.max(1, val('t2.years')), span = Math.max(1, val('t2.span'));
+  const per = pensionTax(sev, years, span).per;
+  const f = byField('t4.irp');
+  if (f && f.__api) f.__api.set(Math.round(per / 10000) * 10000, true, true);
+  setTab(4);
+});
+
+/* ---------------- run ---------------- */
+function renderAll(){ render1(); render2(); render3(); render4(); }
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+});
+
+document.querySelectorAll('.preset').forEach(b => {
+  b.addEventListener('click', () => {
+    const parts = b.dataset.preset.split(':');
+    applyPreset(+parts[0], +parts[1]);
+    b.classList.add('hit');
+    setTimeout(() => b.classList.remove('hit'), 600);
+  });
+});
+
+const themeBtn = $('themeBtn');
+let themeMode = sess.get('theme') || 'auto';
+function applyTheme(){
+  const root = document.documentElement;
+  if (themeMode === 'auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', themeMode);
+  themeBtn.textContent = themeMode === 'auto' ? '◐' : themeMode === 'light' ? '☀' : '☾';
+  themeBtn.setAttribute('aria-label', '화면 모드: ' + (themeMode === 'auto' ? '자동' : themeMode === 'light' ? '라이트' : '다크'));
+}
+themeBtn.addEventListener('click', () => {
+  themeMode = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto';
+  sess.set('theme', themeMode);
+  applyTheme();
+});
+
+setupFields();
+setupLinks();
+setupTodos();
+setupMore();
+applyTheme();
+boot = false;
+renderAll();
+
+const savedTab = sess.get('tab');
+if (savedTab && ['1','2','3','4'].includes(savedTab)) setTab(savedTab);
+</script>
+</body>
+</html>

@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>FIRE &amp; Debt-Free Simulator — Offline Web App (Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche)</title>
+  <link rel="canonical" href="https://dkw-kr.github.io/fire-debt-simulator/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="FIRE &amp; Debt-Free Simulator — Free Online Edition" />
+  <meta property="og:description" content="Lean, Regular, Coast and Fat FIRE projections plus Snowball vs Avalanche debt payoff comparison — free in your browser." />
+  <meta property="og:url" content="https://dkw-kr.github.io/fire-debt-simulator/" />
+  <meta name="twitter:card" content="summary" />
+
+<meta name="description" content="Offline, no-subscription web app: Lean, Regular, Coast and Fat FIRE projections, Snowball vs Avalanche debt payoff comparison, monthly schedules and charts. Your data stays in your browser.">
+<style>
+:root{
+  --bg:#F3F5FA; --bg2:#E9EEF8;
+  --surface:#FFFFFF; --surface2:#F8FAFC; --surface3:#F1F5F9;
+  --line:#E2E8F0; --line2:#CBD5E1;
+  --ink:#0B1526; --ink2:#334155; --muted:#64748B;
+  --brand:#2563EB; --brand2:#1D4ED8; --brandSoft:#EFF6FF; --brandLine:#BFDBFE;
+  --teal:#0D9488; --tealSoft:#ECFDF5;
+  --violet:#7C3AED; --violetSoft:#F5F3FF;
+  --amber:#D97706; --amberSoft:#FFFBEB; --amberLine:#FDE68A;
+  --rose:#E11D48; --roseSoft:#FFF1F2; --roseLine:#FECDD3;
+  --green:#059669; --greenSoft:#ECFDF5; --greenLine:#A7F3D0;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 10px 28px -14px rgba(15,23,42,.22);
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --radius:18px;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#080F1C; --bg2:#0C1628;
+  --surface:#101A2E; --surface2:#0D1626; --surface3:#152238;
+  --line:#1E2B43; --line2:#2D3D5C;
+  --ink:#F1F5F9; --ink2:#CBD5E1; --muted:#8FA1BC;
+  --brand:#60A5FA; --brand2:#93C5FD; --brandSoft:#13254A; --brandLine:#1E3A8A;
+  --teal:#2DD4BF; --tealSoft:#0D2B2A;
+  --violet:#A78BFA; --violetSoft:#231A4A;
+  --amber:#FBBF24; --amberSoft:#2B2108; --amberLine:#5B4308;
+  --rose:#FB7185; --roseSoft:#33121C; --roseLine:#6B1D33;
+  --green:#34D399; --greenSoft:#0C2A22; --greenLine:#115E4A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -16px rgba(0,0,0,.7);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  background:
+    radial-gradient(900px 420px at 85% -120px, rgba(124,58,237,.14), transparent 60%),
+    radial-gradient(700px 380px at -10% 0px, rgba(13,148,136,.11), transparent 60%),
+    var(--bg);
+  color:var(--ink); font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums; min-height:100vh;
+}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+.topbar{background:linear-gradient(118deg,#160F38 0%,#1E2A6B 52%,#0E3B54 100%);color:#EAF1FF;position:relative;overflow:hidden}
+.topbar::after{content:"";position:absolute;inset:0;background:radial-gradient(520px 180px at 78% 0%, rgba(167,139,250,.30), transparent 70%);pointer-events:none}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;padding-bottom:16px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#8B5CF6,#22D3EE);display:grid;place-items:center;flex:none;box-shadow:0 6px 18px -6px rgba(139,92,246,.7)}
+.logo svg{width:24px;height:24px;display:block}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.brand-name span{font-weight:600;color:#A5F3FC}
+.brand-sub{font-size:12px;color:#A9B6E8;line-height:1.25;margin-top:2px}
+.top-right{display:flex;align-items:center;gap:10px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#DBEAFE;white-space:nowrap}
+.chip svg{width:13px;height:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:650;font-size:13.5px;cursor:pointer;transition:transform .08s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--brand);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn svg{width:15px;height:15px;flex:none}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2);border-color:var(--brand2)}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.22);color:#EAF1FF}
+.btn.ghost:hover{border-color:rgba(255,255,255,.5);box-shadow:none}
+.btn.danger{color:var(--rose);border-color:var(--roseLine)}
+.btn.icon{width:38px;padding:0}
+.btn.sm{height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:0}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand);opacity:.9}
+.kpi.k2::before{background:var(--teal)}
+.kpi.k3::before{background:var(--amber)}
+.kpi.k4::before{background:var(--violet)}
+.kpi-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi-val{font-size:clamp(22px,2.4vw,31px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:6px;white-space:nowrap}
+.kpi-sub{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+.kpi.is-green::before{background:var(--green)}
+.kpi.is-green .kpi-val{color:var(--green)}
+.kpi.is-amber::before{background:var(--amber)}
+.kpi.is-amber .kpi-val{color:var(--amber)}
+.kpi.is-red::before{background:var(--rose)}
+.kpi.is-red .kpi-val{color:var(--rose)}
+.kpi.k3.is-green::before{background:var(--green)}
+
+.layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start;margin-top:22px;padding-bottom:40px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 20px 18px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-t{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;min-width:0}
+.ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--brandSoft);color:var(--brand);flex:none}
+.ico svg{width:16px;height:16px;display:block}
+.ico.t{background:var(--tealSoft);color:var(--teal)}
+.ico.a{background:var(--amberSoft);color:var(--amber)}
+.ico.v{background:var(--violetSoft);color:var(--violet)}
+.card-tag{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field-lbl{font-size:12.5px;font-weight:650;color:var(--ink2)}
+.field .hint{font-size:11.5px;color:var(--muted);line-height:1.3}
+.input{height:40px;width:100%;border:1px solid var(--line2);border-radius:10px;background:var(--surface2);padding:0 11px;font-size:14.5px;font-weight:600;transition:border-color .12s, box-shadow .12s;min-width:0}
+.input:hover{border-color:var(--muted)}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.16);outline:none}
+select.input{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.input[type=number]{-moz-appearance:textfield}
+.input[type=number]::-webkit-outer-spin-button,.input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--ink2);font-weight:600;cursor:pointer;line-height:1.35;margin-top:2px}
+.check input{width:17px;height:17px;accent-color:var(--brand);margin:1px 0 0;flex:none}
+.stack-v{display:flex;flex-direction:column;gap:12px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.rowline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);font-weight:600}
+.rowline strong{font-size:15px;font-weight:800;color:var(--ink)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.45}
+.mini-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:var(--tealSoft);border:1px solid var(--greenLine);font-size:12.5px;font-weight:650;color:var(--teal)}
+.mini-box b{font-size:14.5px;font-weight:800}
+.mini-box.v{background:var(--violetSoft);border-color:var(--brandLine);color:var(--violet)}
+details.notes{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.notes summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--brand);list-style:none;display:flex;align-items:center;gap:6px}
+details.notes summary::-webkit-details-marker{display:none}
+details.notes summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;background:var(--brandSoft);font-size:13px;line-height:1}
+details.notes[open] summary::before{content:"–"}
+details.notes ul{margin:9px 0 0;padding-left:17px;font-size:11.5px;color:var(--muted);line-height:1.5}
+details.notes li{margin-bottom:4px}
+
+/* debt rows */
+.debt-row{display:grid;grid-template-areas:"name name del" "bal apr min" "meta meta meta";grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.9fr);gap:8px;align-items:end;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-bottom:9px;min-width:0}
+.debt-row .f-name{grid-area:name}.debt-row .f-bal{grid-area:bal}.debt-row .f-apr{grid-area:apr}.debt-row .f-min{grid-area:min}
+.debt-row .debt-del{grid-area:del;height:40px;width:34px}
+.debt-row .debt-meta{grid-area:meta;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3;padding-top:1px}
+.debt-row .f label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.debt-row .input{height:36px;font-size:13.5px;padding:0 9px;background:var(--surface)}
+.icon-btn{display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:var(--surface);color:var(--muted);cursor:pointer;transition:.12s;padding:0}
+.icon-btn:hover{color:var(--rose);border-color:var(--roseLine);background:var(--roseSoft)}
+.icon-btn svg{width:15px;height:15px}
+.add-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface3);color:var(--ink2);white-space:nowrap;border:1px solid var(--line)}
+.pill.good{background:var(--greenSoft);color:var(--green);border-color:var(--greenLine)}
+.pill.warn{background:var(--amberSoft);color:var(--amber);border-color:var(--amberLine)}
+.pill.red{background:var(--roseSoft);color:var(--rose);border-color:var(--roseLine)}
+.pill.brand{background:var(--brandSoft);color:var(--brand);border-color:var(--brandLine)}
+.pill.v{background:var(--violetSoft);color:var(--violet);border-color:var(--brandLine)}
+
+/* results */
+.bar{height:9px;border-radius:99px;background:var(--surface3);overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),#22D3EE);width:0;transition:width .35s ease}
+.bar.teal > i{background:linear-gradient(90deg,var(--teal),#34D399)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:750;text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--line2);white-space:nowrap}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:baseline;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td:first-child{text-align:left;color:var(--ink2);font-weight:600;white-space:normal}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td b{font-weight:800}
+.tbl td .sub{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+.tbl tr.em td{background:var(--brandSoft);font-weight:800;border-top:1.5px solid var(--brandLine);border-bottom:none}
+.tbl tr.em td:first-child{color:var(--ink);padding-left:10px;border-radius:10px 0 0 10px}
+.tbl tr.em td:last-child{border-radius:0 10px 10px 0;padding-right:10px;color:var(--brand2);font-size:15px}
+.tbl tr.tot td{background:var(--surface3);font-weight:800;border-top:1.5px solid var(--line2);border-bottom:none}
+.tbl tr.tot td:first-child{color:var(--ink);padding-left:10px;border-radius:10px 0 0 10px}
+.tbl tr.tot td:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;min-width:0}
+.tbl td.negv{color:var(--green)}
+.big-val{font-size:clamp(30px,4vw,42px);font-weight:850;letter-spacing:-.03em;line-height:1.05}
+.big-val small{font-size:16px;font-weight:750;color:var(--muted);letter-spacing:0}
+
+.fire-prog{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:8px}
+.fire-prog b{color:var(--ink);font-size:13.5px;font-weight:800}
+.type-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;letter-spacing:.02em}
+.tc-lean{background:var(--tealSoft);color:var(--teal)}
+.tc-reg{background:var(--brandSoft);color:var(--brand)}
+.tc-coast{background:var(--violetSoft);color:var(--violet)}
+.tc-fat{background:var(--amberSoft);color:var(--amber)}
+
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cmp-card{border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;background:var(--surface2);position:relative;min-width:0}
+.cmp-card.win{border-color:var(--greenLine);background:var(--greenSoft)}
+.cmp-card.mid{border-color:var(--brandLine);background:var(--brandSoft)}
+.cmp-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;margin-bottom:8px}
+.cmp-h small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cmp-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2);padding:4px 0;border-top:1px dashed var(--line)}
+.cmp-row:first-of-type{border-top:none}
+.cmp-row b{font-weight:800;color:var(--ink);white-space:nowrap}
+.cmp-row.big b{font-size:15px}
+.callout{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--brandSoft);border:1px solid var(--brandLine);font-size:13px;line-height:1.45;color:var(--ink2);font-weight:550}
+.callout b{color:var(--ink);font-weight:800}
+.callout.good{background:var(--greenSoft);border-color:var(--greenLine)}
+.callout.warn{background:var(--amberSoft);border-color:var(--amberLine)}
+
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-box{border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;background:var(--surface2);min-width:0}
+.chart-t{font-size:12.5px;font-weight:800;margin-bottom:2px}
+.chart-s{font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink2);font-weight:650;margin-top:6px}
+.chart-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.chart svg text{font-family:inherit}
+.chart-empty{font-size:12px;color:var(--muted);padding:26px 8px;text-align:center}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:11px;background:var(--surface3);border:1px solid var(--line);margin-bottom:10px;max-width:100%;overflow-x:auto}
+.tab{border:none;background:transparent;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.is-active{background:var(--surface);color:var(--brand2);box-shadow:var(--shadow-sm)}
+.sched-wrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.sched-tbl{font-size:12.5px;min-width:600px}
+.sched-tbl th{position:sticky;top:0;background:var(--surface);z-index:1;padding:8px 6px;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.sched-tbl td{padding:6px 6px;white-space:nowrap}
+.sched-tbl td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+.sched-tbl tr.done td{background:var(--greenSoft)}
+.sched-tbl .dcol{color:var(--ink2)}
+.sched-tbl .zbal{color:var(--muted)}
+
+.insights{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.insight{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--ink2);font-weight:550}
+.insight .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);margin-top:6px;flex:none}
+.insight b{color:var(--ink);font-weight:800}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:9px}
+.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 12px;border-radius:12px;background:var(--surface3);font-size:12px;color:var(--muted);line-height:1.5}
+.privacy svg{width:15px;height:15px;flex:none;margin-top:2px;color:var(--green)}
+.foot{padding-top:6px;padding-bottom:46px;font-size:12px;color:var(--muted);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0B1526;color:#F8FAFC;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:650;opacity:0;pointer-events:none;transition:.22s;z-index:50;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* print */
+#printReport{display:none}
+@media print{
+  @page{size:auto;margin:13mm 12mm}
+  html,body{background:#fff!important;color:#0b1526!important;font-size:10.5pt}
+  .app-shell{display:none!important}
+  #printReport{display:block!important}
+  .pr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2.5px solid #0b1526;padding-bottom:9px;margin-bottom:12px}
+  .pr-title{font-size:17pt;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .pr-brand{font-size:8.5pt;color:#475569;text-align:right;line-height:1.45;white-space:nowrap}
+  .pr-meta{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:9.5pt;color:#334155;margin-bottom:12px}
+  .pr-meta b{color:#0b1526}
+  .pr-sec{margin-top:13px}
+  .pr-sec h3{font-size:10.5pt;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-left:4px solid #7C3AED;padding-left:7px;margin:0 0 6px;break-after:avoid}
+  .pr-sec table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  .pr-sec td,.pr-sec th{padding:3.5px 5px;border-bottom:1px solid #E2E8F0;vertical-align:top;text-align:right}
+  .pr-sec th{font-size:8pt;text-transform:uppercase;color:#475569;border-bottom:1.3px solid #64748B}
+  .pr-sec td:first-child,.pr-sec th:first-child{text-align:left}
+  .pr-sec tr.em td{background:#EFF6FF;font-weight:800;border-top:1.5px solid #93C5FD;border-bottom:none}
+  .pr-sec tr.tot td{background:#F1F5F9;font-weight:800;border-top:1.5px solid #64748B;border-bottom:none}
+  .pr-sec tr{break-inside:avoid}
+  .pr-sched td,.pr-sched th{padding:2.5px 4px;font-size:8pt}
+  .pr-note{font-size:8.5pt;color:#475569;line-height:1.5;margin-top:8px}
+  .pr-foot{margin-top:14px;border-top:1px solid #CBD5E1;padding-top:6px;font-size:8pt;color:#64748B}
+}
+
+@media (max-width:1040px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .col.results{order:-1}
+}
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand-sub{display:none}
+  .chip{display:none}
+  .charts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .kpis{gap:10px;margin-top:16px}
+  .kpi{padding:13px 13px 12px;border-radius:15px}
+  .kpi-val{font-size:clamp(19px,6vw,26px)}
+  .kpi-sub{font-size:11px}
+  .card{padding:16px 14px 14px;border-radius:16px}
+  .layout{gap:14px;margin-top:16px}
+  .col{gap:14px}
+  .grid2{gap:10px}
+  .debt-row{padding:10px}
+  .debt-row .debt-del{height:36px;width:32px}
+  .tbl{font-size:13px}
+  .topbar-in{padding-top:12px;padding-bottom:12px}
+  .brand-name{font-size:15.5px}
+  .cmp{grid-template-columns:minmax(0,1fr)}
+  .btn{height:36px;padding:0 12px;font-size:13px}
+  .grid3{gap:8px}
+}
+@media (max-width:380px){
+  .kpi-val{font-size:18px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+  <!-- ===== 무료 계산기 모음 공용 스타일 (상단바 · 광고 슬롯 · 업그레이드 안내) ===== -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+  <style>
+    .hub-topbar{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.3}
+    .hub-topbar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hub-home{color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+    .hub-home:hover{color:#93c5fd;text-decoration:none}
+    .hub-crumb{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hub-ad{box-sizing:border-box;width:100%;max-width:728px;margin:22px auto;padding:14px 12px;border:1px dashed rgba(100,116,139,.55);border-radius:12px;background:rgba(148,163,184,.10);color:#64748b;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11.5px;line-height:1.5}
+    .hub-ad b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+    .hub-ad-wrap{padding:0 16px}
+    .hub-upgrade{box-sizing:border-box;width:100%;max-width:780px;margin:16px auto 0;padding:13px 16px;border:1px solid rgba(100,116,139,.3);border-radius:12px;background:rgba(148,163,184,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.6;color:inherit}
+    .hub-upgrade b{font-weight:700}
+    .hub-upgrade a{font-weight:700;color:#2563eb;text-decoration:underline}
+    @media (prefers-color-scheme: dark){.hub-upgrade a{color:#93c5fd}.hub-ad{color:#94a3b8}}
+    html[data-theme="dark"] .hub-upgrade a{color:#93c5fd}
+    html[data-theme="dark"] .hub-ad{color:#94a3b8}
+    @media print{.hub-topbar,.hub-ad,.hub-upgrade,.hub-ad-wrap{display:none!important}}
+  </style>
+</head>
+<body>
+
+<!-- 공용 상단바: 무료 계산기 모음으로 돌아가기 -->
+<nav class="hub-topbar" aria-label="무료 계산기 모음">
+  <div class="hub-topbar-in">
+    <a class="hub-home" href="/">← 무료 계산기 모음</a>
+    <span class="hub-crumb">FIRE &amp; Debt-Free Simulator</span>
+  </div>
+</nav>
+
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M2 21h20"/><circle cx="20" cy="6" r="1.3" fill="#fff" stroke="none"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">FIRE &amp; Debt-Free <span>Simulator</span></div>
+          <div class="brand-sub">Lean · Regular · Coast · Fat FIRE + Snowball vs Avalanche payoff · works offline</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          100% offline · no account
+        </span>
+        <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap kpis" aria-label="Key results">
+      <div class="kpi">
+        <div class="kpi-label">Regular FIRE number</div>
+        <div class="kpi-val" id="kpiFireNumber">$0</div>
+        <div class="kpi-sub" id="kpiFireNumberSub">—</div>
+      </div>
+      <div class="kpi k2">
+        <div class="kpi-label">Regular FIRE reached</div>
+        <div class="kpi-val" id="kpiFireAge">—</div>
+        <div class="kpi-sub" id="kpiFireAgeSub">—</div>
+      </div>
+      <div class="kpi k3">
+        <div class="kpi-label">Debt-free by</div>
+        <div class="kpi-val" id="kpiDebtFree">—</div>
+        <div class="kpi-sub" id="kpiDebtFreeSub">—</div>
+      </div>
+      <div class="kpi k4">
+        <div class="kpi-label">Avalanche vs Snowball</div>
+        <div class="kpi-val" id="kpiSaved">—</div>
+        <div class="kpi-sub" id="kpiSavedSub">—</div>
+      </div>
+    </section>
+
+    <div class="wrap layout">
+      <!-- ======= LEFT: INPUTS ======= -->
+      <div class="col inputs">
+
+        <section class="card" aria-labelledby="hMe">
+          <div class="card-h">
+            <div class="card-t"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span id="hMe">About you &amp; goals</span></div>
+          </div>
+          <div class="stack-v">
+            <div class="grid2">
+              <div class="field">
+                <label for="age">Current age</label>
+                <input class="input" id="age" data-bind="age" type="number" min="10" max="100" step="1" inputmode="numeric" value="34">
+              </div>
+              <div class="field">
+                <label for="retireAge">Target retirement age (Coast FIRE)</label>
+                <input class="input" id="retireAge" data-bind="retireAge" type="number" min="10" max="100" step="1" inputmode="numeric" value="60">
+                <span class="hint">Age when you want full financial independence.</span>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="assets">Investable assets today ($)</label>
+                <input class="input" id="assets" data-bind="assets" type="number" min="0" step="1000" inputmode="decimal" value="85000">
+                <span class="hint">401(k), IRA, brokerage, cash savings.</span>
+              </div>
+              <div class="field">
+                <label for="income">Annual take-home income ($)</label>
+                <input class="input" id="income" data-bind="income" type="number" min="0" step="1000" inputmode="decimal" value="95000">
+                <span class="hint">After tax — used only for your savings rate.</span>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="annualInvest">Amount invested per year ($)</label>
+                <input class="input" id="annualInvest" data-bind="annualInvest" type="number" min="0" step="500" inputmode="decimal" value="18000">
+                <span class="hint">401(k) + IRA + brokerage deposits.</span>
+              </div>
+              <div class="field">
+                <label for="expenses">Annual living expenses today ($)</label>
+                <input class="input" id="expenses" data-bind="expenses" type="number" min="0" step="1000" inputmode="decimal" value="54000">
+                <span class="hint">In today’s dollars — the “Regular FIRE” spending.</span>
+              </div>
+            </div>
+            <div class="mini-box v"><span>Savings rate</span><b id="savingsRateTxt">18.9%</b></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="hAssume">
+          <div class="card-h">
+            <div class="card-t"><span class="ico t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg></span><span id="hAssume">Assumptions</span></div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="nominalReturn">Expected return (% / yr, nominal)</label>
+              <input class="input" id="nominalReturn" data-bind="nominalReturn" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="7">
+            </div>
+            <div class="field">
+              <label for="inflation">Inflation (% / yr)</label>
+              <input class="input" id="inflation" data-bind="inflation" type="number" min="0" max="15" step="0.1" inputmode="decimal" value="2.7">
+            </div>
+            <div class="field">
+              <label for="swr">Safe withdrawal rate (%)</label>
+              <input class="input" id="swr" data-bind="swr" type="number" min="1" max="12" step="0.1" inputmode="decimal" value="4">
+              <span class="hint">4% is the classic FIRE rule of thumb.</span>
+            </div>
+            <div class="field">
+              <label for="leanPct">Lean FIRE spending (% of regular)</label>
+              <input class="input" id="leanPct" data-bind="leanPct" type="number" min="20" max="100" step="1" inputmode="numeric" value="70">
+            </div>
+            <div class="field">
+              <label for="fatPct">Fat FIRE spending (% of regular)</label>
+              <input class="input" id="fatPct" data-bind="fatPct" type="number" min="100" max="400" step="5" inputmode="numeric" value="150">
+            </div>
+            <div class="field">
+              <span class="field-lbl">Real return (after inflation)</span>
+              <div class="mini-box" style="height:40px"><span>used in projections</span><b id="realReturnTxt">4.2%</b></div>
+            </div>
+          </div>
+          <div class="note" style="margin-top:10px">Projections are done in today’s dollars: your portfolio grows at the real return ((1 + nominal) ÷ (1 + inflation) − 1) and FIRE targets stay fixed in today’s dollars. Contributions are added at the start of each month.</div>
+        </section>
+
+        <section class="card" aria-labelledby="hDebts">
+          <div class="card-h">
+            <div class="card-t"><span class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18"/><path d="M7 15h4"/></svg></span><span id="hDebts">Debts</span></div>
+            <span class="card-tag" id="debtCount"></span>
+          </div>
+          <div id="debtList"></div>
+          <div class="add-row">
+            <button class="btn sm" id="addDebt" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add debt</button>
+            <span class="note" id="debtTotals"></span>
+          </div>
+          <div class="divider"></div>
+          <div class="grid2">
+            <div class="field">
+              <label for="extraMonthly">Extra monthly payment ($)</label>
+              <input class="input" id="extraMonthly" data-bind="extraMonthly" type="number" min="0" step="25" inputmode="decimal" value="250">
+              <span class="hint">On top of minimums — goes to your target debt.</span>
+            </div>
+            <div class="field">
+              <label for="strategy">Strategy used for FIRE redirect</label>
+              <select class="input" id="strategy" data-bind="strategy">
+                <option value="avalanche">Avalanche (highest APR first)</option>
+                <option value="snowball">Snowball (lowest balance first)</option>
+              </select>
+            </div>
+          </div>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="redirect" data-bind="redirect" checked> Redirect debt payments into investing after the debts are paid off</label>
+          <div class="note" style="margin-top:4px">When checked, the full monthly amount you were paying toward debt is added to your monthly investing from the month after payoff.</div>
+        </section>
+      </div>
+
+      <!-- ======= RIGHT: RESULTS ======= -->
+      <div class="col results">
+
+        <section class="card" aria-labelledby="hFire">
+          <div class="card-h">
+            <div class="card-t"><span class="ico v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></span><span id="hFire">FIRE timeline — four paths</span></div>
+            <span class="card-tag" id="fireTag"></span>
+          </div>
+          <div class="fire-prog"><span>Progress to Regular FIRE</span><b id="fireProgressTxt">0%</b></div>
+          <div class="bar" style="margin-top:6px"><i id="fireBar"></i></div>
+          <div class="tbl-scroll" style="margin-top:12px">
+            <table class="tbl">
+              <thead><tr><th>FIRE type</th><th>Target (today’s $)</th><th>Reached · age</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="type-chip tc-lean">LEAN</span><span class="sub" id="leanSpendTxt"></span></td>
+                  <td><b id="fireLeanNum">$0</b></td>
+                  <td id="fireLeanWhen">—</td>
+                </tr>
+                <tr>
+                  <td><span class="type-chip tc-reg">REGULAR</span><span class="sub" id="regSpendTxt"></span></td>
+                  <td><b id="fireRegNum">$0</b></td>
+                  <td id="fireRegWhen">—</td>
+                </tr>
+                <tr>
+                  <td><span class="type-chip tc-coast">COAST</span><span class="sub" id="coastNumTxt"></span></td>
+                  <td><b id="fireCoastNum">$0</b></td>
+                  <td id="fireCoastWhen">—</td>
+                </tr>
+                <tr>
+                  <td><span class="type-chip tc-fat">FAT</span><span class="sub" id="fatSpendTxt"></span></td>
+                  <td><b id="fireFatNum">$0</b></td>
+                  <td id="fireFatWhen">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="insights" id="fireInsights"></ul>
+          <details class="notes">
+            <summary>How each FIRE type is calculated</summary>
+            <ul>
+              <li><b>FIRE number</b> = annual spending in retirement ÷ safe withdrawal rate. At 4%, $54,000/yr needs $1,350,000. Spending is in today’s dollars.</li>
+              <li><b>Lean</b> uses your lean % of regular spending; <b>Fat</b> uses your fat %. <b>Regular</b> uses 100% of today’s living expenses.</li>
+              <li><b>Coast FIRE</b> = the amount invested today that grows, with no further contributions, to your Regular FIRE number by your target retirement age. Target = Regular FIRE ÷ (1 + real return)^(years to retirement). Once reached, you only need to cover current expenses.</li>
+              <li>Returns compound monthly at the real return; contributions go in at the start of each month. Sequence-of-returns risk, taxes, Social Security, pensions, healthcare costs and withdrawals before FIRE are not modeled. This is a planning tool, not financial advice.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="hAccel">
+          <div class="card-h">
+            <div class="card-t"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 2.5L19 8"/></svg></span><span id="hAccel">Retirement acceleration</span></div>
+            <span class="card-tag">What moves the date</span>
+          </div>
+          <div class="charts">
+            <div class="chart-box">
+              <div class="chart-t">Monthly investing → years to Regular FIRE</div>
+              <div class="chart-s" id="chartInvestSub"></div>
+              <div class="chart" id="chartInvest"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-t">Extra debt payment → retirement years earlier</div>
+              <div class="chart-s" id="chartExtraSub"></div>
+              <div class="chart" id="chartExtra"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="hPayoff">
+          <div class="card-h">
+            <div class="card-t"><span class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 7l-3.5 6a4 4 0 0 0 7 0z"/><path d="M17 7l-3.5 6a4 4 0 0 0 7 0z"/><path d="M8 21h8"/></svg></span><span id="hPayoff">Debt payoff: Snowball vs Avalanche</span></div>
+            <span class="card-tag" id="payoffTag"></span>
+          </div>
+          <div class="cmp" id="cmpCards"></div>
+          <div class="callout" id="cmpCallout"></div>
+          <div class="chart-box" style="margin-top:14px">
+            <div class="chart-t">Total debt balance over time</div>
+            <div class="chart-s" id="chartDebtSub"></div>
+            <div class="chart" id="chartDebt"></div>
+            <div class="chart-legend" id="chartDebtLegend"></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="hSched">
+          <div class="card-h">
+            <div class="card-t"><span class="ico t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/></svg></span><span id="hSched">Monthly payoff schedule</span></div>
+            <span class="card-tag" id="schedTag"></span>
+          </div>
+          <div class="tabs" role="tablist" id="schedTabs">
+            <button class="tab is-active" type="button" data-tab="avalanche" role="tab">Avalanche</button>
+            <button class="tab" type="button" data-tab="snowball" role="tab">Snowball</button>
+            <button class="tab" type="button" data-tab="minimum" role="tab">Minimum only</button>
+          </div>
+          <div class="sched-wrap" id="schedWrap"></div>
+          <p class="note" style="margin-top:9px" id="schedNote"></p>
+        </section>
+
+        <section class="card" aria-labelledby="hData">
+          <div class="card-h">
+            <div class="card-t"><span class="ico t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></span><span id="hData">Reports &amp; data</span></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="printBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3"/></svg>Print report (Letter / A4)</button>
+            <button class="btn" id="exportJsonBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Export JSON backup</button>
+            <button class="btn" id="exportCsvBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg>Export CSV schedule</button>
+            <button class="btn" id="importBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>Import JSON</button>
+            <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+            <button class="btn" id="sampleBtn" type="button">Load sample</button>
+            <button class="btn danger" id="clearBtn" type="button">Clear all</button>
+          </div>
+          <div class="privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span><b style="color:var(--ink)">Private by design.</b> This app is one HTML file with no server, no tracking and no external requests. Everything you type is saved only in this browser’s local storage. Export a JSON backup before clearing browser data or switching devices.</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+<!-- ============================================================
+  [광고 슬롯: 하단 배너]  data-ad-slot="footer-banner"
+  · Google AdSense: 승인 후 이 div 안에 아래 형식의 코드를 붙여넣으세요.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  · Kakao AdFit: 매체 등록 후 아래 형식의 코드를 붙여넣으세요.
+      <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XXXXXXXX" data-ad-width="320" data-ad-height="100"></ins>
+      <script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script>
+  · 광고 코드를 넣기 전까지는 아래 점선 자리 표시를 그대로 두면 됩니다. (숨기려면 이 블록 전체를 삭제)
+============================================================ -->
+<div class="hub-ad" data-ad-slot="footer-banner" role="complementary" aria-label="광고 영역">
+  <b>광고 영역</b>
+  Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
+</div>
+
+<aside class="hub-upgrade">
+  <b>Want the full kit?</b> — This is the free web version of the FIRE &amp; Debt-Free Simulator. The paid offline edition and related tools are available at <a href="https://taxrunwaylabs.gumroad.com" target="_blank" rel="noopener noreferrer">taxrunwaylabs.gumroad.com</a>.
+</aside>
+
+    <div class="wrap foot">
+      <b style="color:var(--ink2)">FIRE &amp; Debt-Free Simulator</b> · v1.0 · Offline HTML web app — no subscription, no account. Projections are deterministic estimates based on the assumptions you enter (returns, inflation, withdrawal rate, fixed APR and minimum payments); real markets, taxes, fees and life events will differ. For education and planning only — not financial, tax or investment advice.
+    </div>
+  </main>
+</div>
+
+<section id="printReport" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var STORE_KEY = 'firesim.v1';
+var VERSION = 1;
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MAX_MONTHS = 600;     // 50 years for debt simulations
+var FIRE_HORIZON = 960;   // 80 years for FIRE projections
+
+function $(id){ return document.getElementById(id); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function nn(v){ return Math.max(0, num(v)); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function isoDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function fmtDate(d){ return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function fmtMonthYear(d){ return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function fmtMoney(n){
+  var r = Math.round(Math.abs(n));
+  var s = r.toLocaleString('en-US');
+  return (n < 0 ? '-$' : '$') + s;
+}
+function fmtMoney2(n){
+  var neg = n < 0; n = Math.abs(n);
+  var s = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (neg ? '-$' : '$') + s;
+}
+function fmtPct(n, d){ if (d === undefined) d = 1; return n.toFixed(d) + '%'; }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+function uid(){ return 'd' + Math.random().toString(36).slice(2, 9); }
+function r2(x){ return Math.round((x + Number.EPSILON) * 100) / 100; }
+
+/* ---------- state ---------- */
+function sampleState(){
+  return {
+    theme: 'light',
+    age: 34, retireAge: 60,
+    assets: 85000, income: 95000, annualInvest: 18000, expenses: 54000,
+    nominalReturn: 7.0, inflation: 2.7, swr: 4.0, leanPct: 70, fatPct: 150,
+    debts: [
+      { id: uid(), name: 'Credit card', balance: 6400, apr: 22.9, min: 190 },
+      { id: uid(), name: 'Personal loan', balance: 2600, apr: 8.9, min: 90 },
+      { id: uid(), name: 'Student loan', balance: 17500, apr: 5.5, min: 205 }
+    ],
+    extraMonthly: 250, redirect: true, strategy: 'avalanche'
+  };
+}
+function emptyState(){
+  var s = sampleState();
+  s.debts = [];
+  s.assets = 0; s.annualInvest = 0; s.extraMonthly = 0;
+  return s;
+}
+function normalizeState(raw){
+  var base = sampleState();
+  var s = clone(base);
+  if (raw && typeof raw === 'object') {
+    for (var k in base) {
+      if (Object.prototype.hasOwnProperty.call(raw, k) && raw[k] !== undefined && raw[k] !== null) s[k] = raw[k];
+    }
+  }
+  s.theme = (s.theme === 'dark') ? 'dark' : 'light';
+  ['age','retireAge','assets','income','annualInvest','expenses','nominalReturn','inflation','swr','leanPct','fatPct','extraMonthly'].forEach(function(k){ s[k] = nn(s[k]); });
+  if (!s.age) s.age = 30;
+  if (!s.retireAge) s.retireAge = Math.max(s.age, 60);
+  if (!s.swr) s.swr = 4;
+  if (!s.leanPct) s.leanPct = 70;
+  if (!s.fatPct) s.fatPct = 150;
+  if (!Array.isArray(s.debts)) s.debts = [];
+  s.debts = s.debts.map(function(d, idx){
+    return {
+      id: (d && d.id) ? String(d.id) : uid(),
+      name: (d && d.name != null && String(d.name) !== '') ? String(d.name) : ('Debt ' + (idx + 1)),
+      balance: nn(d && d.balance),
+      apr: nn(d && d.apr),
+      min: nn(d && d.min)
+    };
+  });
+  s.redirect = !!s.redirect;
+  if (s.strategy !== 'snowball') s.strategy = 'avalanche';
+  return s;
+}
+
+var state, scheduleTab = 'avalanche';
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+function load(){
+  try { var t = localStorage.getItem(STORE_KEY); if (!t) return null; return normalizeState(JSON.parse(t)); } catch (e) { return null; }
+}
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+
+function simulateDebts(debtsIn, extra, strategy, opts){
+  opts = opts || {};
+  var maxMonths = opts.maxMonths || MAX_MONTHS;
+  var extraAmt = (strategy === 'minimum') ? 0 : Math.max(0, extra);
+  var list = [], i;
+  for (i = 0; i < debtsIn.length; i++) {
+    var d = debtsIn[i];
+    if (nn(d.balance) > 0) {
+      list.push({ id: d.id, name: d.name, bal: r2(nn(d.balance)), apr: nn(d.apr), min: nn(d.min), int: 0, pay: 0, paidOffMonth: null, totalInterest: 0, totalPaid: 0 });
+    }
+  }
+  var startBalance = 0, sumMins = 0;
+  for (i = 0; i < list.length; i++) { startBalance += list[i].bal; sumMins += list[i].min; }
+  startBalance = r2(startBalance);
+  var res = {
+    strategy: strategy, startBalance: startBalance, months: 0, totalInterest: 0, totalPaid: 0,
+    stalled: false, debtFree: list.length === 0, schedule: [], series: [{ m: 0, balance: startBalance }],
+    perDebt: {}, monthlyOutlay: r2(sumMins + extraAmt), sumMins: r2(sumMins)
+  };
+  if (!list.length) return res;
+
+  var order = list.slice();
+  if (strategy === 'avalanche') {
+    order.sort(function(a, b){ return (b.apr - a.apr) || (a.bal - b.bal) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); });
+  } else if (strategy === 'snowball') {
+    order.sort(function(a, b){ return (a.bal - b.bal) || (b.apr - a.apr) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); });
+  } else {
+    order = [];
+  }
+
+  var active = list.length, m = 0;
+  while (active > 0 && m < maxMonths) {
+    m++;
+    var row = { m: m, interest: 0, payment: 0, principal: 0, target: '', balances: {} };
+    /* 1. accrue monthly interest (rounded to cents) */
+    for (i = 0; i < list.length; i++) {
+      var dd = list[i];
+      if (dd.bal > 0) { dd.int = r2(dd.bal * dd.apr / 100 / 12); dd.bal = r2(dd.bal + dd.int); }
+      else dd.int = 0;
+      dd.pay = 0;
+    }
+    /* 2. minimum payments */
+    var pool = extraAmt;
+    for (i = 0; i < list.length; i++) {
+      dd = list[i];
+      if (dd.bal > 0 && dd.min > 0) {
+        var mp = dd.bal < dd.min ? dd.bal : dd.min;
+        mp = r2(mp);
+        if (mp < dd.min) pool = r2(pool + (dd.min - mp));   /* leftover minimum goes to the target */
+        dd.bal = r2(dd.bal - mp);
+        dd.pay = r2(dd.pay + mp);
+      }
+    }
+    /* 3. extra pool → target debt(s) in order */
+    for (var k = 0; k < order.length && pool > 0.004; k++) {
+      var td = order[k];
+      if (td.bal > 0) {
+        var amt = pool < td.bal ? pool : td.bal;
+        amt = r2(amt);
+        if (amt > td.bal) amt = td.bal;
+        td.bal = r2(td.bal - amt);
+        td.pay = r2(td.pay + amt);
+        pool = r2(pool - amt);
+        if (row.target === '') row.target = td.name;
+      }
+    }
+    /* 4. roll up */
+    var balSum = 0;
+    for (i = 0; i < list.length; i++) {
+      dd = list[i];
+      row.interest = r2(row.interest + dd.int);
+      row.payment = r2(row.payment + dd.pay);
+      row.principal = r2(row.principal + (dd.pay - dd.int));
+      if (dd.bal < 0) dd.bal = 0;
+      row.balances[dd.id] = dd.bal;
+      dd.totalInterest = r2(dd.totalInterest + dd.int);
+      dd.totalPaid = r2(dd.totalPaid + dd.pay);
+      if (dd.bal <= 0 && dd.paidOffMonth == null) { dd.paidOffMonth = m; active--; }
+      balSum += dd.bal;
+    }
+    res.totalInterest = r2(res.totalInterest + row.interest);
+    res.totalPaid = r2(res.totalPaid + row.payment);
+    res.schedule.push(row);
+    res.series.push({ m: m, balance: r2(balSum) });
+  }
+  res.months = m;
+  res.stalled = active > 0;
+  res.debtFree = active === 0;
+  for (i = 0; i < list.length; i++) {
+    res.perDebt[list[i].id] = { paidOffMonth: list[i].paidOffMonth, totalInterest: list[i].totalInterest, totalPaid: list[i].totalPaid };
+  }
+  res.order = order.map(function(x){ return x.name; });
+  res.minPay = list.map(function(x){ return { id: x.id, name: x.name, min: x.min }; });
+  return res;
+}
+
+function compute(s, nowOverride){
+  var now = nowOverride ? new Date(nowOverride) : new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  var age = nn(s.age), retireAge = nn(s.retireAge);
+  var assets = nn(s.assets), income = nn(s.income), annualInvest = nn(s.annualInvest), expenses = nn(s.expenses);
+  var nominal = nn(s.nominalReturn) / 100, inflation = nn(s.inflation) / 100;
+  var swr = Math.max(0.1, nn(s.swr)) / 100;
+  var leanPct = nn(s.leanPct) / 100, fatPct = nn(s.fatPct) / 100;
+
+  var realReturn = (1 + nominal) / (1 + inflation) - 1;
+  if (!(realReturn > -0.99)) realReturn = -0.99;
+  var rMonthly = Math.pow(1 + realReturn, 1 / 12) - 1;
+  var monthlyInvest = annualInvest / 12;
+
+  var regularFire = expenses / swr;
+  var leanFire = expenses * leanPct / swr;
+  var fatFire = expenses * fatPct / swr;
+  var yearsToRetire = Math.max(0, retireAge - age);
+  var growthToRetire = Math.pow(1 + realReturn, yearsToRetire);
+  var coastNumber = regularFire / growthToRetire;
+  var savingsRate = income > 0 ? annualInvest / income * 100 : 0;
+
+  var debts = s.debts || [];
+  var extra = nn(s.extraMonthly);
+  var simMin = simulateDebts(debts, 0, 'minimum');
+  var simSno = simulateDebts(debts, extra, 'snowball');
+  var simAva = simulateDebts(debts, extra, 'avalanche');
+  var hasDebts = simAva.startBalance > 0;
+  var stratSim = (s.strategy === 'snowball') ? simSno : simAva;
+  var redirectOn = !!s.redirect && hasDebts && !stratSim.stalled;
+  var payoffMonths = hasDebts ? stratSim.months : 0;
+  var freedMonthly = redirectOn ? stratSim.monthlyOutlay : 0;
+
+  function project(target, o){
+    o = o || {};
+    var monthly = (o.monthly != null) ? o.monthly : monthlyInvest;
+    var useRedir = (o.redirect != null) ? o.redirect : redirectOn;
+    var fromMonth = (o.fromMonth != null) ? o.fromMonth : payoffMonths;
+    var freed = (o.freed != null) ? o.freed : freedMonthly;
+    var bal = assets;
+    if (target <= 0) return { reached: true, months: 0, balance: bal };
+    if (bal >= target) return { reached: true, months: 0, balance: bal };
+    for (var m = 1; m <= FIRE_HORIZON; m++) {
+      var c = monthly + ((useRedir && m > fromMonth) ? freed : 0);
+      bal = (bal + c) * (1 + rMonthly);
+      if (bal >= target) return { reached: true, months: m, balance: bal };
+    }
+    return { reached: false, months: null, balance: bal };
+  }
+
+  var fireRegular = project(regularFire);
+  var fireRegularNoRedirect = project(regularFire, { redirect: false });
+  var fireLean = project(leanFire);
+  var fireFat = project(fatFire);
+
+  /* Coast FIRE: first month where the portfolio reaches the (rising) coast number */
+  var coast = (function(){
+    var bal = assets;
+    for (var m = 0; m <= FIRE_HORIZON; m++) {
+      var yrsLeft = Math.max(0, retireAge - (age + m / 12));
+      var need = regularFire / Math.pow(1 + realReturn, yrsLeft);
+      if (bal >= need - 1e-9) return { reached: true, months: m, need: need };
+      var mm = m + 1;
+      var c = monthlyInvest + ((redirectOn && mm > payoffMonths) ? freedMonthly : 0);
+      bal = (bal + c) * (1 + rMonthly);
+    }
+    return { reached: false, months: null, need: coastNumber };
+  })();
+  var coastReachedNow = assets >= coastNumber - 1e-9;
+
+  var dateAt = function(months){ return months == null ? null : new Date(today.getFullYear(), today.getMonth() + months, today.getDate()); };
+  var ageAt = function(months){ return months == null ? null : age + months / 12; };
+  var yearsAt = function(months){ return months == null ? null : months / 12; };
+
+  /* comparison */
+  var avaVsSnoInterest = r2(simSno.totalInterest - simAva.totalInterest);
+  var avaVsSnoMonths = simSno.months - simAva.months;
+  var avaVsMinInterest = simMin.stalled ? null : r2(simMin.totalInterest - simAva.totalInterest);
+  var redirectMonthsSaved = (fireRegular.reached && fireRegularNoRedirect.reached) ? (fireRegularNoRedirect.months - fireRegular.months) : null;
+
+  /* insights */
+  var plus100 = project(regularFire, { monthly: monthlyInvest + 100 });
+  var plus100Months = (fireRegular.reached && plus100.reached) ? (fireRegular.months - plus100.months) : null;
+  var cutExpenses = project(expenses * 0.95 / swr);
+  var cutMonths = (fireRegular.reached && cutExpenses.reached) ? (fireRegular.months - cutExpenses.months) : null;
+
+  /* chart 1: monthly investing sweep */
+  var maxInvestX = Math.max(4000, Math.ceil(monthlyInvest * 3 / 1000) * 1000);
+  var investPts = [];
+  var N = 8;
+  for (var i = 0; i <= N; i++) {
+    var v = Math.round(maxInvestX * i / N);
+    var pr = project(regularFire, { monthly: v });
+    if (pr.reached) investPts.push([v, pr.months / 12, pr.months]);
+  }
+  investPts.push([monthlyInvest, fireRegular.months == null ? null : fireRegular.months / 12, fireRegular.months]);
+  investPts = investPts.filter(function(p){ return p[1] != null; }).sort(function(a, b){ return a[0] - b[0]; });
+
+  /* chart 2: extra payment → years earlier (avalanche; debt payments reinvested after payoff) */
+  var extraVals = [0, 100, 250, 500, 1000];
+  if (extra > 0 && extraVals.indexOf(extra) < 0) extraVals.push(extra);
+  extraVals.sort(function(a, b){ return a - b; });
+  var extraBars = [];
+  var baseExtraFire = null;
+  for (var e = 0; e < extraVals.length; e++) {
+    var ev = extraVals[e];
+    var sim = simulateDebts(debts, ev, 'avalanche');
+    if (!sim.debtFree) { extraBars.push({ extra: ev, yearsSaved: null, months: sim.months, interest: sim.totalInterest, stalled: true }); continue; }
+    var freedE = sim.monthlyOutlay;
+    var prE = project(regularFire, { redirect: true, fromMonth: sim.months, freed: freedE });
+    if (ev === 0) baseExtraFire = prE;
+    extraBars.push({ extra: ev, pr: prE, months: sim.months, interest: sim.totalInterest, stalled: false });
+  }
+  for (var e2 = 0; e2 < extraBars.length; e2++) {
+    var eb = extraBars[e2];
+    if (eb.stalled || !eb.pr || !eb.pr.reached || !baseExtraFire || !baseExtraFire.reached) { eb.yearsSaved = null; }
+    else { eb.yearsSaved = (baseExtraFire.months - eb.pr.months) / 12; }
+  }
+
+  return {
+    today: today, age: age, retireAge: retireAge, assets: assets, income: income, annualInvest: annualInvest, expenses: expenses,
+    nominal: nominal, inflation: inflation, swr: swr, realReturn: realReturn, rMonthly: rMonthly, monthlyInvest: monthlyInvest,
+    regularFire: regularFire, leanFire: leanFire, fatFire: fatFire, coastNumber: coastNumber, yearsToRetire: yearsToRetire,
+    savingsRate: savingsRate,
+    simMin: simMin, simSno: simSno, simAva: simAva, hasDebts: hasDebts, stratSim: stratSim, payoffMonths: payoffMonths,
+    freedMonthly: freedMonthly, redirectOn: redirectOn, extra: extra,
+    fireRegular: fireRegular, fireRegularNoRedirect: fireRegularNoRedirect, fireLean: fireLean, fireFat: fireFat,
+    coast: coast, coastReachedNow: coastReachedNow,
+    dateAt: dateAt, ageAt: ageAt, yearsAt: yearsAt,
+    avaVsSnoInterest: avaVsSnoInterest, avaVsSnoMonths: avaVsSnoMonths, avaVsMinInterest: avaVsMinInterest,
+    redirectMonthsSaved: redirectMonthsSaved,
+    plus100Months: plus100Months, cutMonths: cutMonths,
+    investPts: investPts, maxInvestX: maxInvestX, extraBars: extraBars
+  };
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+
+function renderDebts(){
+  var box = $('debtList');
+  var html = '';
+  if (!state.debts.length) {
+    html += '<div class="note" style="padding:10px 2px 6px">No debts entered — you are debt-free. Add a debt to compare Snowball vs Avalanche.</div>';
+  }
+  for (var i = 0; i < state.debts.length; i++) {
+    var d = state.debts[i];
+    html += '<div class="debt-row" data-id="' + esc(d.id) + '">' +
+      '<div class="f f-name"><label>Debt name</label><input class="input" data-f="name" type="text" placeholder="e.g. Credit card" value="' + esc(d.name) + '"></div>' +
+      '<div class="f f-bal"><label>Balance ($)</label><input class="input" data-f="balance" type="number" min="0" step="any" inputmode="decimal" value="' + (d.balance || '') + '"></div>' +
+      '<div class="f f-apr"><label>APR (%)</label><input class="input" data-f="apr" type="number" min="0" max="60" step="0.1" inputmode="decimal" value="' + (d.apr || '') + '"></div>' +
+      '<div class="f f-min"><label>Min payment ($/mo)</label><input class="input" data-f="min" type="number" min="0" step="any" inputmode="decimal" value="' + (d.min || '') + '"></div>' +
+      '<button type="button" class="icon-btn debt-del" aria-label="Remove debt" title="Remove debt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' +
+      '<div class="debt-meta" data-meta></div>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function render(){
+  var r = compute(state);
+  var curYear = r.today.getFullYear();
+
+  /* ---- input reflections ---- */
+  $('savingsRateTxt').textContent = fmtPct(r.savingsRate, 1);
+  $('realReturnTxt').textContent = fmtPct(r.realReturn * 100, 2);
+  $('debtCount').textContent = state.debts.length + (state.debts.length === 1 ? ' debt' : ' debts');
+  $('debtTotals').textContent = state.debts.length ? ('Total ' + fmtMoney(r.simAva.startBalance) + ' · minimums ' + fmtMoney(r.simAva.sumMins) + '/mo') : '';
+
+  /* per-debt meta */
+  var rows = $('debtList').querySelectorAll('.debt-row');
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var id = row.getAttribute('data-id');
+    var meta = row.querySelector('[data-meta]');
+    var pd = r.simAva.perDebt[id];
+    var debt = null;
+    for (var k = 0; k < state.debts.length; k++) if (state.debts[k].id === id) debt = state.debts[k];
+    if (!debt) continue;
+    if (debt.balance > 0 && pd && pd.paidOffMonth != null) {
+      var dt = new Date(r.today.getFullYear(), r.today.getMonth() + pd.paidOffMonth, 1);
+      meta.innerHTML = 'Avalanche: paid off <b style="color:var(--ink)">' + fmtMonthYear(dt) + '</b> (month ' + pd.paidOffMonth + ') · interest ' + fmtMoney(pd.totalInterest) + ' · frees ' + fmtMoney(debt.min) + '/mo';
+    } else if (debt.balance > 0) {
+      meta.innerHTML = 'Not paid off within 50 years at these payments — raise the minimum or extra payment.';
+    } else {
+      meta.innerHTML = 'Balance $0 — nothing to pay.';
+    }
+  }
+
+  /* ---- KPI ---- */
+  $('kpiFireNumber').textContent = fmtMoney(r.regularFire);
+  var pct = r.regularFire > 0 ? Math.min(100, r.assets / r.regularFire * 100) : 100;
+  $('kpiFireNumberSub').textContent = fmtPct(pct, 1) + ' funded · Lean ' + fmtMoney(r.leanFire) + ' / Fat ' + fmtMoney(r.fatFire);
+
+  if (r.fireRegular.reached) {
+    if (r.fireRegular.months === 0) {
+      $('kpiFireAge').textContent = 'Now';
+      $('kpiFireAgeSub').textContent = 'You already have ' + fmtMoney(r.assets) + ' invested.';
+    } else {
+      var fdate = r.dateAt(r.fireRegular.months);
+      $('kpiFireAge').textContent = 'Age ' + r.ageAt(r.fireRegular.months).toFixed(1);
+      $('kpiFireAgeSub').textContent = fmtMonthYear(fdate) + ' · in ' + (r.fireRegular.months / 12).toFixed(1) + ' years' + (r.redirectOn ? ' · incl. debt redirect' : '');
+    }
+  } else {
+    $('kpiFireAge').textContent = '80+ yrs';
+    $('kpiFireAgeSub').textContent = 'Not reached within 80 years at this savings rate.';
+  }
+
+  if (!r.hasDebts) {
+    $('kpiDebtFree').textContent = 'Debt-free';
+    $('kpiDebtFreeSub').textContent = 'No debts entered.';
+    $('kpiDebtFree').style.color = 'var(--green)';
+  } else if (r.stratSim.stalled) {
+    $('kpiDebtFree').textContent = 'Never';
+    $('kpiDebtFreeSub').textContent = 'Payments do not cover the interest — raise minimums or the extra payment.';
+    $('kpiDebtFree').style.color = 'var(--rose)';
+  } else {
+    var dfdate = new Date(r.today.getFullYear(), r.today.getMonth() + r.stratSim.months, 1);
+    $('kpiDebtFree').textContent = fmtMonthYear(dfdate);
+    $('kpiDebtFreeSub').textContent = r.stratSim.months + ' months (' + (r.stratSim.months / 12).toFixed(1) + ' yrs) · ' + (state.strategy === 'snowball' ? 'Snowball' : 'Avalanche') + ' · ' + fmtMoney(r.stratSim.totalInterest) + ' interest';
+    $('kpiDebtFree').style.color = '';
+  }
+
+  if (!r.hasDebts) {
+    $('kpiSaved').textContent = '—';
+    $('kpiSavedSub').textContent = 'Add a debt to compare strategies.';
+  } else if (r.simAva.stalled && r.simSno.stalled) {
+    $('kpiSaved').textContent = 'Never';
+    $('kpiSavedSub').textContent = 'Neither strategy pays off at these payments.';
+    $('kpiSaved').style.color = 'var(--rose)';
+  } else if (r.avaVsSnoInterest >= 0) {
+    $('kpiSaved').textContent = fmtMoney(r.avaVsSnoInterest);
+    $('kpiSavedSub').textContent = 'Avalanche saves ' + fmtMoney(r.avaVsSnoInterest) + ' vs Snowball' + (r.avaVsSnoMonths > 0 ? ' · ' + r.avaVsSnoMonths + ' months sooner' : (r.avaVsSnoMonths < 0 ? ' · Snowball is ' + (-r.avaVsSnoMonths) + ' mo sooner' : ' · same payoff month'));
+  } else {
+    $('kpiSaved').textContent = fmtMoney(-r.avaVsSnoInterest);
+    $('kpiSavedSub').textContent = 'Snowball pays ' + fmtMoney(-r.avaVsSnoInterest) + ' less interest here.';
+  }
+
+  /* ---- FIRE card ---- */
+  $('fireTag').textContent = fmtPct(r.swr * 100, 1).replace('.0%','%') + ' withdrawal rate · ' + fmtPct(r.realReturn * 100, 2) + ' real return';
+  $('fireProgressTxt').textContent = fmtPct(pct, 1) + ' · ' + fmtMoney(r.assets) + ' of ' + fmtMoney(r.regularFire);
+  $('fireBar').style.width = pct + '%';
+  $('leanSpendTxt').textContent = fmtMoney(r.expenses * nn(state.leanPct) / 100) + '/yr spending';
+  $('regSpendTxt').textContent = fmtMoney(r.expenses) + '/yr spending';
+  $('fatSpendTxt').textContent = fmtMoney(r.expenses * nn(state.fatPct) / 100) + '/yr spending';
+  $('coastNumTxt').textContent = 'Needed today to coast to age ' + Math.round(r.retireAge);
+
+  function whenCell(proj, cellWhen){
+    if (!proj.reached) { $(cellWhen).textContent = '80+ yrs'; return; }
+    if (proj.months === 0) { $(cellWhen).textContent = 'Now · age ' + r.age.toFixed(1); return; }
+    var d = r.dateAt(proj.months);
+    $(cellWhen).innerHTML = fmtMonthYear(d) + '<span class="sub">age ' + r.ageAt(proj.months).toFixed(1) + ' · ' + (proj.months / 12).toFixed(1) + ' yrs</span>';
+  }
+  $('fireLeanNum').textContent = fmtMoney(r.leanFire);
+  whenCell(r.fireLean, 'fireLeanWhen');
+  $('fireRegNum').textContent = fmtMoney(r.regularFire);
+  whenCell(r.fireRegular, 'fireRegWhen');
+  $('fireFatNum').textContent = fmtMoney(r.fatFire);
+  whenCell(r.fireFat, 'fireFatWhen');
+  $('fireCoastNum').textContent = fmtMoney(r.coastNumber);
+  if (r.coastReachedNow) {
+    $('fireCoastWhen').innerHTML = 'Already coasting<span class="sub">age ' + r.age.toFixed(1) + '</span>';
+  } else if (r.coast.reached) {
+    $('fireCoastWhen').innerHTML = fmtMonthYear(r.dateAt(r.coast.months)) + '<span class="sub">age ' + r.ageAt(r.coast.months).toFixed(1) + ' · ' + (r.coast.months / 12).toFixed(1) + ' yrs</span>';
+  } else {
+    $('fireCoastWhen').textContent = '80+ yrs';
+  }
+
+  /* insights */
+  var ins = [];
+  if (r.hasDebts && r.redirectOn && r.redirectMonthsSaved != null && r.redirectMonthsSaved !== 0) {
+    ins.push('Redirecting <b>' + fmtMoney(r.freedMonthly) + '/mo</b> of debt payments into investing after payoff moves FIRE from ' + fmtMonthYear(r.dateAt(r.fireRegularNoRedirect.months)) + ' to <b>' + fmtMonthYear(r.dateAt(r.fireRegular.months)) + '</b> — <b>' + (r.redirectMonthsSaved / 12).toFixed(1) + ' years earlier</b>.');
+  }
+  if (r.redirectMonthsSaved == null && r.fireRegular.reached && !r.fireRegularNoRedirect.reached) {
+    ins.push('With the debt-payment redirect you reach FIRE in <b>' + (r.fireRegular.months / 12).toFixed(1) + ' years</b>; without it, not within 80 years.');
+  }
+  if (r.plus100Months != null) {
+    ins.push('Every extra <b>$100/month invested</b> brings Regular FIRE forward by <b>' + (r.plus100Months / 12).toFixed(1) + ' years</b> (' + r.plus100Months + ' months) at your assumptions.');
+  }
+  if (r.cutMonths != null) {
+    ins.push('Cutting living expenses by <b>5%</b> (' + fmtMoney(r.expenses * 0.05) + '/yr) lowers your FIRE number to ' + fmtMoney(r.expenses * 0.95 / r.swr) + ' and gets you there <b>' + (r.cutMonths / 12).toFixed(1) + ' years</b> sooner.');
+  }
+  if (r.coastReachedNow) {
+    ins.push('You have already reached <b>Coast FIRE</b> (' + fmtMoney(r.coastNumber) + ' today) — existing investments alone should reach ' + fmtMoney(r.regularFire) + ' by age ' + Math.round(r.retireAge) + '.');
+  } else if (r.coast.reached) {
+    ins.push('<b>Coast FIRE</b> arrives at age <b>' + r.ageAt(r.coast.months).toFixed(1) + '</b> (' + fmtMonthYear(r.dateAt(r.coast.months)) + '). After that you only need to cover current expenses.');
+  }
+  if (r.hasDebts && r.simAva.debtFree) {
+    ins.push('Debt-free in <b>' + r.simAva.months + ' months</b> (' + fmtMonthYear(new Date(r.today.getFullYear(), r.today.getMonth() + r.simAva.months, 1)) + ') with Avalanche — total interest ' + fmtMoney(r.simAva.totalInterest) + ' on ' + fmtMoney(r.simAva.startBalance) + ' of debt.');
+  }
+  if (!ins.length) ins.push('Enter your age, expenses, investments and debts to see your FIRE dates and payoff plan.');
+  var ih = '';
+  for (var q = 0; q < ins.length; q++) ih += '<li class="insight"><span class="dot"></span><span>' + ins[q] + '</span></li>';
+  $('fireInsights').innerHTML = ih;
+
+  /* ---- charts ---- */
+  renderCharts(r);
+
+  /* ---- debt comparison cards ---- */
+  var cards = [
+    { key: 'minimum', name: 'Minimum only', sub: 'the slow baseline', sim: r.simMin, cls: '' },
+    { key: 'snowball', name: 'Snowball', sub: 'lowest balance first', sim: r.simSno, cls: r.simAva.debtFree && r.simSno.debtFree && r.avaVsSnoInterest < 0 ? 'win' : (r.hasDebts && r.simSno.debtFree ? 'mid' : '') },
+    { key: 'avalanche', name: 'Avalanche', sub: 'highest APR first', sim: r.simAva, cls: r.hasDebts && r.simAva.debtFree && r.avaVsSnoInterest >= 0 ? 'win' : (r.hasDebts && r.simAva.debtFree ? 'mid' : '') }
+  ];
+  var ch = '';
+  for (var c = 0; c < cards.length; c++) {
+    var cc = cards[c], sm = cc.sim;
+    var whenTxt, intTxt, paidTxt;
+    if (!r.hasDebts) { whenTxt = '—'; intTxt = '—'; paidTxt = '—'; }
+    else if (sm.stalled) { whenTxt = 'Never (50+ yrs)'; intTxt = '—'; paidTxt = '—'; }
+    else {
+      whenTxt = sm.months + ' months';
+      intTxt = fmtMoney(sm.totalInterest);
+      paidTxt = fmtMoney(sm.totalPaid);
+    }
+    ch += '<div class="cmp-card ' + cc.cls + '">' +
+      '<div class="cmp-h"><span>' + cc.name + '</span><small>' + cc.sub + '</small></div>' +
+      '<div class="cmp-row"><span>Debt-free in</span><b id="cmp-' + cc.key + '-months">' + whenTxt + '</b></div>' +
+      '<div class="cmp-row"><span>Debt-free date</span><b id="cmp-' + cc.key + '-date">' + (!r.hasDebts || sm.stalled ? '—' : fmtMonthYear(new Date(r.today.getFullYear(), r.today.getMonth() + sm.months, 1))) + '</b></div>' +
+      '<div class="cmp-row big"><span>Total interest</span><b id="cmp-' + cc.key + '-interest">' + intTxt + '</b></div>' +
+      '<div class="cmp-row"><span>Total paid</span><b id="cmp-' + cc.key + '-paid">' + paidTxt + '</b></div>' +
+      '<div class="cmp-row"><span>Monthly outlay</span><b>' + fmtMoney(sm.monthlyOutlay) + '</b></div>' +
+    '</div>';
+  }
+  $('cmpCards').innerHTML = ch;
+
+  var call = '', callCls = 'callout';
+  if (!r.hasDebts) {
+    call = '<b>No debts to pay off.</b> Add student loans, credit cards or a car loan above to compare Snowball and Avalanche.';
+  } else if (r.simAva.stalled && r.simSno.stalled) {
+    callCls = 'callout warn';
+    call = '<b>Neither strategy pays off.</b> One or more minimum payments are smaller than the monthly interest, so the balance never shrinks. Raise the minimum payments or the extra monthly payment.';
+  } else if (r.simMin.stalled) {
+    call = 'At minimum payments alone this debt <b>never gets paid off</b> within 50 years — your <b>' + fmtMoney(r.extra) + '/mo extra</b> is what makes the plan work. Avalanche finishes in <b>' + r.simAva.months + ' months</b> and saves <b>' + fmtMoney(r.simSno.totalInterest - r.simAva.totalInterest) + '</b> of interest vs Snowball.';
+    if (r.avaVsSnoInterest < 0) call = 'At minimum payments alone this debt <b>never gets paid off</b> within 50 years — your extra payment is what makes the plan work. Here Snowball finishes in <b>' + r.simSno.months + ' months</b> and pays <b>' + fmtMoney(-r.avaVsSnoInterest) + '</b> less interest than Avalanche.';
+  } else if (r.avaVsSnoInterest > 0) {
+    callCls = 'callout good';
+    call = '<b>Avalanche wins by ' + fmtMoney(r.avaVsSnoInterest) + '</b> in total interest' + (r.avaVsSnoMonths > 0 ? ' and finishes ' + r.avaVsSnoMonths + ' month' + (r.avaVsSnoMonths === 1 ? '' : 's') + ' sooner' : (r.avaVsSnoMonths === 0 ? ' (same payoff month)' : ' (Snowball finishes ' + (-r.avaVsSnoMonths) + ' months sooner — the trade-off for paying more interest)')) + '. Snowball still clears its first debt in month ' + firstPaidOff(r.simSno) + ', which some people find easier to stick with.';
+  } else if (r.avaVsSnoInterest === 0) {
+    call = '<b>A tie.</b> Both strategies pay ' + fmtMoney(r.simAva.totalInterest) + ' of interest and finish in ' + r.simAva.months + ' months — order does not matter here.';
+  } else {
+    call = '<b>Snowball wins here by ' + fmtMoney(-r.avaVsSnoInterest) + '</b> of interest — an unusual case where clearing the small balance first frees up a large minimum payment sooner.';
+  }
+  $('cmpCallout').className = callCls;
+  $('cmpCallout').innerHTML = call;
+  $('payoffTag').textContent = r.hasDebts ? ('Extra ' + fmtMoney(r.extra) + '/mo · ' + fmtMoney(r.simAva.sumMins) + ' minimums') : '';
+
+  /* ---- schedule ---- */
+  renderSchedule(r);
+  renderPrintReport(r);
+}
+
+function firstPaidOff(sim){
+  if (!sim.perDebt) return '—';
+  var best = null;
+  for (var k in sim.perDebt) {
+    var m = sim.perDebt[k].paidOffMonth;
+    if (m != null && (best == null || m < best)) best = m;
+  }
+  return best == null ? '—' : String(best);
+}
+
+/* ---------- schedule table ---------- */
+function renderSchedule(r){
+  var sim = scheduleTab === 'snowball' ? r.simSno : (scheduleTab === 'minimum' ? r.simMin : r.simAva);
+  var tabs = $('schedTabs').querySelectorAll('.tab');
+  for (var t = 0; t < tabs.length; t++) tabs[t].className = 'tab' + (tabs[t].getAttribute('data-tab') === scheduleTab ? ' is-active' : '');
+  $('schedTag').textContent = sim.stalled ? ('Never pays off in 50 yrs') : (sim.months + ' months · ' + fmtMoney(sim.totalInterest) + ' interest');
+
+  var debtCols = sim.minPay || [];
+  var html = '';
+  if (!r.hasDebts) {
+    html = '<div class="chart-empty">No debts entered — the monthly schedule will appear here.</div>';
+    $('schedWrap').innerHTML = html;
+    $('schedNote').textContent = '';
+    return;
+  }
+  html += '<table class="tbl sched-tbl"><thead><tr><th>Month</th><th>Extra goes to</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Balance</th>';
+  for (var d = 0; d < debtCols.length; d++) html += '<th title="' + esc(debtCols[d].name) + '">' + esc(debtCols[d].name) + '</th>';
+  html += '</tr></thead><tbody>';
+  for (var i = 0; i < sim.schedule.length; i++) {
+    var row = sim.schedule[i];
+    var dt = new Date(r.today.getFullYear(), r.today.getMonth() + row.m, 1);
+    var bal = sim.series[i + 1] ? sim.series[i + 1].balance : 0;
+    var isDone = bal <= 0;
+    html += '<tr' + (isDone ? ' class="done"' : '') + '><td>' + row.m + ' · ' + MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() + '</td>' +
+      '<td style="text-align:left">' + esc(row.target || '—') + '</td>' +
+      '<td>' + fmtMoney(row.payment) + '</td><td>' + fmtMoney(row.interest) + '</td><td>' + fmtMoney(row.principal) + '</td><td><b>' + fmtMoney(bal) + '</b></td>';
+    for (var c = 0; c < debtCols.length; c++) {
+      var b = row.balances[debtCols[c].id];
+      html += '<td class="dcol' + (b <= 0 ? ' zbal' : '') + '">' + (b <= 0 ? '—' : fmtMoney(b)) + '</td>';
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  $('schedWrap').innerHTML = html;
+
+  var note = scheduleTab === 'minimum'
+    ? 'Minimum-only baseline: every debt gets only its minimum payment; the extra payment is not applied.'
+    : (scheduleTab === 'snowball'
+      ? 'Snowball: minimums on every debt, then all extra cash goes to the smallest balance first. Minimums from paid-off debts roll to the next target.'
+      : 'Avalanche: minimums on every debt, then all extra cash goes to the highest-APR debt first. Minimums from paid-off debts roll to the next target.');
+  note += ' Interest is balance × APR ÷ 12, rounded to cents each month. Rows turn green once the total balance reaches $0.';
+  if (sim.stalled) note += ' This plan does not pay off within 50 years — at least one payment is not covering its monthly interest.';
+  $('schedNote').textContent = note;
+}
+
+/* ============================================================
+   CHARTS (inline SVG, no libraries)
+   ============================================================ */
+var C_BLUE = '#3B82F6', C_TEAL = '#14B8A6', C_AMBER = '#F59E0B', C_VIOLET = '#8B5CF6', C_ROSE = '#F43F5E', C_SLATE = '#94A3B8';
+
+function shortMoney(v){
+  if (v === 0) return '$0';
+  if (v >= 1000) { var k = v / 1000; return '$' + (Math.abs(k - Math.round(k)) < 0.05 ? Math.round(k) : k.toFixed(1)) + 'k'; }
+  return '$' + Math.round(v);
+}
+function svgOpen(W, H, aria){
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(aria) + '" style="display:block;max-width:100%;height:auto;overflow:visible">';
+}
+function niceTicks(min, max, count){
+  if (!(max > min)) return [min];
+  var span = max - min, step = span / count, mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+  var norm = step / mag, nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  var s = nice * mag, ticks = [], v = Math.ceil(min / s) * s;
+  for (; v <= max + 1e-9; v += s) ticks.push(Math.round(v * 1000) / 1000);
+  return ticks;
+}
+
+function renderCharts(r){
+  var compact = window.innerWidth < 600;
+  var W = compact ? 360 : 560, H = compact ? 250 : 288;
+  var fs = compact ? 10 : 11;
+
+  /* ---------- chart 1: monthly investing sweep ---------- */
+  (function(){
+    var pts = r.investPts;
+    if (!pts.length) { $('chartInvest').innerHTML = '<div class="chart-empty">Regular FIRE is not reached within 80 years at these settings — raise investing or lower spending.</div>'; return; }
+    $('chartInvestSub').innerHTML = 'Regular FIRE target ' + fmtMoney(r.regularFire) + ' · current ' + fmtMoney(r.monthlyInvest) + '/mo' + (r.redirectOn ? ' + debt redirect after payoff' : '') + '.';
+    var padL = compact ? 36 : 44, padR = 12, padT = 14, padB = 30;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var xMin = 0, xMax = r.maxInvestX;
+    var ys = pts.map(function(p){ return p[1]; });
+    var yMax = Math.max.apply(null, ys), yMin = Math.min.apply(null, ys);
+    yMax = Math.ceil(yMax); yMin = Math.max(0, Math.floor(yMin) - 1);
+    if (yMax === yMin) yMax = yMin + 1;
+    function X(v){ return padL + (v - xMin) / (xMax - xMin) * iw; }
+    function Y(v){ return padT + ih - (v - yMin) / (yMax - yMin) * ih; }
+    var s = svgOpen(W, H, 'Years to Regular FIRE by monthly investment');
+    niceTicks(yMin, yMax, 4).forEach(function(t){
+      var y = Y(t);
+      s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>';
+      s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + t + 'y</text>';
+    });
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function(f){
+      var v = xMax * f;
+      s += '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (f === 0 ? 'start' : (f === 1 ? 'end' : 'middle')) + '" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + shortMoney(v) + '</text>';
+    });
+    s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ih) + '" y2="' + (padT + ih) + '" stroke="currentColor" stroke-opacity=".35"/>';
+    var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+    var area = line + ' L' + X(pts[pts.length - 1][0]).toFixed(1) + ' ' + (padT + ih) + ' L' + X(pts[0][0]).toFixed(1) + ' ' + (padT + ih) + ' Z';
+    s += '<path d="' + area + '" fill="' + C_BLUE + '" fill-opacity=".08"/>';
+    s += '<path d="' + line + '" fill="none" stroke="' + C_BLUE + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    pts.forEach(function(p){
+      s += '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3" fill="' + C_BLUE + '"/>';
+    });
+    /* current marker */
+    var cur = pts.filter(function(p){ return Math.abs(p[0] - r.monthlyInvest) < 1e-6; })[0];
+    if (cur) {
+      var cx = X(cur[0]), cy = Y(cur[1]);
+      s += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" y2="' + (padT + ih) + '" stroke="' + C_VIOLET + '" stroke-width="1.5" stroke-dasharray="3 3"/>';
+      s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="' + C_VIOLET + '" stroke="var(--surface2)" stroke-width="2"/>';
+      var lbl = 'You: ' + shortMoney(cur[0]) + '/mo → ' + cur[1].toFixed(1) + 'y';
+      var anchor = cx > W - 120 ? 'end' : 'start';
+      var lx = anchor === 'end' ? cx - 8 : cx + 8;
+      var ly = Math.max(padT + 10, cy - 9);
+      s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + fs + '" font-weight="800" fill="' + C_VIOLET + '">' + esc(lbl) + '</text>';
+    }
+    s += '</svg>';
+    $('chartInvest').innerHTML = s;
+  })();
+
+  /* ---------- chart 2: extra payment → years earlier ---------- */
+  (function(){
+    if (!r.hasDebts) { $('chartExtra').innerHTML = '<div class="chart-empty">No debts entered — add a debt to see how extra payments pull retirement forward.</div>'; $('chartExtraSub').textContent = ''; return; }
+    var bars = r.extraBars.filter(function(b){ return !b.stalled && b.yearsSaved != null; });
+    if (!bars.length) { $('chartExtra').innerHTML = '<div class="chart-empty">Not enough data to chart — debt payoff does not complete or FIRE is not reached.</div>'; $('chartExtraSub').textContent = ''; return; }
+    $('chartExtraSub').innerHTML = 'Avalanche payoff, then the freed monthly payment is invested. Bar = years of Regular FIRE saved vs $0 extra. Current extra: ' + fmtMoney(r.extra) + '/mo.';
+    var padL = compact ? 36 : 44, padR = 12, padT = 20, padB = 30;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var yMax = Math.max.apply(null, bars.map(function(b){ return b.yearsSaved; }));
+    if (yMax <= 0) yMax = 1;
+    yMax = Math.ceil(yMax * 1.15 * 10) / 10;
+    var n = bars.length;
+    var slot = iw / n, bw = Math.min(46, slot * 0.62);
+    var s = svgOpen(W, H, 'Retirement years saved by extra monthly debt payment');
+    niceTicks(0, yMax, 4).forEach(function(t){
+      var y = padT + ih - t / yMax * ih;
+      s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>';
+      s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + t.toFixed(1) + 'y</text>';
+    });
+    s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ih) + '" y2="' + (padT + ih) + '" stroke="currentColor" stroke-opacity=".35"/>';
+    bars.forEach(function(b, i){
+      var cx = padL + slot * i + slot / 2;
+      var h = Math.max(0, b.yearsSaved / yMax * ih);
+      var isCur = Math.abs(b.extra - r.extra) < 1e-6;
+      var col = isCur ? C_VIOLET : C_TEAL;
+      if (h > 0.5) {
+        s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (padT + ih - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + col + '" fill-opacity="' + (isCur ? '1' : '.82') + '"/>';
+      } else {
+        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + (padT + ih - 3).toFixed(1) + '" r="3" fill="' + col + '"/>';
+      }
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + ih - h - 5).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + col + '">' + (b.yearsSaved > 0 ? '+' + b.yearsSaved.toFixed(1) + 'y' : 'base') + '</text>';
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + shortMoney(b.extra) + '</text>';
+    });
+    s += '</svg>';
+    $('chartExtra').innerHTML = s;
+  })();
+
+  /* ---------- chart 3: debt balance over time ---------- */
+  (function(){
+    if (!r.hasDebts) { $('chartDebt').innerHTML = '<div class="chart-empty">No debts entered.</div>'; $('chartDebtLegend').innerHTML = ''; $('chartDebtSub').textContent = ''; return; }
+    var seriesDefs = [
+      { name: 'Avalanche', color: C_BLUE, sim: r.simAva, dash: '' },
+      { name: 'Snowball', color: C_TEAL, sim: r.simSno, dash: '' },
+      { name: 'Minimum only', color: C_AMBER, sim: r.simMin, dash: '5 4' }
+    ];
+    var nonStalled = seriesDefs.filter(function(d){ return !d.sim.stalled; });
+    var xMax = 0;
+    nonStalled.forEach(function(d){ if (d.sim.months > xMax) xMax = d.sim.months; });
+    if (xMax === 0) xMax = 12;
+    xMax = Math.ceil(xMax * 1.04);
+    var yMax = r.simAva.startBalance;
+    var padL = compact ? 42 : 52, padR = 12, padT = 14, padB = 30;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    function X(v){ return padL + v / xMax * iw; }
+    function Y(v){ return padT + ih - v / yMax * ih; }
+    function pathFor(sim, stalled){
+      var pts = sim.series.filter(function(p){ return p.m <= xMax; });
+      var step = Math.max(1, Math.ceil(pts.length / 48));
+      var out = [];
+      for (var i = 0; i < pts.length; i += step) out.push(pts[i]);
+      var last = pts[pts.length - 1];
+      if (out[out.length - 1] !== last) out.push(last);
+      return out.map(function(p, i){ return (i ? 'L' : 'M') + X(p.m).toFixed(1) + ' ' + Y(p.balance).toFixed(1); }).join(' ');
+    }
+    var s = svgOpen(W, H, 'Total debt balance over time: Avalanche, Snowball and minimum only');
+    niceTicks(0, yMax, 4).forEach(function(t){
+      var y = Y(t);
+      s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>';
+      s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + shortMoney(t) + '</text>';
+    });
+    [0, 0.25, 0.5, 0.75, 1].forEach(function(f){
+      var v = xMax * f;
+      s += '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (f === 0 ? 'start' : (f === 1 ? 'end' : 'middle')) + '" font-size="' + fs + '" fill="currentColor" fill-opacity=".62">' + (f === 0 ? '0' : Math.round(v) + ' mo') + '</text>';
+    });
+    s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ih) + '" y2="' + (padT + ih) + '" stroke="currentColor" stroke-opacity=".35"/>';
+    seriesDefs.forEach(function(d){
+      if (d.sim.months === 0) return;
+      s += '<path d="' + pathFor(d.sim, d.sim.stalled) + '" fill="none" stroke="' + d.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"' + (d.dash ? ' stroke-dasharray="' + d.dash + '"' : '') + '/>';
+    });
+    s += '</svg>';
+    $('chartDebt').innerHTML = s;
+    var lg = '';
+    seriesDefs.forEach(function(d){
+      var txt = d.sim.stalled ? 'Never pays off (cut at ' + Math.round(xMax) + ' mo)' : (d.sim.months + ' mo · ' + fmtMoney(d.sim.totalInterest) + ' interest');
+      lg += '<span><i style="background:' + d.color + '"></i>' + d.name + ' — ' + txt + '</span>';
+    });
+    $('chartDebtLegend').innerHTML = lg;
+    $('chartDebtSub').textContent = 'Starting balance ' + fmtMoney(r.simAva.startBalance) + ' · extra ' + fmtMoney(r.extra) + '/mo on top of ' + fmtMoney(r.simAva.sumMins) + ' minimums.';
+  })();
+}
+
+/* ---------- print report ---------- */
+function renderPrintReport(r){
+  var now = new Date();
+  var today = r.today;
+  var curYear = today.getFullYear();
+
+  function whenTxt(proj){
+    if (!proj.reached) return ['80+ yrs', '—'];
+    if (proj.months === 0) return ['Now', r.age.toFixed(1)];
+    return [fmtMonthYear(r.dateAt(proj.months)) + ' (' + (proj.months / 12).toFixed(1) + ' yrs)', r.ageAt(proj.months).toFixed(1)];
+  }
+  var leanW = whenTxt(r.fireLean), regW = whenTxt(r.fireRegular), fatW = whenTxt(r.fireFat);
+  var coastWhen = r.coastReachedNow ? ['Already coasting', r.age.toFixed(1)] : (r.coast.reached ? [fmtMonthYear(r.dateAt(r.coast.months)) + ' (' + (r.coast.months / 12).toFixed(1) + ' yrs)', r.ageAt(r.coast.months).toFixed(1)] : ['80+ yrs', '—']);
+
+  function debtRow(sim){
+    if (!r.hasDebts) return '<td>—</td><td>—</td><td>—</td><td>—</td>';
+    if (sim.stalled) return '<td>Never (50+ yrs)</td><td>—</td><td>—</td><td>' + fmtMoney(sim.monthlyOutlay) + '</td>';
+    return '<td>' + sim.months + ' months</td><td>' + fmtMonthYear(new Date(today.getFullYear(), today.getMonth() + sim.months, 1)) + '</td><td>' + fmtMoney(sim.totalInterest) + '</td><td>' + fmtMoney(sim.monthlyOutlay) + '</td>';
+  }
+
+  /* schedule for print (active tab simulation) */
+  var sim = scheduleTab === 'snowball' ? r.simSno : (scheduleTab === 'minimum' ? r.simMin : r.simAva);
+  var schedHtml = '';
+  if (r.hasDebts && sim.schedule.length) {
+    var rows = sim.schedule;
+    var idxs = [];
+    if (rows.length <= 66 || rows.length <= 66) {
+      for (var i = 0; i < rows.length; i++) idxs.push(i);
+    } else {
+      for (i = 0; i < 6; i++) idxs.push(i);
+      for (i = 11; i < rows.length - 3; i += 3) idxs.push(i);
+      for (i = rows.length - 3; i < rows.length; i++) idxs.push(i);
+    }
+    schedHtml += '<table class="pr-sched"><thead><tr><th>Month #</th><th>Date</th><th>Extra →</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>';
+    var prev = 0;
+    for (var k = 0; k < idxs.length; k++) {
+      var ri = idxs[k], row = rows[ri];
+      if (ri > prev + 1) schedHtml += '<tr><td colspan="7" style="text-align:center;color:#64748B">⋯ months ' + (prev + 2) + '–' + ri + ' omitted (every 3rd month shown) ⋯</td></tr>';
+      var dt = new Date(today.getFullYear(), today.getMonth() + row.m, 1);
+      var bal = sim.series[ri + 1] ? sim.series[ri + 1].balance : 0;
+      schedHtml += '<tr><td>' + row.m + '</td><td>' + fmtMonthYear(dt) + '</td><td>' + esc(row.target || '—') + '</td><td>' + fmtMoney(row.payment) + '</td><td>' + fmtMoney(row.interest) + '</td><td>' + fmtMoney(row.principal) + '</td><td>' + fmtMoney(bal) + '</td></tr>';
+      prev = ri;
+    }
+    schedHtml += '</tbody></table>';
+  } else {
+    schedHtml = '<div class="pr-note">' + (r.hasDebts ? 'This plan does not pay off within 50 years at the current payments.' : 'No debts entered.') + '</div>';
+  }
+
+  var html = '' +
+  '<div class="pr-head">' +
+    '<div><div class="pr-title">FIRE &amp; Debt-Free Plan Summary</div>' +
+    '<div style="font-size:9.5pt;color:#475569;margin-top:3px">Offline FIRE &amp; Debt-Free Simulator · deterministic projections · not financial advice</div></div>' +
+    '<div class="pr-brand">Generated ' + fmtDate(now) + '<br>Assumptions: ' + fmtPct(nn(state.nominalReturn), 1) + ' return · ' + fmtPct(nn(state.inflation), 1) + ' inflation · ' + fmtPct(nn(state.swr), 1) + ' SWR</div>' +
+  '</div>' +
+  '<div class="pr-meta"><span>Prepared for: <b>________________________</b></span><span>Age: <b>' + r.age + '</b></span><span>Target retirement age: <b>' + r.retireAge + '</b></span><span>Today: <b>' + fmtDate(today) + '</b></span></div>' +
+
+  '<div class="pr-sec"><h3>1 · Profile &amp; assumptions</h3><table>' +
+    '<tr><td>Investable assets today</td><td>' + fmtMoney(r.assets) + '</td></tr>' +
+    '<tr><td>Annual take-home income</td><td>' + fmtMoney(r.income) + '</td></tr>' +
+    '<tr><td>Amount invested per year (savings rate ' + fmtPct(r.savingsRate, 1) + ')</td><td>' + fmtMoney(r.annualInvest) + ' · ' + fmtMoney(r.monthlyInvest) + '/mo</td></tr>' +
+    '<tr><td>Annual living expenses today (Regular FIRE spending)</td><td>' + fmtMoney(r.expenses) + '</td></tr>' +
+    '<tr><td>Expected nominal return / inflation / real return</td><td>' + fmtPct(r.nominal * 100, 1) + ' / ' + fmtPct(r.inflation * 100, 1) + ' / ' + fmtPct(r.realReturn * 100, 2) + '</td></tr>' +
+    '<tr><td>Safe withdrawal rate</td><td>' + fmtPct(r.swr * 100, 1) + '</td></tr>' +
+    '<tr><td>Lean / Fat spending (% of regular)</td><td>' + nn(state.leanPct) + '% / ' + nn(state.fatPct) + '%</td></tr>' +
+  '</table></div>' +
+
+  '<div class="pr-sec"><h3>2 · FIRE timeline (today’s dollars)</h3><table>' +
+    '<tr><th>FIRE type</th><th>Target</th><th>Reached</th><th>Age</th></tr>' +
+    '<tr><td>Lean FIRE — ' + fmtMoney(r.expenses * nn(state.leanPct) / 100) + '/yr spending</td><td>' + fmtMoney(r.leanFire) + '</td><td>' + leanW[0] + '</td><td>' + leanW[1] + '</td></tr>' +
+    '<tr class="em"><td>Regular FIRE — ' + fmtMoney(r.expenses) + '/yr spending</td><td>' + fmtMoney(r.regularFire) + '</td><td>' + regW[0] + '</td><td>' + regW[1] + '</td></tr>' +
+    '<tr><td>Coast FIRE — needed today to coast to age ' + r.retireAge + '</td><td>' + fmtMoney(r.coastNumber) + '</td><td>' + coastWhen[0] + '</td><td>' + coastWhen[1] + '</td></tr>' +
+    '<tr><td>Fat FIRE — ' + fmtMoney(r.expenses * nn(state.fatPct) / 100) + '/yr spending</td><td>' + fmtMoney(r.fatFire) + '</td><td>' + fatW[0] + '</td><td>' + fatW[1] + '</td></tr>' +
+  '</table>' +
+  (r.redirectOn ? '<div class="pr-note">Includes redirecting ' + fmtMoney(r.freedMonthly) + '/mo of debt payments into investing after payoff (' + fmtMonthYear(new Date(today.getFullYear(), today.getMonth() + r.payoffMonths, 1)) + '). Without the redirect, Regular FIRE would be ' + (r.fireRegularNoRedirect.reached ? fmtMonthYear(r.dateAt(r.fireRegularNoRedirect.months)) + ' (age ' + r.ageAt(r.fireRegularNoRedirect.months).toFixed(1) + ')' : 'not reached within 80 years') + '.</div>' : '') +
+  '</div>' +
+
+  '<div class="pr-sec"><h3>3 · Debt payoff comparison</h3><table>' +
+    '<tr><th>Strategy</th><th>Debt-free in</th><th>Debt-free date</th><th>Total interest</th><th>Monthly outlay</th></tr>' +
+    '<tr><td>Minimum payments only</td>' + debtRow(r.simMin) + '</tr>' +
+    '<tr><td>Snowball (lowest balance first)</td>' + debtRow(r.simSno) + '</tr>' +
+    '<tr class="em"><td>Avalanche (highest APR first)</td>' + debtRow(r.simAva) + '</tr>' +
+  '</table>' +
+  '<div class="pr-note">' + (r.hasDebts ? ('Starting debt ' + fmtMoney(r.simAva.startBalance) + ' · minimum payments ' + fmtMoney(r.simAva.sumMins) + '/mo · extra payment ' + fmtMoney(r.extra) + '/mo. ' + (r.avaVsSnoInterest >= 0 ? 'Avalanche saves ' + fmtMoney(r.avaVsSnoInterest) + ' in interest vs Snowball' : 'Snowball pays ' + fmtMoney(-r.avaVsSnoInterest) + ' less interest in this scenario') + (r.avaVsSnoMonths !== 0 ? ' and finishes ' + Math.abs(r.avaVsSnoMonths) + ' month(s) ' + (r.avaVsSnoMonths > 0 ? 'sooner' : 'later') + ' than Snowball.' : ' and finishes in the same month.') + (r.simMin.stalled ? ' Minimum-only payments never pay off within 50 years.' : '')) : 'No debts entered.') + '</div>' +
+  '</div>' +
+
+  '<div class="pr-sec"><h3>4 · Monthly payoff schedule — ' + (scheduleTab === 'snowball' ? 'Snowball' : (scheduleTab === 'minimum' ? 'Minimum only' : 'Avalanche')) + '</h3>' + schedHtml + '</div>' +
+
+  '<div class="pr-sec"><h3>5 · Assumptions &amp; disclaimer</h3>' +
+    '<div class="pr-note">FIRE projections are in today’s dollars: portfolio grows at the real return (' + fmtPct(r.realReturn * 100, 2) + ') compounded monthly; contributions are made at the start of each month; FIRE targets = annual spending ÷ withdrawal rate. Lean and Fat FIRE scale today’s spending by the percentages entered. Coast FIRE = Regular FIRE ÷ (1 + real return)^(years to target retirement age). Debt simulations accrue interest monthly (balance × APR ÷ 12, rounded to cents), apply minimum payments to every debt, then direct all extra cash to the target debt (Avalanche: highest APR; Snowball: smallest balance); minimum payments from paid-off debts roll to the next target. Extra debt payments are assumed to come from cash flow outside the stated investing contributions. Not modeled: taxes, fees, market volatility / sequence-of-returns risk, raises, inflation changes, Social Security, pensions, healthcare, variable-rate debt, new borrowing, or early-withdrawal penalties. For education and planning only — not financial, tax or investment advice.</div>' +
+  '</div>' +
+  '<div class="pr-foot">Generated locally on ' + fmtDate(now) + ' by the Offline FIRE &amp; Debt-Free Simulator (single-file HTML app). No data left this device.</div>';
+
+  $('printReport').innerHTML = html;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+  $('themeBtn').setAttribute('aria-pressed', state.theme === 'dark' ? 'true' : 'false');
+  $('themeIcon').innerHTML = state.theme === 'dark'
+    ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>'
+    : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+}
+function syncInputs(){
+  var els = document.querySelectorAll('[data-bind]');
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i], k = el.getAttribute('data-bind');
+    if (el.type === 'checkbox') el.checked = !!state[k];
+    else el.value = state[k];
+  }
+  applyTheme();
+}
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.className = 'toast'; }, 2300);
+}
+function update(){ save(); render(); }
+
+var bindEls = document.querySelectorAll('[data-bind]');
+for (var bi = 0; bi < bindEls.length; bi++) {
+  (function(el){
+    var k = el.getAttribute('data-bind');
+    var handler = function(){
+      if (el.type === 'checkbox') state[k] = el.checked;
+      else if (el.type === 'number') state[k] = Math.max(0, num(el.value));
+      else state[k] = el.value;
+      update();
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+  })(bindEls[bi]);
+}
+
+$('debtList').addEventListener('input', function(e){
+  var t = e.target;
+  var row = t.closest ? t.closest('.debt-row') : null;
+  if (!row) return;
+  var id = row.getAttribute('data-id'), d = null;
+  for (var i = 0; i < state.debts.length; i++) if (state.debts[i].id === id) d = state.debts[i];
+  if (!d) return;
+  var f = t.getAttribute('data-f');
+  if (f === 'name') d.name = t.value;
+  else if (f === 'balance') d.balance = Math.max(0, num(t.value));
+  else if (f === 'apr') d.apr = Math.max(0, num(t.value));
+  else if (f === 'min') d.min = Math.max(0, num(t.value));
+  update();
+});
+$('debtList').addEventListener('click', function(e){
+  var btn = e.target.closest ? e.target.closest('.debt-del') : null;
+  if (!btn) return;
+  var row = btn.closest('.debt-row');
+  var id = row.getAttribute('data-id');
+  state.debts = state.debts.filter(function(x){ return x.id !== id; });
+  renderDebts();
+  update();
+  toast('Debt removed');
+});
+$('addDebt').addEventListener('click', function(){
+  state.debts.push({ id: uid(), name: '', balance: 0, apr: 0, min: 0 });
+  renderDebts();
+  update();
+  var rows = $('debtList').querySelectorAll('.debt-row');
+  if (rows.length) {
+    var inp = rows[rows.length - 1].querySelector('[data-f="name"]');
+    if (inp) inp.focus();
+  }
+});
+$('schedTabs').addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('.tab') : null;
+  if (!t) return;
+  scheduleTab = t.getAttribute('data-tab');
+  var r = compute(state);
+  renderSchedule(r);
+  renderPrintReport(r);
+});
+$('themeBtn').addEventListener('click', function(){
+  state.theme = (state.theme === 'dark') ? 'light' : 'dark';
+  applyTheme();
+  save();
+});
+$('printBtn').addEventListener('click', function(){
+  renderPrintReport(compute(state));
+  window.print();
+});
+
+function download(filename, text, mime){
+  var blob = new Blob([text], { type: mime });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+
+function buildScheduleCsv(r){
+  var sim = scheduleTab === 'snowball' ? r.simSno : (scheduleTab === 'minimum' ? r.simMin : r.simAva);
+  var debtCols = sim.minPay || [];
+  var header = ['month', 'date', 'extra_goes_to', 'payment', 'interest', 'principal', 'total_balance'];
+  for (var d = 0; d < debtCols.length; d++) header.push(debtCols[d].name.replace(/,/g, ' '));
+  var lines = [header.join(',')];
+  for (var i = 0; i < sim.schedule.length; i++) {
+    var row = sim.schedule[i];
+    var dt = new Date(r.today.getFullYear(), r.today.getMonth() + row.m, 1);
+    var bal = sim.series[i + 1] ? sim.series[i + 1].balance : 0;
+    var cols = [row.m, dt.getFullYear() + '-' + pad2(dt.getMonth() + 1), '"' + String(row.target || '').replace(/"/g, '""') + '"', row.payment.toFixed(2), row.interest.toFixed(2), row.principal.toFixed(2), bal.toFixed(2)];
+    for (var c = 0; c < debtCols.length; c++) {
+      var b = row.balances[debtCols[c].id];
+      cols.push(b == null ? '' : b.toFixed(2));
+    }
+    lines.push(cols.join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+$('exportJsonBtn').addEventListener('click', function(){
+  var payload = { app: 'firesim', version: VERSION, exportedAt: new Date().toISOString(), state: state };
+  download('fire_debt_simulator_backup.json', JSON.stringify(payload, null, 2), 'application/json');
+  toast('JSON backup downloaded');
+});
+$('exportCsvBtn').addEventListener('click', function(){
+  var r = compute(state);
+  var name = 'debt_schedule_' + scheduleTab + '.csv';
+  download(name, '\ufeff' + buildScheduleCsv(r), 'text/csv;charset=utf-8');
+  toast('Schedule CSV downloaded (' + scheduleTab + ')');
+});
+$('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+$('importFile').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var data = JSON.parse(String(reader.result));
+      var raw = (data && data.state) ? data.state : data;
+      if (!raw || typeof raw !== 'object') throw new Error('bad file');
+      state = normalizeState(raw);
+      syncInputs(); renderDebts(); update();
+      toast('Backup imported — ' + state.debts.length + ' debts loaded');
+    } catch (err) {
+      toast('Could not import: that is not a FIRE & Debt-Free Simulator JSON backup');
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+});
+$('sampleBtn').addEventListener('click', function(){
+  state = sampleState(); scheduleTab = 'avalanche';
+  syncInputs(); renderDebts(); update();
+  toast('Sample data loaded');
+});
+$('clearBtn').addEventListener('click', function(){
+  state = emptyState(); scheduleTab = 'avalanche';
+  syncInputs(); renderDebts(); update();
+  toast('All data cleared from this browser');
+});
+
+var resizeTimer = null;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){ render(); }, 180);
+});
+
+window.__app = {
+  version: VERSION,
+  compute: function(s, now){ return compute(normalizeState(s || state), now); },
+  simulateDebts: function(debts, extra, strategy){ return simulateDebts(normalizeState({ debts: debts }).debts, extra, strategy); },
+  getState: function(){ return clone(state); },
+  setState: function(s){ state = normalizeState(s); syncInputs(); renderDebts(); update(); },
+  setTab: function(t){ scheduleTab = t; renderSchedule(compute(state)); },
+  sample: sampleState
+};
+
+/* init */
+var saved = load();
+state = saved ? saved : sampleState();
+if (!saved) save();
+syncInputs();
+renderDebts();
+render();
+
+})();
+</script>
+</body>
+</html>

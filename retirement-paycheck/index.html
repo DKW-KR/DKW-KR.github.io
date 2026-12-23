@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>은퇴 후 내 월급 계산기 · 노후 등급 시뮬레이터</title>
+
+  <meta name="description" content="국민연금·퇴직연금·연금저축 인출액을 합쳐 은퇴 후 월 실수령액을 계산하고 S~D 노후 등급과 맞춤 처방전을 보여주는 무료 계산기입니다." />
+  <link rel="canonical" href="https://dkw-kr.github.io/retirement-paycheck/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="무료 계산기 모음" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="은퇴 후 내 월급 계산기 · 노후 등급 시뮬레이터" />
+  <meta property="og:description" content="국민연금·퇴직연금·연금저축 인출액을 합쳐 은퇴 후 월 실수령액을 계산하고 S~D 노후 등급과 맞춤 처방전을 보여주는 무료 계산기입니다." />
+  <meta property="og:url" content="https://dkw-kr.github.io/retirement-paycheck/" />
+  <meta name="twitter:card" content="summary" />
+
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --surface: #ffffff;
+      --surface-2: #edeae1;
+      --ink: #17201b;
+      --muted: #5a665f;
+      --line: #dedad0;
+      --forest: #064e3b;
+      --forest-mid: #047857;
+      --forest-soft: #ecfdf5;
+      --gold: #b45309;
+      --gold-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 2px 12px rgba(23, 32, 27, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1210;
+        --surface: #141d19;
+        --surface-2: #1d2924;
+        --ink: #eef3f0;
+        --muted: #98a69e;
+        --line: #283730;
+        --forest: #065f46;
+        --forest-mid: #10b981;
+        --forest-soft: rgba(16, 185, 129, 0.14);
+        --gold: #f59e0b;
+        --gold-soft: rgba(245, 158, 11, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 16px calc(40px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Hero */
+    .paycheck-hero {
+      background: linear-gradient(145deg, #064e3b 0%, #0f3a2e 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(6, 78, 59, 0.22);
+    }
+
+    .hero-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .grade-badge {
+      flex-shrink: 0;
+      width: 60px; height: 60px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px; font-weight: 800;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .grade-S { background: linear-gradient(135deg, #10b981, #34d399); color: #06281e; border-color: #a7f3d0; }
+    .grade-A { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #082f49; border-color: #bae6fd; }
+    .grade-B { background: linear-gradient(135deg, #d97706, #fbbf24); color: #1c1917; border-color: #fde68a; }
+    .grade-C { background: linear-gradient(135deg, #ea580c, #fb923c); color: #fff; border-color: #fed7aa; }
+    .grade-D { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; border-color: #fecaca; }
+
+    .hero-label { font-size: 12px; color: #a7f3d0; font-weight: 700; }
+    .paycheck-amount {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15;
+    }
+
+    .gap-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 6px; padding: 5px 10px;
+      border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .gap-pill.surplus { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+    .gap-pill.short { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+
+    .stack-bar {
+      height: 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden; display: flex; margin-top: 12px;
+    }
+    .seg-nps { background: #34d399; transition: width 0.2s ease; }
+    .seg-irp { background: #38bdf8; transition: width 0.2s ease; }
+    .seg-priv { background: #fbbf24; transition: width 0.2s ease; }
+
+    .bar-legend {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-top: 7px; font-size: 11.5px; color: #d1fae5;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    .mini-stats {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px; font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .mini-stat-label { color: #a7f3d0; opacity: 0.85; font-size: 11px; }
+    .mini-stat-val { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 13.5px; margin-top: 2px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .age-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+
+    .age-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+
+    .age-box label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .age-box input {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 800; outline: none; margin-top: 2px;
+    }
+
+    .slider-group { display: flex; flex-direction: column; gap: 15px; }
+    .slider-item { display: flex; flex-direction: column; gap: 5px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .slider-label { font-size: 13.5px; font-weight: 700; }
+    .slider-val { font-family: "JetBrains Mono", monospace; font-size: 14.5px; font-weight: 800; color: var(--forest-mid); }
+    input[type="range"] { width: 100%; accent-color: var(--forest-mid); height: 6px; cursor: pointer; }
+
+    .seg-ctrl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 4px; }
+    .seg-ctrl.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .seg-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 9px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .seg-btn small { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .seg-btn.active {
+      background: var(--forest-soft); border-color: var(--forest-mid);
+      color: var(--forest-mid); box-shadow: inset 0 0 0 1px var(--forest-mid);
+    }
+    .seg-btn.active small { color: var(--forest-mid); opacity: 0.9; }
+
+    .insights { display: flex; flex-direction: column; gap: 10px; }
+    .insight-row { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface-2); }
+    .insight-row.warn { background: var(--gold-soft); border-color: rgba(180, 83, 9, 0.35); }
+    .insight-row.danger { background: var(--danger-soft); border-color: rgba(185, 28, 28, 0.35); }
+    .insight-row.ok { background: var(--forest-soft); border-color: rgba(4, 120, 87, 0.35); }
+
+    .insight-title { font-size: 13.5px; font-weight: 800; margin: 0 0 3px; }
+    .insight-desc { font-size: 12.5px; margin: 0; opacity: 0.92; }
+
+    .cta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-copy {
+      flex: 1 1 180px; border: none; border-radius: 12px; padding: 13px 14px;
+      font-family: inherit; font-size: 14px; font-weight: 800;
+      background: var(--forest); color: #fff; cursor: pointer;
+    }
+    .reset-btn {
+      flex: 0 1 100px; border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--ink); border-radius: 12px; padding: 13px 12px;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .cbar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      animation: cbarin .16s ease-out both;
+    }
+    .cbar[hidden] { display: none; }
+    .cbar-t { flex: 1 1 100%; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+    @media (min-width: 560px) { .cbar-t { flex: 1 1 auto; } }
+    .cbtn {
+      appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 8px; padding: 8px 13px; font-family: inherit; font-size: 13px; font-weight: 800;
+      min-height: 40px; cursor: pointer; white-space: nowrap;
+    }
+    .cbtn.yes { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+    @keyframes cbarin { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+    .cta-link {
+      flex: 1 1 200px; text-align: center; text-decoration: none;
+      background: var(--forest-soft); color: var(--forest-mid); border: 1px solid var(--forest-mid);
+      border-radius: 12px; padding: 12px 14px; font-size: 13.5px; font-weight: 800;
+    }
+
+    .toast { font-size: 12px; font-weight: 700; color: var(--forest-mid); text-align: center; min-height: 18px; margin-top: 6px; }
+    .disclaimer { font-size: 11.5px; color: var(--muted); text-align: center; padding: 0 8px; }
+
+    .report-copy-btn {
+      flex: 0 1 104px; border: 1px solid var(--forest-mid); background: var(--forest-soft);
+      color: var(--forest-mid); border-radius: 12px; padding: 13px 12px;
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .basis {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow); font-size: 12.5px; color: var(--muted);
+    }
+    .basis summary { cursor: pointer; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .basis ul { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .basis b { color: var(--ink); }
+
+    .foot { padding: 4px 2px 0; color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+    .foot p { margin: 0; }
+    .foot .buyer { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .foot .buyer .bt { color: var(--ink); font-size: 12.5px; margin-bottom: 4px; }
+    .foot .buyer .cr { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink); opacity: .78; }
+  </style>
+
+  <!-- ===== 무료 계산기 모음 공용 스타일 (상단바 · 광고 슬롯 · 업그레이드 안내) ===== -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+  <style>
+    .hub-topbar{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.3}
+    .hub-topbar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hub-home{color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+    .hub-home:hover{color:#93c5fd;text-decoration:none}
+    .hub-crumb{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hub-ad{box-sizing:border-box;width:100%;max-width:728px;margin:22px auto;padding:14px 12px;border:1px dashed rgba(100,116,139,.55);border-radius:12px;background:rgba(148,163,184,.10);color:#64748b;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11.5px;line-height:1.5}
+    .hub-ad b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+    .hub-ad-wrap{padding:0 16px}
+    .hub-upgrade{box-sizing:border-box;width:100%;max-width:780px;margin:16px auto 0;padding:13px 16px;border:1px solid rgba(100,116,139,.3);border-radius:12px;background:rgba(148,163,184,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.6;color:inherit}
+    .hub-upgrade b{font-weight:700}
+    .hub-upgrade a{font-weight:700;color:#2563eb;text-decoration:underline}
+    @media (prefers-color-scheme: dark){.hub-upgrade a{color:#93c5fd}.hub-ad{color:#94a3b8}}
+    html[data-theme="dark"] .hub-upgrade a{color:#93c5fd}
+    html[data-theme="dark"] .hub-ad{color:#94a3b8}
+    @media print{.hub-topbar,.hub-ad,.hub-upgrade,.hub-ad-wrap{display:none!important}}
+  </style>
+</head>
+<body>
+
+<!-- 공용 상단바: 무료 계산기 모음으로 돌아가기 -->
+<nav class="hub-topbar" aria-label="무료 계산기 모음">
+  <div class="hub-topbar-in">
+    <a class="hub-home" href="/">← 무료 계산기 모음</a>
+    <span class="hub-crumb">은퇴 후 내 월급 계산기</span>
+  </div>
+</nav>
+
+  <div class="wrap">
+    <section class="paycheck-hero" aria-live="polite">
+      <div class="hero-head">
+        <div class="grade-badge grade-B" id="gradeBadge">B</div>
+        <div>
+          <div class="hero-label" id="gradeLabel">노후 준비 B등급 · 목표 대비 84%</div>
+          <div class="paycheck-amount" id="netMonthlyText">0만 원</div>
+          <div class="gap-pill" id="gapPill">계산 중</div>
+        </div>
+      </div>
+
+      <div class="stack-bar">
+        <div class="seg-nps" id="segNps" style="width:40%"></div>
+        <div class="seg-irp" id="segIrp" style="width:30%"></div>
+        <div class="seg-priv" id="segPriv" style="width:20%"></div>
+      </div>
+      <div class="bar-legend">
+        <span><i class="dot" style="background:#34d399"></i>국민연금</span>
+        <span><i class="dot" style="background:#38bdf8"></i>퇴직연금·IRP</span>
+        <span><i class="dot" style="background:#fbbf24"></i>개인연금·배당</span>
+      </div>
+
+      <div class="mini-stats">
+        <div>
+          <div class="mini-stat-label">세전 월 합계</div>
+          <div class="mini-stat-val" id="grossText">0만 원</div>
+        </div>
+        <div>
+          <div class="mini-stat-label">예상 세금</div>
+          <div class="mini-stat-val" id="taxText">0만 원</div>
+        </div>
+        <div>
+          <div class="mini-stat-label">예상 건보료</div>
+          <div class="mini-stat-val" id="nhisText">0만 원</div>
+        </div>
+        <div>
+          <div class="mini-stat-label">은퇴전 월 필요저축</div>
+          <div class="mini-stat-val" id="saveNeedText">0만 원</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>내 나이 · 연금 · 수령 전략 조절</h2>
+
+      <div class="age-grid">
+        <div class="age-box">
+          <label for="inNowAge">현재 나이 (세)</label>
+          <input type="number" id="inNowAge" min="20" max="75" value="40" />
+        </div>
+        <div class="age-box">
+          <label for="inRetireAge">은퇴 목표 나이 (세)</label>
+          <input type="number" id="inRetireAge" min="45" max="80" value="60" />
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">🎯 은퇴 후 목표 생활비 (월)</span>
+            <span class="slider-val" id="valTarget">250만 원</span>
+          </div>
+          <input type="range" id="inTarget" min="100" max="600" step="10" value="250" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">🏛️ 국민연금 정상 수령 예상액 (65세 기준)</span>
+            <span class="slider-val" id="valNps">110만 원</span>
+          </div>
+          <input type="range" id="inNps" min="0" max="250" step="5" value="110" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">⏱️ 국민연금 수령 시기 선택</span>
+          </div>
+          <div class="seg-ctrl">
+            <button type="button" class="seg-btn" id="npsEarly">
+              <span>조기 (60세)</span>
+              <small>-30% 감액</small>
+            </button>
+            <button type="button" class="seg-btn active" id="npsNormal">
+              <span>정상 (65세)</span>
+              <small>기본 100%</small>
+            </button>
+            <button type="button" class="seg-btn" id="npsDelay">
+              <span>연기 (70세)</span>
+              <small>+36% 증액</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">🏦 퇴직연금 · IRP 월 인출액</span>
+            <span class="slider-val" id="valIrp">60만 원</span>
+          </div>
+          <input type="range" id="inIrp" min="0" max="250" step="5" value="60" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">📈 연금저축 · 배당 등 개인현금 (월)</span>
+            <span class="slider-val" id="valPriv">40만 원</span>
+          </div>
+          <input type="range" id="inPriv" min="0" max="250" step="5" value="40" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-label">🏥 건강보험료 적용 방식</span>
+          </div>
+          <div class="seg-ctrl cols-2">
+            <button type="button" class="seg-btn active" id="btnDep">
+              <span>피부양자 유지</span>
+              <small>건보료 0원 (소득 연 2천 이하)</small>
+            </button>
+            <button type="button" class="seg-btn" id="btnLocal">
+              <span>지역가입자 전환</span>
+              <small>연금+재산 기준 월 약 15만 원~</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📋 등급별 맞춤 은퇴 처방전</h2>
+      <div class="insights" id="insights"></div>
+      <div class="cta-row">
+        <button class="btn-copy" type="button" id="copyBtn">은퇴 처방전 요약 펼치기</button>
+        <button class="report-copy-btn" type="button" id="copyTextBtn">요약 복사</button>
+        <button class="reset-btn" type="button" id="resetBtn" aria-expanded="false" aria-controls="resetConfirm">초기화</button>
+      </div>
+      <div class="cbar" id="resetConfirm" hidden>
+        <p class="cbar-t">입력값을 모두 기본값(40세·60세·목표 250만 원 등)으로 되돌립니다.</p>
+        <button class="cbtn yes" type="button" id="resetYes">초기화</button>
+        <button class="cbtn" type="button" id="resetNo">취소</button>
+      </div>
+      <div class="cta-row">
+        <a class="cta-link" href="https://kmong.com/@금취뽀" target="_blank" rel="noopener noreferrer">연금·절세 실전 가이드 스토어 보기</a>
+      </div>
+      <pre id="plainReport" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-family:inherit;font-size:12.5px;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></pre>
+      <div class="toast" id="copyToast"></div>
+    </section>
+
+    <details class="basis">
+      <summary>계산 기준과 한계 (눌러서 펼치기)</summary>
+      <ul>
+        <li><b>세전 월 합계</b> = 국민연금(조기 60세 −30% · 정상 65세 100% · 연기 70세 +36%) + 퇴직연금·IRP 인출액 + 연금저축·배당 등 개인현금</li>
+        <li><b>예상 세금</b> — 사적연금(IRP·연금저축)은 연 1,500만 원 이하 4.4%, 초과분은 16.5%로 계산합니다. 국민연금은 월 120만 원 초과분에 3%를 더합니다. 실제 연금소득세는 나이(55~69세 5.5% · 70~79세 4.4% · 80세 이상 3.3%)와 연금소득공제·종합과세 선택에 따라 달라집니다.</li>
+        <li><b>예상 건보료</b> — 피부양자 유지면 0원, 지역가입자 전환은 국민연금·사적연금 인출액으로 추정해 월 10~28만 원 범위로 계산합니다(재산·자동차·배우자 소득은 반영하지 않음).</li>
+        <li><b>필요 추가 자본</b> = 부족액 × 12 ÷ 0.04 (연 4% 인출 가정) · <b>월 필요 저축</b> = 남은 기간 연 5% 월 복리 적립 가정</li>
+        <li><b>노후 등급</b> — 실수령 ÷ 목표 생활비: S 110% 이상 · A 95% 이상 · B 75% 이상 · C 55% 이상 · D 55% 미만. 사적연금 월 125만 원 초과 또는 피부양자 유지인데 국민연금 연 2,000만 원 초과면 S·A를 B로 한 단계 낮춥니다.</li>
+        <li><b>반영하지 않은 것</b> — 물가 상승률, 배당·이자 금융소득세(15.4%), 연금소득공제, IRP·연금저축 세액공제, ISA, 부부 합산, 퇴직금 일시금, 건보료 정산·재산 기준은 계산에 넣지 않았습니다.</li>
+        <li>실제 연금 수령액·세금·건보료는 국민연금공단·국민건강보험공단·국세청의 결정이 기준입니다. 개별 세무·법률 자문이 아닙니다.</li>
+      </ul>
+    </details>
+
+    <div class="disclaimer">
+      연금소득세(연 1,500만 원 이하 4.4%, 초과 시 16.5% 분리과세 주의) 및 월 필요 저축액(연 5% 복리, 은퇴 후 연 4% 인출 가정)은 추정치입니다.
+    </div>
+
+
+<!-- ============================================================
+  [광고 슬롯: 하단 배너]  data-ad-slot="footer-banner"
+  · Google AdSense: 승인 후 이 div 안에 아래 형식의 코드를 붙여넣으세요.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  · Kakao AdFit: 매체 등록 후 아래 형식의 코드를 붙여넣으세요.
+      <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XXXXXXXX" data-ad-width="320" data-ad-height="100"></ins>
+      <script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script>
+  · 광고 코드를 넣기 전까지는 아래 점선 자리 표시를 그대로 두면 됩니다. (숨기려면 이 블록 전체를 삭제)
+============================================================ -->
+<div class="hub-ad" data-ad-slot="footer-banner" role="complementary" aria-label="광고 영역">
+  <b>광고 영역</b>
+  Google AdSense 또는 Kakao AdFit 코드를 여기에 붙여넣으세요.
+</div>
+
+<aside class="hub-upgrade">
+  <b>더 정밀한 실전 도구가 필요하다면</b> — 이 페이지는 무료 공개용 계산기입니다. 정밀 가이드·문서 패키지 등 유료 실전 도구는 크몽 스토어 ‘금취뽀’(<a href="https://kmong.com/@금취뽀" target="_blank" rel="noopener noreferrer">kmong.com/@금취뽀</a>)에서 확인할 수 있습니다.
+</aside>
+
+    <footer class="foot">
+      <p>기준: 2026년 12월 공개 제도·요율 · 참고용 추정 도구(국민연금공단 · 국민건강보험공단 · 국세청 · 국가법령정보센터 자료 대조)</p>
+      <p>© 금취뽀 · 본 계산기는 무료 공개용이며 계산 결과는 참고용입니다. 실제 연금·세금·건보료는 관계 기관의 결정이 기준입니다.</p>
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      rp2_now: 40, rp2_ret: 60, rp2_target: 250, rp2_nps: 110,
+      rp2_nps_mode: "normal", rp2_irp: 60, rp2_priv: 40, rp2_nhis: "dep"
+    };
+
+    const el = {
+      inNowAge: document.getElementById("inNowAge"),
+      inRetireAge: document.getElementById("inRetireAge"),
+      inTarget: document.getElementById("inTarget"),
+      inNps: document.getElementById("inNps"),
+      inIrp: document.getElementById("inIrp"),
+      inPriv: document.getElementById("inPriv"),
+      valTarget: document.getElementById("valTarget"),
+      valNps: document.getElementById("valNps"),
+      valIrp: document.getElementById("valIrp"),
+      valPriv: document.getElementById("valPriv"),
+      npsEarly: document.getElementById("npsEarly"),
+      npsNormal: document.getElementById("npsNormal"),
+      npsDelay: document.getElementById("npsDelay"),
+      btnDep: document.getElementById("btnDep"),
+      btnLocal: document.getElementById("btnLocal"),
+      gradeBadge: document.getElementById("gradeBadge"),
+      gradeLabel: document.getElementById("gradeLabel"),
+      netMonthlyText: document.getElementById("netMonthlyText"),
+      gapPill: document.getElementById("gapPill"),
+      grossText: document.getElementById("grossText"),
+      taxText: document.getElementById("taxText"),
+      nhisText: document.getElementById("nhisText"),
+      saveNeedText: document.getElementById("saveNeedText"),
+      segNps: document.getElementById("segNps"),
+      segIrp: document.getElementById("segIrp"),
+      segPriv: document.getElementById("segPriv"),
+      insights: document.getElementById("insights"),
+      copyBtn: document.getElementById("copyBtn"),
+      copyTextBtn: document.getElementById("copyTextBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      copyToast: document.getElementById("copyToast"),
+      resetConfirm: document.getElementById("resetConfirm"),
+      resetYes: document.getElementById("resetYes"),
+      resetNo: document.getElementById("resetNo")
+    };
+
+    let npsMode = DEFAULTS.rp2_nps_mode;
+    let nhisMode = DEFAULTS.rp2_nhis;
+    let lastReport = "";
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+
+    function loadSaved() {
+      [["rp2_now", el.inNowAge], ["rp2_ret", el.inRetireAge], ["rp2_target", el.inTarget], ["rp2_nps", el.inNps], ["rp2_irp", el.inIrp], ["rp2_priv", el.inPriv]].forEach(([k, input]) => {
+        const v = safeGet(k);
+        if (v !== null && v !== "" && !Number.isNaN(Number(v))) input.value = v;
+      });
+      const nm = safeGet("rp2_nps_mode");
+      const hm = safeGet("rp2_nhis");
+      if (nm === "early" || nm === "normal" || nm === "delay") npsMode = nm;
+      if (hm === "dep" || hm === "local") nhisMode = hm;
+    }
+
+    function fmtMan(val) {
+      return `${(Math.round(val * 10) / 10).toLocaleString("ko-KR")}만 원`;
+    }
+
+    function calcMonthlySave(targetCapitalMan, years) {
+      if (targetCapitalMan <= 0) return 0;
+      if (years <= 0) return targetCapitalMan;
+      const r = 0.05 / 12;
+      const n = years * 12;
+      return Math.round(targetCapitalMan * r / (Math.pow(1 + r, n) - 1));
+    }
+
+    let lastNowAge = DEFAULTS.rp2_now, lastRetAge = DEFAULTS.rp2_ret;
+
+    function update() {
+      const nowRaw = el.inNowAge.value.trim();
+      const retRaw = el.inRetireAge.value.trim();
+      let nowAge = nowRaw === "" ? DEFAULTS.rp2_now : Number(nowRaw);
+      if (!isFinite(nowAge)) nowAge = DEFAULTS.rp2_now;
+      nowAge = Math.round(Math.max(20, Math.min(75, nowAge)));
+      let retAge = retRaw === "" ? DEFAULTS.rp2_ret : Number(retRaw);
+      if (!isFinite(retAge)) retAge = DEFAULTS.rp2_ret;
+      retAge = Math.round(Math.max(nowAge + 1, Math.min(80, retAge)));
+      if (nowRaw !== "" && Number(nowRaw) !== nowAge) el.inNowAge.value = String(nowAge);
+      if (retRaw !== "" && Number(retRaw) !== retAge) el.inRetireAge.value = String(retAge);
+      lastNowAge = nowAge; lastRetAge = retAge;
+      const yearsLeft = retAge - nowAge;
+
+      const target = Number(el.inTarget.value);
+      const baseNps = Number(el.inNps.value);
+      const npsMult = npsMode === "early" ? 0.7 : (npsMode === "delay" ? 1.36 : 1.0);
+      const nps = Math.round(baseNps * npsMult * 10) / 10;
+      const irp = Number(el.inIrp.value);
+      const priv = Number(el.inPriv.value);
+
+      el.valTarget.textContent = `${target}만 원`;
+      el.valNps.textContent = `${baseNps}만 → 실제 ${nps}만 원`;
+      el.valIrp.textContent = `${irp}만 원`;
+      el.valPriv.textContent = `${priv}만 원`;
+
+      el.npsEarly.classList.toggle("active", npsMode === "early");
+      el.npsNormal.classList.toggle("active", npsMode === "normal");
+      el.npsDelay.classList.toggle("active", npsMode === "delay");
+      el.btnDep.classList.toggle("active", nhisMode === "dep");
+      el.btnLocal.classList.toggle("active", nhisMode === "local");
+
+      const gross = nps + irp + priv;
+      const privateMonthly = irp + priv;
+      const privateAnnual = privateMonthly * 12;
+
+      let monthlyTax = privateAnnual <= 1500
+        ? privateMonthly * 0.044
+        : (125 * 0.044) + ((privateMonthly - 125) * 0.165);
+      if (nps > 120) monthlyTax += (nps - 120) * 0.03;
+
+      let monthlyNhis = 0;
+      if (nhisMode === "local") {
+        monthlyNhis = Math.min(28, Math.max(10, 8 + nps * 0.045 + privateMonthly * 0.02));
+      }
+
+      const net = Math.max(0, gross - monthlyTax - monthlyNhis);
+      const diff = net - target;
+      const ratio = target > 0 ? Math.round((net / target) * 100) : 100;
+
+      // 필요 저축액 역산
+      const shortMan = diff < 0 ? Math.abs(diff) : 0;
+      const neededCapitalMan = Math.round((shortMan * 12) / 0.04);
+      const monthlySaveNeed = calcMonthlySave(neededCapitalMan, yearsLeft);
+
+      // 등급 판정 (S/A/B/C/D)
+      let grade = "S";
+      if (ratio < 55) grade = "D";
+      else if (ratio < 75) grade = "C";
+      else if (ratio < 95) grade = "B";
+      else if (ratio < 110) grade = "A";
+      // 세금/피부양자 위험 페널티 반영
+      if ((grade === "S" || grade === "A") && (privateMonthly > 125 || (nhisMode === "dep" && nps * 12 > 2000))) {
+        grade = "B";
+      }
+
+      el.gradeBadge.textContent = grade;
+      el.gradeBadge.className = `grade-badge grade-${grade}`;
+      el.gradeLabel.textContent = `노후 준비 ${grade}등급 · 목표 생활비 대비 ${ratio}%`;
+      el.netMonthlyText.textContent = fmtMan(net);
+      el.grossText.textContent = fmtMan(gross);
+      el.taxText.textContent = monthlyTax > 0 ? `-${Math.round(monthlyTax * 10) / 10}만 원` : "0만 원";
+      el.nhisText.textContent = (nhisMode === "local" && monthlyNhis > 0) ? `-${Math.round(monthlyNhis * 10) / 10}만 원` : "0만 원";
+      el.saveNeedText.textContent = monthlySaveNeed > 0 ? `${monthlySaveNeed}만 원` : "달성";
+
+      el.gapPill.className = "gap-pill " + (diff >= 0 ? "surplus" : "short");
+      el.gapPill.textContent = Math.abs(diff) < 0.05
+        ? "목표와 매달 정확히 같아요"
+        : (diff > 0 ? `목표보다 매달 +${fmtMan(diff)} 여유` : `목표보다 매달 ${fmtMan(shortMan)} 부족`);
+
+      const denom = Math.max(gross, 1);
+      el.segNps.style.width = `${(nps / denom) * 100}%`;
+      el.segIrp.style.width = `${(irp / denom) * 100}%`;
+      el.segPriv.style.width = `${(priv / denom) * 100}%`;
+
+      const list = [];
+      if (shortMan > 0) {
+        list.push({
+          tone: grade === "D" ? "danger" : "warn",
+          title: `[${grade}등급 처방] ${retAge}세까지 월 ${monthlySaveNeed}만 원 추가 적립 필요`,
+          desc: `부족한 월 ${fmtMan(shortMan)}을 메우려면 연 4% 인출 기준 약 ${(neededCapitalMan / 10000).toFixed(1)}억 원(${neededCapitalMan.toLocaleString("ko-KR")}만 원)이 더 필요해요. 남은 ${yearsLeft}년 동안 연 5% 수익률로 매달 약 ${monthlySaveNeed}만 원씩 연금저축·ISA·배당 ETF에 적립하면 목표 생활비가 맞춰집니다.`
+        });
+      } else {
+        list.push({
+          tone: "ok",
+          title: `[${grade}등급] 은퇴 현금흐름 목표 달성!`,
+          desc: "세금과 건보료를 제하고도 목표 생활비를 채웠어요. 물가 상승(연 2~3%)만 방어하면 됩니다."
+        });
+      }
+
+      if (privateMonthly > 125) {
+        const minYears = Math.ceil((privateAnnual * 10) / 1500);
+        list.push({
+          tone: "danger",
+          title: `사적연금 월 ${privateMonthly}만 원 → 16.5% 세금 폭탄 주의`,
+          desc: `연 1,500만 원(월 125만 원)을 넘기면 저율과세(3.3~5.5%)가 깨져요. 예를 들어 10년 치 적립금이라면 수령 기간을 최소 ${minYears}년 이상으로 늘려 월 125만 원 이하로 쪼개 받으세요.`
+        });
+      } else if (privateMonthly > 0) {
+        list.push({
+          tone: "ok",
+          title: `사적연금 월 ${privateMonthly}만 원 (저율과세 3.3~5.5% 방어 중)`,
+          desc: "연 1,500만 원 한도 안쪽이라 세금을 가장 적게 내며 인출하는 최적 구간입니다."
+        });
+      }
+
+      if (nhisMode === "dep" && nps * 12 > 2000) {
+        list.push({
+          tone: "danger",
+          title: `국민연금 연 ${Math.round(nps * 12).toLocaleString("ko-KR")}만 원 → 피부양자 탈락 위험`,
+          desc: "공적연금 등 합산 소득이 연 2,000만 원(월 167만 원)을 넘으면 지역가입자로 전환돼 건보료가 부과돼요. 위에서 '지역가입자 전환'을 눌러 실제 손에 남는 금액을 꼭 대조해 보세요."
+        });
+      }
+
+      if (npsMode === "normal" && shortMan > 20 && baseNps > 0) {
+        const delayedNps = Math.round(baseNps * 1.36);
+        list.push({
+          tone: "warn",
+          title: "국민연금 연기(70세) 활용 시 월 수령액 비교",
+          desc: `지금 65세(${baseNps}만 원) 대신 70세까지 5년 연기하면 매달 ${delayedNps}만 원(+${delayedNps - baseNps}만 원)으로 올라 부족분을 크게 줄일 수 있어요. (단, 65~69세 공백기를 IRP로 버틸 수 있을 때 추천)`
+        });
+      }
+
+      el.insights.innerHTML = "";
+      const reportLines = [
+        `[은퇴 후 내 월급 처방전] 등급: ${grade}등급 (목표 대비 ${ratio}%)`,
+        `- 현재 ${nowAge}세 → 은퇴 목표 ${retAge}세 (잔여 ${yearsLeft}년)`,
+        `- 실수령 월급: ${fmtMan(net)} (목표 ${target}만 원 / 세금 ${monthlyTax > 0 ? "-" + Math.round(monthlyTax * 10)/10 + "만 원" : "0만 원"} / 건보료 ${nhisMode === "local" && monthlyNhis > 0 ? "-" + Math.round(monthlyNhis * 10)/10 + "만 원" : "0만 원"})`,
+        `- 은퇴 전 월 필요 추가 저축: ${monthlySaveNeed > 0 ? monthlySaveNeed + "만 원" : "달성"}`,
+        "",
+        "[맞춤 처방전]"
+      ];
+
+      list.forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = `insight-row ${it.tone}`;
+        const t = document.createElement("p");
+        t.className = "insight-title";
+        t.textContent = it.title;
+        const d = document.createElement("p");
+        d.className = "insight-desc";
+        d.textContent = it.desc;
+        div.appendChild(t);
+        div.appendChild(d);
+        el.insights.appendChild(div);
+
+        reportLines.push(`${idx + 1}. ${it.title}`);
+        reportLines.push(`   ${it.desc}`);
+      });
+
+      lastReport = reportLines.join("\n");
+      const plain = document.getElementById("plainReport");
+      if (plain) plain.textContent = lastReport;
+    }
+
+    [["rp2_now", el.inNowAge], ["rp2_ret", el.inRetireAge], ["rp2_target", el.inTarget], ["rp2_nps", el.inNps], ["rp2_irp", el.inIrp], ["rp2_priv", el.inPriv]].forEach(([k, input]) => {
+      input.addEventListener("input", () => {
+        update();
+        safeSet(k, input.value);
+        if (input === el.inNowAge || input === el.inRetireAge) {
+          safeSet("rp2_now", el.inNowAge.value);
+          safeSet("rp2_ret", el.inRetireAge.value);
+        }
+      });
+    });
+
+    [el.inNowAge, el.inRetireAge].forEach((input) => {
+      input.addEventListener("blur", () => {
+        if (input.value.trim() === "" || !isFinite(Number(input.value))) {
+          input.value = String(input === el.inNowAge ? lastNowAge : lastRetAge);
+        }
+        update();
+        safeSet("rp2_now", el.inNowAge.value);
+        safeSet("rp2_ret", el.inRetireAge.value);
+      });
+    });
+
+    el.npsEarly.addEventListener("click", () => { npsMode = "early"; safeSet("rp2_nps_mode", "early"); update(); });
+    el.npsNormal.addEventListener("click", () => { npsMode = "normal"; safeSet("rp2_nps_mode", "normal"); update(); });
+    el.npsDelay.addEventListener("click", () => { npsMode = "delay"; safeSet("rp2_nps_mode", "delay"); update(); });
+    el.btnDep.addEventListener("click", () => { nhisMode = "dep"; safeSet("rp2_nhis", "dep"); update(); });
+    el.btnLocal.addEventListener("click", () => { nhisMode = "local"; safeSet("rp2_nhis", "local"); update(); });
+
+    el.copyBtn.addEventListener("click", () => {
+      const plain = document.getElementById("plainReport");
+      const open = plain.style.display === "block";
+      plain.style.display = open ? "none" : "block";
+      el.copyBtn.textContent = open ? "은퇴 처방전 요약 펼치기" : "은퇴 처방전 요약 접기";
+      el.copyToast.textContent = open ? "" : "아래 박스의 [요약 복사]를 누르면 바로 복사되고, 길게 눌러 전체 선택해도 됩니다.";
+    });
+
+    el.copyTextBtn.addEventListener("click", () => {
+      const plain = document.getElementById("plainReport");
+      plain.style.display = "block";
+      el.copyBtn.textContent = "은퇴 처방전 요약 접기";
+      const done = () => { el.copyToast.textContent = "처방전 요약을 복사했어요. 메모·카톡에 붙여넣어 보세요."; };
+      const fail = () => { el.copyToast.textContent = "복사가 막힌 환경이에요. 아래 박스를 길게 눌러 복사해 주세요."; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastReport).then(done, fail);
+        } else {
+          fail();
+        }
+      } catch (e) { fail(); }
+    });
+
+    function doReset() {
+      el.inNowAge.value = DEFAULTS.rp2_now;
+      el.inRetireAge.value = DEFAULTS.rp2_ret;
+      el.inTarget.value = DEFAULTS.rp2_target;
+      el.inNps.value = DEFAULTS.rp2_nps;
+      el.inIrp.value = DEFAULTS.rp2_irp;
+      el.inPriv.value = DEFAULTS.rp2_priv;
+      npsMode = DEFAULTS.rp2_nps_mode;
+      nhisMode = DEFAULTS.rp2_nhis;
+      try {
+        ["rp2_now", "rp2_ret", "rp2_target", "rp2_nps", "rp2_nps_mode", "rp2_irp", "rp2_priv", "rp2_nhis"].forEach((k) => localStorage.removeItem(k));
+      } catch (e) {}
+      el.copyToast.textContent = "기본값으로 되돌렸어요.";
+      el.copyBtn.textContent = "은퇴 처방전 요약 펼치기";
+      document.getElementById("plainReport").style.display = "none";
+      el.resetConfirm.hidden = true;
+      el.resetBtn.setAttribute("aria-expanded", "false");
+      update();
+    }
+    el.resetBtn.setAttribute("aria-expanded", "false");
+    el.resetBtn.addEventListener("click", () => {
+      el.resetConfirm.hidden = false;
+      el.resetBtn.setAttribute("aria-expanded", "true");
+      el.resetYes.focus();
+    });
+    el.resetNo.addEventListener("click", () => {
+      el.resetConfirm.hidden = true;
+      el.resetBtn.setAttribute("aria-expanded", "false");
+      el.resetBtn.focus();
+    });
+    el.resetYes.addEventListener("click", doReset);
+
+    loadSaved();
+    update();
+  </script>
+</body>
+</html>
