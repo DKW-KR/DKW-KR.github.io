@@ -35,7 +35,7 @@
 
 ### 1) Google AdSense
 
-> **현재 상태 (2026-12-23)**: AdSense 계정 `simon199990@gmail.com` 생성 완료 · 게시자 ID **`ca-pub-3003678218319977`**.
+> **현재 상태 (2026-12-23)**: AdSense 계정 생성 완료 · 게시자 ID **`ca-pub-3003678218319977`**.
 > - 모든 페이지 `<head>`에 `google-adsense-account` 메타 태그와 AdSense 로더 스크립트가 이미 들어 있습니다.
 > - `ads.txt`에 `google.com, pub-3003678218319977, DIRECT, f08c47fec0942fa0` 줄이 이미 들어 있습니다.
 > - 사이트 검토·승인 후, AdSense에서 만든 광고 단위 ID(`data-ad-slot`)만 아래 자리에 넣으면 됩니다.

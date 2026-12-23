@@ -373,7 +373,7 @@
 
         <div class="slider-item">
           <div class="slider-head">
-            <span class="slider-label">🏛️ 국민연금 정상 수령 예상액 (65세 기준)</span>
+            <span class="slider-label">🏛️ 국민연금 정상 수령 예상액 (<span id="npsAge">65세 기준</span>)</span>
             <span class="slider-val" id="valNps">110만 원</span>
           </div>
           <input type="range" id="inNps" min="0" max="250" step="5" value="110" />
@@ -422,11 +422,11 @@
           <div class="seg-ctrl cols-2">
             <button type="button" class="seg-btn active" id="btnDep">
               <span>피부양자 유지</span>
-              <small>건보료 0원 (소득 연 2천 이하)</small>
+              <small>소득이 연 2천만 원을 넘으면 자동 전환</small>
             </button>
             <button type="button" class="seg-btn" id="btnLocal">
               <span>지역가입자 전환</span>
-              <small>연금+재산 기준 월 약 15만 원~</small>
+              <small>국민연금 기준으로 계산, 재산은 제외</small>
             </button>
           </div>
         </div>
@@ -456,18 +456,18 @@
     <details class="basis">
       <summary>계산 기준과 한계 (눌러서 펼치기)</summary>
       <ul>
-        <li><b>세전 월 합계</b> = 국민연금(조기 60세 −30% · 정상 65세 100% · 연기 70세 +36%) + 퇴직연금·IRP 인출액 + 연금저축·배당 등 개인현금</li>
-        <li><b>예상 세금</b> — 사적연금(IRP·연금저축)은 연 1,500만 원 이하 4.4%, 초과분은 16.5%로 계산합니다. 국민연금은 월 120만 원 초과분에 3%를 더합니다. 실제 연금소득세는 나이(55~69세 5.5% · 70~79세 4.4% · 80세 이상 3.3%)와 연금소득공제·종합과세 선택에 따라 달라집니다.</li>
-        <li><b>예상 건보료</b> — 피부양자 유지면 0원, 지역가입자 전환은 국민연금·사적연금 인출액으로 추정해 월 10~28만 원 범위로 계산합니다(재산·자동차·배우자 소득은 반영하지 않음).</li>
-        <li><b>필요 추가 자본</b> = 부족액 × 12 ÷ 0.04 (연 4% 인출 가정) · <b>월 필요 저축</b> = 남은 기간 연 5% 월 복리 적립 가정</li>
-        <li><b>노후 등급</b> — 실수령 ÷ 목표 생활비: S 110% 이상 · A 95% 이상 · B 75% 이상 · C 55% 이상 · D 55% 미만. 사적연금 월 125만 원 초과 또는 피부양자 유지인데 국민연금 연 2,000만 원 초과면 S·A를 B로 한 단계 낮춥니다.</li>
-        <li><b>반영하지 않은 것</b> — 물가 상승률, 배당·이자 금융소득세(15.4%), 연금소득공제, IRP·연금저축 세액공제, ISA, 부부 합산, 퇴직금 일시금, 건보료 정산·재산 기준은 계산에 넣지 않았습니다.</li>
+        <li><b>세전 월 합계</b> = 국민연금 + 퇴직연금·IRP 인출액 + 연금저축·배당 등 개인현금. 국민연금은 태어난 해에 따라 정상 60~65세, 조기는 5년 빨리 −30%, 연기는 5년 늦게 +36%입니다. 태어난 해는 올해에서 현재 나이를 빼서 구합니다. 은퇴한 뒤 국민연금이 나오기 전 기간은 국민연금을 0원으로 봅니다.</li>
+        <li><b>예상 세금</b>: 사적연금은 연 1,500만 원 이하이면 5.5%(70세 전)·4.4%(70대)·3.3%(80세부터), 넘으면 전체 금액에 16.5%입니다. 국민연금과 합쳐 종합소득세로 신고하는 금액과 비교해 적은 쪽을 씁니다. 국민연금은 모두 과세대상으로 보고, 본인공제·연금소득공제·표준세액공제만 넣었습니다. 퇴직금에서 나오는 연금과 배당은 세금이 다르지만 나누어 입력받지 않아 모두 사적연금으로 계산합니다.</li>
+        <li><b>예상 건보료</b>: 지역가입자는 국민연금의 50%에 7.19%를 곱하고 장기요양보험료(13.14%)를 더합니다. 소득이 적으면 최저보험료를 냅니다. 재산은 묻지 않으므로 집이나 땅이 있으면 실제 보험료가 더 많습니다. 피부양자를 골라도 국민연금이 연 2,000만 원을 넘으면 지역가입자로 계산합니다. 피부양자가 되려면 재산과 다른 소득 요건도 맞아야 합니다.</li>
+        <li><b>필요 추가 자본</b> = 국민연금을 받는 때의 부족액 × 12 ÷ 0.04 (연 4% 인출 가정) + 국민연금이 나오기 전에 더 모자라는 돈 · <b>월 필요 저축</b> = 남은 기간 연 5% 월 복리 적립 가정. 수익률은 보장되지 않습니다.</li>
+        <li><b>노후 등급</b> — 실수령 ÷ 목표 생활비: S 110% 이상 · A 95% 이상 · B 75% 이상 · C 55% 이상 · D 55% 미만. 더 빠듯한 시기를 기준으로 매기고, 사적연금 월 125만 원 초과 또는 국민연금 연 2,000만 원 초과로 피부양자가 될 수 없으면 S·A를 B로 낮춥니다.</li>
+        <li><b>반영하지 않은 것</b> — 물가 상승률, 배당·이자 금융소득세(15.4%), IRP·연금저축 세액공제, ISA, 부부 합산, 퇴직금 일시금, 건보료 정산·재산 기준은 계산에 넣지 않았습니다.</li>
         <li>실제 연금 수령액·세금·건보료는 국민연금공단·국민건강보험공단·국세청의 결정이 기준입니다. 개별 세무·법률 자문이 아닙니다.</li>
       </ul>
     </details>
 
     <div class="disclaimer">
-      연금소득세(연 1,500만 원 이하 4.4%, 초과 시 16.5% 분리과세 주의) 및 월 필요 저축액(연 5% 복리, 은퇴 후 연 4% 인출 가정)은 추정치입니다.
+      연금소득세와 월 필요 저축액(연 5% 복리, 은퇴 후 연 4% 인출 가정)은 추정치입니다.
     </div>
 
 
@@ -569,6 +569,31 @@
       return Math.round(targetCapitalMan * r / (Math.pow(1 + r, n) - 1));
     }
 
+    // 국민연금을 받기 시작하는 나이(국민연금법 부칙 제8541호 제8조)
+    function npsStart(birth) {
+      const add = birth <= 1952 ? 0 : birth <= 1956 ? 1 : birth <= 1960 ? 2 : birth <= 1964 ? 3 : birth <= 1968 ? 4 : 5;
+      return { early: 55 + add, normal: 60 + add, delay: 65 + add };
+    }
+    // 연금만 있는 사람의 한 해 세금(지방소득세 포함, 만 원). 본인공제와 표준세액공제만 넣고, 국민연금은 모두 과세대상으로 본다
+    function pensionTaxYear(pub, prv, age) {
+      const ded = (t) => t <= 350 ? t : Math.min(900, t <= 700 ? 350 + (t - 350) * 0.4 : t <= 1400 ? 490 + (t - 700) * 0.2 : 630 + (t - 1400) * 0.1);
+      const whole = (t) => {
+        const b = Math.max(0, t - ded(t) - 150 - (age >= 70 ? 100 : 0));
+        const g = b <= 1400 ? b * 0.06 : b <= 5000 ? 84 + (b - 1400) * 0.15 : b <= 8800 ? 624 + (b - 5000) * 0.24 : b <= 15000 ? 1536 + (b - 8800) * 0.35 : 3706 + (b - 15000) * 0.38;
+        return Math.max(0, g - 7) * 1.1;
+      };
+      // 연 1,500만 원을 넘으면 전체 금액에 16.5%(소득세법 제64조의4). 종합과세와 비교해 적은 쪽을 쓴다
+      const rate = prv > 1500 ? 0.165 : age >= 80 ? 0.033 : age >= 70 ? 0.044 : 0.055;
+      const separate = whole(pub) + prv * rate, combined = whole(pub + prv);
+      return { tax: Math.min(separate, combined), combined: combined < separate };
+    }
+    // 지역가입자 월 보험료(만 원). 재산이 없고 소득은 국민연금뿐인 경우(국민건강보험법 시행령 제42조·제44조)
+    function localNhis(npsMonthly) {
+      const m = npsMonthly * 10000 * 0.5;
+      const h = m <= 280000 ? 20160 : Math.min(4591740, Math.floor(m * 0.0719 / 10) * 10);
+      return (h + Math.floor(h * 0.1314 / 10) * 10) / 10000;
+    }
+
     let lastNowAge = DEFAULTS.rp2_now, lastRetAge = DEFAULTS.rp2_ret;
 
     function update() {
@@ -588,12 +613,17 @@
       const target = Number(el.inTarget.value);
       const baseNps = Number(el.inNps.value);
       const npsMult = npsMode === "early" ? 0.7 : (npsMode === "delay" ? 1.36 : 1.0);
-      const nps = Math.round(baseNps * npsMult * 10) / 10;
+      const fullNps = Math.round(baseNps * npsMult * 10) / 10;
+      const ages = npsStart(new Date().getFullYear() - nowAge), startAge = ages[npsMode];
+      el.npsEarly.querySelector("span").textContent = `조기 (${ages.early}세)`;
+      el.npsNormal.querySelector("span").textContent = `정상 (${ages.normal}세)`;
+      el.npsDelay.querySelector("span").textContent = `연기 (${ages.delay}세)`;
+      document.getElementById("npsAge").textContent = `${ages.normal}세 기준`;
       const irp = Number(el.inIrp.value);
       const priv = Number(el.inPriv.value);
 
       el.valTarget.textContent = `${target}만 원`;
-      el.valNps.textContent = `${baseNps}만 → 실제 ${nps}만 원`;
+      el.valNps.textContent = `${baseNps}만 → 실제 ${fullNps}만 원`;
       el.valIrp.textContent = `${irp}만 원`;
       el.valPriv.textContent = `${priv}만 원`;
 
@@ -603,27 +633,28 @@
       el.btnDep.classList.toggle("active", nhisMode === "dep");
       el.btnLocal.classList.toggle("active", nhisMode === "local");
 
-      const gross = nps + irp + priv;
       const privateMonthly = irp + priv;
       const privateAnnual = privateMonthly * 12;
-
-      let monthlyTax = privateAnnual <= 1500
-        ? privateMonthly * 0.044
-        : (125 * 0.044) + ((privateMonthly - 125) * 0.165);
-      if (nps > 120) monthlyTax += (nps - 120) * 0.03;
-
-      let monthlyNhis = 0;
-      if (nhisMode === "local") {
-        monthlyNhis = Math.min(28, Math.max(10, 8 + nps * 0.045 + privateMonthly * 0.02));
-      }
-
-      const net = Math.max(0, gross - monthlyTax - monthlyNhis);
+      // 국민연금이 나오기 전과 나온 뒤를 따로 계산하고, 더 빠듯한 시기를 크게 보여 준다
+      const stage = (age, pub) => {
+        const gross = pub + irp + priv, t = pensionTaxYear(pub * 12, privateAnnual, age), monthlyTax = t.tax / 12;
+        const dropped = nhisMode === "dep" && pub * 12 > 2000;
+        const monthlyNhis = nhisMode === "local" || dropped ? localNhis(pub) : 0;
+        return { age, nps: pub, gross, monthlyTax, combined: t.combined, dropped, monthlyNhis, net: Math.max(0, gross - monthlyTax - monthlyNhis) };
+      };
+      const later = stage(Math.max(retAge, startAge), fullNps);
+      const bridge = startAge > retAge ? stage(retAge, 0) : null;
+      const cur = bridge && bridge.net < later.net ? bridge : later;
+      const { nps, gross, monthlyTax, monthlyNhis, net } = cur;
       const diff = net - target;
       const ratio = target > 0 ? Math.round((net / target) * 100) : 100;
+      const when = cur === bridge ? `${retAge}~${startAge - 1}세(국민연금 받기 전)` : `${cur.age}세부터`;
 
       // 필요 저축액 역산
       const shortMan = diff < 0 ? Math.abs(diff) : 0;
-      const neededCapitalMan = Math.round((shortMan * 12) / 0.04);
+      const laterShort = Math.max(0, target - later.net), bridgeShort = bridge ? Math.max(0, target - bridge.net) : 0;
+      const bridgeNeed = bridge ? Math.max(0, bridgeShort - laterShort) * 12 * (startAge - retAge) : 0;
+      const neededCapitalMan = Math.round((laterShort * 12) / 0.04 + bridgeNeed);
       const monthlySaveNeed = calcMonthlySave(neededCapitalMan, yearsLeft);
 
       // 등급 판정 (S/A/B/C/D)
@@ -633,17 +664,17 @@
       else if (ratio < 95) grade = "B";
       else if (ratio < 110) grade = "A";
       // 세금/피부양자 위험 페널티 반영
-      if ((grade === "S" || grade === "A") && (privateMonthly > 125 || (nhisMode === "dep" && nps * 12 > 2000))) {
+      if ((grade === "S" || grade === "A") && (privateMonthly > 125 || cur.dropped)) {
         grade = "B";
       }
 
       el.gradeBadge.textContent = grade;
       el.gradeBadge.className = `grade-badge grade-${grade}`;
-      el.gradeLabel.textContent = `노후 준비 ${grade}등급 · 목표 생활비 대비 ${ratio}%`;
+      el.gradeLabel.textContent = `노후 준비 ${grade}등급 · 목표 생활비 대비 ${ratio}% · ${when}`;
       el.netMonthlyText.textContent = fmtMan(net);
       el.grossText.textContent = fmtMan(gross);
       el.taxText.textContent = monthlyTax > 0 ? `-${Math.round(monthlyTax * 10) / 10}만 원` : "0만 원";
-      el.nhisText.textContent = (nhisMode === "local" && monthlyNhis > 0) ? `-${Math.round(monthlyNhis * 10) / 10}만 원` : "0만 원";
+      el.nhisText.textContent = (monthlyNhis > 0) ? `-${Math.round(monthlyNhis * 10) / 10}만 원` : "0만 원";
       el.saveNeedText.textContent = monthlySaveNeed > 0 ? `${monthlySaveNeed}만 원` : "달성";
 
       el.gapPill.className = "gap-pill " + (diff >= 0 ? "surplus" : "short");
@@ -657,11 +688,18 @@
       el.segPriv.style.width = `${(priv / denom) * 100}%`;
 
       const list = [];
+      if (bridge) {
+        list.push({
+          tone: bridgeShort > 0 ? "danger" : "warn",
+          title: `${retAge}세부터 ${startAge - 1}세까지는 국민연금이 나오지 않습니다`,
+          desc: `국민연금은 ${startAge}세부터 받습니다. 그 전에는 한 달 ${fmtMan(bridge.net)}, ${startAge}세부터는 한 달 ${fmtMan(later.net)}을 쓸 수 있습니다. 위의 큰 숫자는 둘 중 더 빠듯한 시기의 금액입니다.`
+        });
+      }
       if (shortMan > 0) {
         list.push({
           tone: grade === "D" ? "danger" : "warn",
           title: `[${grade}등급 처방] ${retAge}세까지 월 ${monthlySaveNeed}만 원 추가 적립 필요`,
-          desc: `부족한 월 ${fmtMan(shortMan)}을 메우려면 연 4% 인출 기준 약 ${(neededCapitalMan / 10000).toFixed(1)}억 원(${neededCapitalMan.toLocaleString("ko-KR")}만 원)이 더 필요해요. 남은 ${yearsLeft}년 동안 연 5% 수익률로 매달 약 ${monthlySaveNeed}만 원씩 연금저축·ISA·배당 ETF에 적립하면 목표 생활비가 맞춰집니다.`
+          desc: `${bridgeNeed > 0 ? `국민연금이 나오기 전 ${startAge - retAge}년 동안 더 모자라는 돈까지 더하면` : `부족한 월 ${fmtMan(shortMan)}을 메우려면`} 연 4% 인출 기준 약 ${(neededCapitalMan / 10000).toFixed(1)}억 원(${neededCapitalMan.toLocaleString("ko-KR")}만 원)이 더 필요해요. 남은 ${yearsLeft}년 동안 연 5% 수익률로 매달 약 ${monthlySaveNeed}만 원씩 연금저축·ISA·배당 ETF에 적립하면 목표 생활비가 맞춰집니다.`
         });
       } else {
         list.push({
@@ -672,25 +710,24 @@
       }
 
       if (privateMonthly > 125) {
-        const minYears = Math.ceil((privateAnnual * 10) / 1500);
         list.push({
-          tone: "danger",
-          title: `사적연금 월 ${privateMonthly}만 원 → 16.5% 세금 폭탄 주의`,
-          desc: `연 1,500만 원(월 125만 원)을 넘기면 저율과세(3.3~5.5%)가 깨져요. 예를 들어 10년 치 적립금이라면 수령 기간을 최소 ${minYears}년 이상으로 늘려 월 125만 원 이하로 쪼개 받으세요.`
+          tone: "warn",
+          title: `사적연금이 연 ${privateAnnual.toLocaleString("ko-KR")}만 원으로 1,500만 원을 넘습니다`,
+          desc: `넘으면 초과분이 아니라 받은 금액 전체에 16.5%를 내거나, 다른 소득과 합쳐 종합소득세로 신고하는 방법 중에서 고릅니다. 여기서는 세금이 적은 쪽인 ${later.combined ? "종합소득세 신고" : "16.5% 분리과세"}로 계산했습니다. 다른 소득이 있으면 달라질 수 있습니다.`
         });
       } else if (privateMonthly > 0) {
         list.push({
           tone: "ok",
-          title: `사적연금 월 ${privateMonthly}만 원 (저율과세 3.3~5.5% 방어 중)`,
-          desc: "연 1,500만 원 한도 안쪽이라 세금을 가장 적게 내며 인출하는 최적 구간입니다."
+          title: `사적연금 월 ${privateMonthly}만 원 (연금소득세 3.3~5.5%)`,
+          desc: "연 1,500만 원 이하여서 나이에 따라 5.5%(70세 전), 4.4%(70대), 3.3%(80세부터)를 냅니다. 다른 소득이 적으면 종합소득세로 신고하는 편이 더 적을 수 있어 적은 쪽으로 계산했습니다."
         });
       }
 
-      if (nhisMode === "dep" && nps * 12 > 2000) {
+      if (later.dropped) {
         list.push({
           tone: "danger",
-          title: `국민연금 연 ${Math.round(nps * 12).toLocaleString("ko-KR")}만 원 → 피부양자 탈락 위험`,
-          desc: "공적연금 등 합산 소득이 연 2,000만 원(월 167만 원)을 넘으면 지역가입자로 전환돼 건보료가 부과돼요. 위에서 '지역가입자 전환'을 눌러 실제 손에 남는 금액을 꼭 대조해 보세요."
+          title: `국민연금 연 ${Math.round(fullNps * 12).toLocaleString("ko-KR")}만 원 → 피부양자가 될 수 없습니다`,
+          desc: `연금을 합친 소득이 연 2,000만 원을 넘으면 지역가입자로 바뀝니다. 그래서 국민연금을 받는 때부터 건보료 월 ${fmtMan(later.monthlyNhis)}을 뺐습니다. 집이나 땅이 있으면 더 늘어납니다.`
         });
       }
 
@@ -698,8 +735,8 @@
         const delayedNps = Math.round(baseNps * 1.36);
         list.push({
           tone: "warn",
-          title: "국민연금 연기(70세) 활용 시 월 수령액 비교",
-          desc: `지금 65세(${baseNps}만 원) 대신 70세까지 5년 연기하면 매달 ${delayedNps}만 원(+${delayedNps - baseNps}만 원)으로 올라 부족분을 크게 줄일 수 있어요. (단, 65~69세 공백기를 IRP로 버틸 수 있을 때 추천)`
+          title: `국민연금 연기(${ages.delay}세) 활용 시 월 수령액 비교`,
+          desc: `${ages.normal}세(${baseNps}만 원) 대신 ${ages.delay}세까지 5년 연기하면 매달 ${delayedNps}만 원(+${delayedNps - baseNps}만 원)으로 올라 부족분을 크게 줄일 수 있어요. (그동안 국민연금 없이 지낼 돈이 있어야 합니다)`
         });
       }
 
@@ -707,7 +744,7 @@
       const reportLines = [
         `[은퇴 후 내 월급 처방전] 등급: ${grade}등급 (목표 대비 ${ratio}%)`,
         `- 현재 ${nowAge}세 → 은퇴 목표 ${retAge}세 (잔여 ${yearsLeft}년)`,
-        `- 실수령 월급: ${fmtMan(net)} (목표 ${target}만 원 / 세금 ${monthlyTax > 0 ? "-" + Math.round(monthlyTax * 10)/10 + "만 원" : "0만 원"} / 건보료 ${nhisMode === "local" && monthlyNhis > 0 ? "-" + Math.round(monthlyNhis * 10)/10 + "만 원" : "0만 원"})`,
+        `- 실수령 월급: ${fmtMan(net)} (목표 ${target}만 원 / 세금 ${monthlyTax > 0 ? "-" + Math.round(monthlyTax * 10)/10 + "만 원" : "0만 원"} / 건보료 ${monthlyNhis > 0 ? "-" + Math.round(monthlyNhis * 10)/10 + "만 원" : "0만 원"})`,
         `- 은퇴 전 월 필요 추가 저축: ${monthlySaveNeed > 0 ? monthlySaveNeed + "만 원" : "달성"}`,
         "",
         "[맞춤 처방전]"

@@ -188,7 +188,7 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
       <div class="mark">인</div>
       <div>
         <div class="t">2026 사장님 총인건비·노무 리스크 키트</div>
-        <div class="s">최저임금 10,320원 · 4대보험 2026 요율 반영 · 100% 오프라인</div>
+        <div class="s">최저임금 <span data-mw>10,320</span>원 · 4대보험 요율 반영 · 입력값은 이 브라우저에만 저장</div>
       </div>
     </div>
     <div class="actions">
@@ -205,10 +205,10 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
 
   <section class="hero no-print">
     <div class="panel how">
-      <h1>직원 1명을 뽑으면, 월급 말고 얼마가 더 나갈까 — 2026 기준으로 계산합니다.</h1>
+      <h1>직원 1명을 뽑으면, 월급 말고 얼마가 더 나갈까 — <span data-year>2026</span> 기준으로 계산합니다.</h1>
       <ol class="three">
         <li>시급·요일별 근무시간을 넣으면 <b>주휴수당·4대보험(사업주 부담)·퇴직금 충당</b>까지 포함한 <b>월·연 총인건비</b>를 계산합니다.</li>
-        <li>최저임금(10,320원)·수습 감액·주휴수당·계약서 교부 누락을 <b>자가점검</b>해 예상 제재와 할 일을 짚어 줍니다.</li>
+        <li>최저임금(<span data-mw>10,320</span>원)·수습 감액·주휴수당·계약서 교부 누락을 <b>자가점검</b>해 예상 제재와 할 일을 짚어 줍니다.</li>
         <li>근로기준법 §17 항목을 채운 <b>근로계약서·교부확인서 초안</b>과 <b>두루누리 80% 지원액</b>을 바로 만들어 줍니다.</li>
       </ol>
       <p class="disclaim">이 도구는 노무·세무·법률 자문이 아닙니다. 표시된 요율·제재는 2026년 공개 자료 기준의 참고값이며, 실제 부과·처분은 관계 기관(고용노동부·근로복지공단·국민연금공단·국민건강보험공단)의 확인이 필요합니다. 입력한 정보는 이 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
@@ -275,15 +275,15 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
             <div class="field"><label for="f_d_sun">일</label><input type="number" id="f_d_sun" min="0" max="24" step="0.5"></div>
           </div>
 
-          <div class="subhead">사업주 부담 4대보험 · 부담금 설정 (2026 요율)</div>
+          <div class="subhead">사업주 부담 4대보험 · 부담금 설정</div>
           <div class="grid3">
-            <label class="check"><input type="checkbox" id="f_insNp"> 국민연금 4.75%</label>
+            <label class="check"><input type="checkbox" id="f_insNp"> 국민연금 <span data-np>4.75%</span></label>
             <label class="check"><input type="checkbox" id="f_insHi"> 건강보험 3.595%</label>
             <label class="check"><input type="checkbox" id="f_insLtc"> 장기요양 0.4724%</label>
             <label class="check"><input type="checkbox" id="f_insEi"> 고용보험 (실업 0.9%+)</label>
             <label class="check"><input type="checkbox" id="f_insWc"> 산재보험 (업종별)</label>
             <label class="check"><input type="checkbox" id="f_insFund"> 임금채권보장기금 0.09%</label>
-            <label class="check"><input type="checkbox" id="f_insSev"> 퇴직금 충당 (월급×1/12)</label>
+            <label class="check"><input type="checkbox" id="f_insSev"> 퇴직금 충당 (월 임금×1/12)</label>
           </div>
           <div class="grid2" style="margin-top:10px">
             <div class="field">
@@ -301,7 +301,7 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
               </select>
             </div>
           </div>
-          <p class="note" style="margin-top:10px">기준: 2026년 국민연금 9.5%(노사 각 4.75%, 기준소득월액 상한 659만 원·하한 41만 원) · 건강보험 7.19%(각 3.595%) · 장기요양 0.9448%(건강보험료의 13.14%) · 고용보험 실업급여 1.8%(각 0.9%) · 최저임금 시급 10,320원(월 2,156,880원, 209시간). 월 환산은 4.345주/월(365÷12÷7) 기준이며, 실제 고지액은 공단 고지서로 확인하세요.</p>
+          <p class="note" style="margin-top:10px">기준: 국민연금 2026년 9.5%(노사 각 4.75%), 2027년 10%(노사 각 5%). 기준소득월액 상한 659만 원·하한 41만 원(2027년 6월까지) · 건강보험 7.19%(각 3.595%) · 장기요양 0.9448%(건강보험료의 13.14%) · 고용보험 실업급여 1.8%(각 0.9%) · 최저임금 2026년 시급 10,320원(월 2,156,880원), 2027년 시급 10,700원(월 2,236,300원), 209시간 기준. 2027년 장기요양·고용보험·산재보험 요율은 아직 확인되지 않아 2026년 값을 씁니다. 월 환산은 4.345주/월(365÷12÷7) 기준이며, 실제 고지액은 공단 고지서로 확인하세요.</p>
         </div>
         <div id="t1_out"></div>
       </div>
@@ -339,14 +339,14 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
               <select id="r_probation3m"><option value="yes">예</option><option value="no">아니오</option></select></div>
           </div>
 
-          <div class="subhead">사업장 규모 · 5인 이상에게만 적용되는 항목</div>
-          <div class="qrow"><div class="q">상시 근로자가 5명 이상인가요?<small>5인 이상이면 연차·가산수당·해고예고 의무가 추가됩니다</small></div>
+          <div class="subhead">사업장 규모와 해고</div>
+          <div class="qrow"><div class="q">상시 근로자가 5명 이상인가요?<small>5인 이상이면 연차·가산수당·해고 사유 서면통지 의무가 추가됩니다</small></div>
             <select id="r_fivePlus"><option value="no">아니오 (5인 미만)</option><option value="yes">예 (5인 이상)</option></select></div>
           <div class="qrow"><div class="q">연차유급휴가를 부여하고 있나요?<small>5인 이상만 적용</small></div>
             <select id="r_annualLeave"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
           <div class="qrow"><div class="q">연장·야간·휴일 가산수당을 지급하고 있나요?<small>5인 이상만 적용 · 연장 1.5배, 야간 1.5배, 휴일 1.5~2배</small></div>
             <select id="r_premium"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
-          <div class="qrow"><div class="q">해고 시 30일 전 예고 또는 해고예고수당을 지급했나요?<small>5인 이상만 적용</small></div>
+          <div class="qrow"><div class="q">해고 시 30일 전 예고 또는 해고예고수당을 지급했나요?<small>5인 미만도 적용 · 3개월 미만 근무 등은 예외</small></div>
             <select id="r_dismissal"><option value="na">해당 없음</option><option value="yes">예</option><option value="no">아니오</option></select></div>
           <p class="note">최저임금 충족 여부는 ① 탭에서 입력한 시급·근무시간으로 자동 계산됩니다. 법 조항과 제재는 2026년 12월 기준 공개 법령을 따랐으며, 구체적인 사안은 노무사·고용노동부 확인이 필요합니다.</p>
         </div>
@@ -489,15 +489,18 @@ input:focus,select:focus{outline:2px solid var(--accent-line);border-color:var(-
 'use strict';
 /* ============ 2026 기준 상수 (검증: 국민연금공단·국민건강보험공단·고용노동부 고시) ============ */
 const KEY = 'geum08_labor_cost_v1';
-const MIN_WAGE = 10320, MIN_WAGE_MONTH = 2156880, PROBATION_MIN = 9288;
-const NP_RATE = 0.095, HI_RATE = 0.0719, LTC_RATE = 0.009448, EI_UI = 0.018;
+// 최저임금: 2026년 고시 제2025-47호, 2027년 10,700원(월 2,236,300원). 국민연금: 2027년 10%(노사 각 5%)
+const LAW_YEAR = new Date().getFullYear() >= 2027 ? 2027 : 2026;
+const MIN_WAGE = LAW_YEAR === 2027 ? 10700 : 10320, MIN_WAGE_MONTH = MIN_WAGE * 209, PROBATION_MIN = MIN_WAGE * 0.9;
+const NP_HALF = LAW_YEAR === 2027 ? 0.05 : 0.0475, NP_TXT = LAW_YEAR === 2027 ? '5%' : '4.75%';
+const HI_RATE = 0.0719, LTC_RATE = 0.009448, EI_UI = 0.018;
 const NP_CAP_HI = 6590000, NP_CAP_LO = 410000;
 const SUBSIDY_PAY_LIMIT = 2700000, SUBSIDY_BASE_CAP = 2300000;
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
 const DAY_KO = ['월','화','수','목','금','토','일'];
 
 const DEFAULTS = {
-  payType:'hourly', hourly:10320, monthly:2156880, meal:100000, allowance:0, tenureMonths:13,
+  payType:'hourly', hourly:MIN_WAGE, monthly:MIN_WAGE_MONTH, meal:100000, allowance:0, tenureMonths:13,
   days:[4,4,4,4,4,0,0],
   insNp:true, insHi:true, insLtc:true, insEi:true, insWc:true, insFund:true, insSev:true,
   wcRate:1.47, eiStab:0.25,
@@ -512,7 +515,7 @@ const DEFAULTS = {
 };
 
 const $ = id => document.getElementById(id);
-const f10 = x => Math.floor((isFinite(x) ? x : 0) / 10) * 10;
+const f10 = x => Math.floor((isFinite(x) ? x : 0) / 10 + 1e-6) * 10;
 const num = x => Math.round(isFinite(x) ? x : 0).toLocaleString('ko-KR');
 const won = x => num(x) + '원';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -532,7 +535,9 @@ function mergeDefaults(def, o){
     for (const k in def) {
       if (k in o) {
         if (k === 'days' && Array.isArray(o[k])) { out[k] = o[k].slice(0,7).map(v => Number(v) || 0); while (out[k].length < 7) out[k].push(0); }
-        else out[k] = o[k];
+        else if (typeof def[k] === 'number') { const n = Number(o[k]); out[k] = isFinite(n) && n >= 0 ? n : def[k]; }
+        else if (typeof def[k] === 'boolean') out[k] = o[k] === true;
+        else out[k] = String(o[k] == null ? '' : o[k]).slice(0, 300);
       }
     }
   }
@@ -577,13 +582,21 @@ function writeInputs(){
 }
 
 /* ============ 계산 ============ */
-function buildInsurance(base){
+// 월 60시간 미만은 국민연금·건강보험 직장가입 제외(국민연금법 시행령 제2조, 건강보험법 시행령 제9조).
+// 고용보험은 월 60시간 또는 주 15시간 미만이고 3개월 미만으로 일하면 제외(고용보험법 시행령 제3조).
+function insTarget(weekly){
+  const under60 = weekly * 4.3452 < 60, short = under60 || weekly < 15;
+  return {np: S.insNp && !under60, hi: S.insHi && !under60, ltc: S.insLtc && !under60, ei: S.insEi && !(short && S.tenureMonths < 3), under60};
+}
+function isProbationValid(){ return S.r_probation === 'yes' && S.r_probation1yr === 'yes' && S.r_probationSimple === 'no' && S.r_probation3m === 'yes'; }
+function buildInsurance(base, t){
+  if (!(base > 0)) return [];
   const npBase = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, base));
   const rows = [];
-  if (S.insNp) rows.push({k:'국민연금', rate:'4.75%', v:f10(npBase * 0.0475), note:'기준소득월액 ' + num(npBase) + '원 (상한 659만·하한 41만)'});
-  if (S.insHi) rows.push({k:'건강보험', rate:'3.595%', v:f10(base * 0.03595), note:'전체 7.19%의 50%'});
-  if (S.insLtc) rows.push({k:'장기요양', rate:'0.4724%', v:f10(base * 0.004724), note:'건강보험료 × 13.14%의 50%'});
-  if (S.insEi) rows.push({k:'고용보험', rate:(0.9 + S.eiStab).toFixed(2) + '%', v:f10(base * (0.009 + S.eiStab / 100)), note:'실업급여 0.9% + 고용안정·직능 ' + S.eiStab + '%'});
+  if (t.np) rows.push({k:'국민연금', rate:NP_TXT, v:f10(npBase * NP_HALF), note:'기준소득월액 ' + num(npBase) + '원 (상한 659만·하한 41만)'});
+  if (t.hi) rows.push({k:'건강보험', rate:'3.595%', v:f10(base * 0.03595), note:'전체 7.19%의 50%'});
+  if (t.ltc) rows.push({k:'장기요양', rate:'0.4724%', v:f10(base * 0.004724), note:'건강보험료 × 13.14%의 50%'});
+  if (t.ei) rows.push({k:'고용보험', rate:(0.9 + S.eiStab).toFixed(2) + '%', v:f10(base * (0.009 + S.eiStab / 100)), note:'실업급여 0.9% + 고용안정·직능 ' + S.eiStab + '%'});
   if (S.insWc) rows.push({k:'산재보험', rate:S.wcRate + '%', v:f10(base * (S.wcRate / 100)), note:'업종별 요율 · 사업주 전액'});
   if (S.insFund) rows.push({k:'임금채권보장기금', rate:'0.09%', v:f10(base * 0.0009), note:'사업주 부담'});
   return rows;
@@ -608,26 +621,30 @@ function calcCost(){
     basePay = Math.max(0, monthlyWage - holidayPay);
   }
   const taxableBase = monthlyWage + S.allowance + Math.max(0, S.meal - 200000);
-  const ins = buildInsurance(taxableBase);
+  const target = insTarget(weekly);
+  const ins = buildInsurance(taxableBase, target);
   const insTotal = ins.reduce((a, x) => a + x.v, 0);
-  const sev = (S.insSev && weekly >= 15 && S.tenureMonths >= 12) ? f10(monthlyWage / 12) : 0;
+  const sev = (S.insSev && weekly >= 15 && S.tenureMonths >= 12) ? f10((monthlyWage + S.allowance + S.meal) / 12) : 0;
   const total = monthlyWage + S.meal + S.allowance + insTotal + sev;
   const annual = total * 12;
   const extraPct = monthlyWage > 0 ? ((total - monthlyWage) / monthlyWage) * 100 : 0;
-  const minShort = hourlyEq + 0.5 < MIN_WAGE ? Math.max(0, (MIN_WAGE - hourlyEq) * monthlyHours) : 0;
+  // 매월 현금으로 주는 식대·수당은 최저임금에 모두 들어간다(최저임금법 제6조제4항)
+  const minRequired = isProbationValid() ? PROBATION_MIN : MIN_WAGE;
+  const minEq = monthlyHours > 0 ? (monthlyWage + S.meal + S.allowance) / monthlyHours : 0;
+  const minShort = monthlyHours > 0 && minEq + 0.5 < minRequired ? (minRequired - minEq) * monthlyHours : 0;
   const npBase = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, taxableBase));
-  const workerDeduct = (S.insNp ? f10(npBase * 0.0475) : 0) + (S.insHi ? f10(taxableBase * 0.03595) : 0) + (S.insLtc ? f10(taxableBase * 0.004724) : 0) + (S.insEi ? f10(taxableBase * 0.009) : 0);
-  const netPay = Math.max(0, monthlyWage - workerDeduct);
+  const workerDeduct = taxableBase > 0 ? (target.np ? f10(npBase * NP_HALF) : 0) + (target.hi ? f10(taxableBase * 0.03595) : 0) + (target.ltc ? f10(taxableBase * 0.004724) : 0) + (target.ei ? f10(taxableBase * 0.009) : 0) : 0;
+  const netPay = Math.max(0, monthlyWage + S.meal + S.allowance - workerDeduct);
   // 최저임금 풀타임 1명 비교
   const ftWage = MIN_WAGE_MONTH;
   const ftIns = (function(){
     const b = ftWage;
     const npB = Math.min(NP_CAP_HI, Math.max(NP_CAP_LO, b));
-    return f10(npB * 0.0475) + f10(b * 0.03595) + f10(b * 0.004724) + f10(b * (0.009 + S.eiStab / 100)) + f10(b * (S.wcRate / 100)) + f10(b * 0.0009);
+    return f10(npB * NP_HALF) + f10(b * 0.03595) + f10(b * 0.004724) + f10(b * (0.009 + S.eiStab / 100)) + f10(b * (S.wcRate / 100)) + f10(b * 0.0009);
   })();
   const ftSev = f10(ftWage / 12);
   const ftTotal = ftWage + ftIns + ftSev;
-  return {weekly, weeklyBase, holidayHours, monthlyHours, hourlyEq, monthlyWage, basePay, holidayPay, taxableBase, ins, insTotal, sev, total, annual, extraPct, minShort, workerDeduct, netPay, ftWage, ftIns, ftSev, ftTotal};
+  return {weekly, weeklyBase, holidayHours, monthlyHours, hourlyEq: minEq, minRequired, target, monthlyWage, basePay, holidayPay, taxableBase, ins, insTotal, sev, total, annual, extraPct, minShort, workerDeduct, netPay, ftWage, ftIns, ftSev, ftTotal};
 }
 
 function calcRisk(c){
@@ -635,7 +652,7 @@ function calcRisk(c){
   const weekly = c.weekly;
   const fivePlus = S.r_fivePlus === 'yes';
   const probation = S.r_probation === 'yes';
-  const probationValid = probation && S.r_probation1yr === 'yes' && S.r_probationSimple === 'no' && S.r_probation3m === 'yes';
+  const probationValid = isProbationValid();
   const minRequired = probationValid ? PROBATION_MIN : MIN_WAGE;
 
   // 최저임금
@@ -656,10 +673,10 @@ function calcRisk(c){
     findings.push({
       sev:'bad',
       title:'수습 감액 요건 미충족 — 90% 감액 부적법',
-      law:'최저임금법 시행령 제3조 — 1년 이상 계약 + 단순노무직 제외 + 3개월 이내에만 최저임금의 90%(9,288원) 적용 가능',
-      pen:'요건 밖이면 10,320원 전액 지급 대상',
+      law:'최저임금법 시행령 제3조 — 1년 이상 계약 + 단순노무직 제외 + 3개월 이내에만 최저임금의 90%(' + num(PROBATION_MIN) + '원) 적용 가능',
+      pen:'요건 밖이면 ' + num(MIN_WAGE) + '원 전액 지급 대상',
       cap:0,
-      fix:'수습 감액 세 요건을 충족하지 못하면 10,320원으로 정산하세요.'
+      fix:'수습 감액 세 요건을 충족하지 못하면 ' + num(MIN_WAGE) + '원으로 정산하세요.'
     });
   }
   // 근로계약서
@@ -689,7 +706,7 @@ function calcRisk(c){
     findings.push({
       sev:'bad',
       title:'주휴수당 미지급 — 주 ' + weekly + '시간(15시간 이상)',
-      law:'근로기준법 제55조·제43조, 제107조(2026.12.10. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%(제37조)',
+      law:'근로기준법 제55조·제43조, 제107조(2026.10.8. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%(제37조)',
       pen:'월 ' + won(c.holidayPay) + ' 미지급 추정',
       cap:50000000,
       fix:'주 15시간 이상 개근 시 (주 소정근로시간÷40)×8×시급 이상을 주휴수당으로 지급하세요. 이 도구 계산은 월 ' + won(c.holidayPay) + '입니다.'
@@ -700,33 +717,35 @@ function calcRisk(c){
     findings.push({
       sev:'warn',
       title:'임금명세서 미교부',
-      law:'근로기준법 제48조②, 같은 법 시행령 제27조의2 — 과태료 100만 원 이하 (5인 미만 포함)',
-      pen:'1회 30만 원부터 단계적 과태료',
-      cap:1000000,
+      law:'근로기준법 제48조②, 같은 법 시행령 제27조의2 — 과태료 500만 원 이하 (5인 미만 포함)',
+      pen:'미교부 부과 기준: 1차 30만 원, 2차 50만 원, 3차 이상 100만 원',
+      cap:5000000,
       fix:'임금 지급 시 구성항목·계산방법·공제내역을 적은 임금명세서를 서면 또는 전자문서로 교부하세요.'
     });
   }
   // 5인 이상 항목
   if (fivePlus) {
     if (S.r_annualLeave === 'no') findings.push({sev:'bad', title:'연차유급휴가 미부여', law:'근로기준법 제60조·제110조 — 2년 이하 징역 또는 2천만 원 이하 벌금', pen:'5인 이상 사업장 적용', cap:20000000, fix:'1년 미만은 1개월 개근 시 1일, 1년 이상은 15일 이상 부여하고 미사용분은 연차수당으로 정산하세요.'});
-    if (S.r_premium === 'no') findings.push({sev:'bad', title:'연장·야간·휴일 가산수당 미지급', law:'근로기준법 제56조·제107조(2026.12.10. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%', pen:'5인 이상 사업장 적용', cap:50000000, fix:'연장 1.5배, 야간(22시~06시) 1.5배, 휴일 8시간 이내 1.5배·초과 2배를 가산해 지급하세요.'});
-    if (S.r_dismissal === 'no') findings.push({sev:'warn', title:'해고예고 미이행', law:'근로기준법 제26조·제110조 — 2년 이하 징역 또는 2천만 원 이하 벌금', pen:'30일 전 예고 또는 30일분 통상임금(해고예고수당)', cap:20000000, fix:'해고 시 30일 전 서면 예고하거나 해고예고수당을 지급하세요.'});
+    if (S.r_premium === 'no') findings.push({sev:'bad', title:'연장·야간·휴일 가산수당 미지급', law:'근로기준법 제56조·제107조(2026.10.8. 시행) — 5년 이하 징역 또는 5천만 원 이하 벌금 + 지연이자 연 20%', pen:'5인 이상 사업장 적용', cap:50000000, fix:'연장 1.5배, 야간(22시~06시) 1.5배, 휴일 8시간 이내 1.5배·초과 2배를 가산해 지급하세요.'});
   }
+  // 해고예고는 5인 미만에도 적용된다(근로기준법 시행령 별표 1)
+  if (S.r_dismissal === 'no') findings.push({sev:'warn', title:'해고예고 미이행 (5인 미만도 적용)', law:'근로기준법 제26조·제110조 — 2년 이하 징역 또는 2천만 원 이하 벌금', pen:'30일 전 예고 또는 30일분 이상의 통상임금(해고예고수당). 계속 일한 기간이 3개월 미만인 경우 등은 예외', cap:20000000, fix:'해고 시 30일 전에 예고하거나 해고예고수당을 지급하세요.'});
   const exposure = findings.reduce((a, f) => a + f.cap, 0);
   return {findings, exposure, minWage, probationValid, fivePlus};
 }
 
 function calcSubsidy(c){
-  const monthlyWage = c.monthlyWage;
+  const monthlyWage = c.taxableBase;   // 비과세를 뺀 보수
   const staffOk = S.s_staff < 10;
   const payOk = monthlyWage > 0 && monthlyWage < SUBSIDY_PAY_LIMIT;
   const newOk = S.s_newHire === 'yes' && S.s_noHistory === 'yes';
   const etcOk = S.s_notExcluded === 'yes';
   const eligible = staffOk && payOk && newOk && etcOk;
   const base = Math.min(monthlyWage, SUBSIDY_BASE_CAP);
-  const npEach = Math.min(87400, f10(base * NP_RATE * 0.8));
-  const eiWorker = Math.min(16560, f10(base * 0.009 * 0.8));
-  const eiEmployer = Math.min(21160, f10(base * (0.009 + 0.0025) * 0.8));
+  // 노사가 각자 내는 4.75%의 80%. 2027년 두루누리 기준은 공고 전이라 2026년 값을 쓴다
+  const npEach = c.target.np ? Math.min(87400, f10(base * 0.0475 * 0.8)) : 0;
+  const eiWorker = !c.target.ei ? 0 : Math.min(16560, f10(base * 0.009 * 0.8));
+  const eiEmployer = !c.target.ei ? 0 : Math.min(21160, f10(base * (0.009 + 0.0025) * 0.8));
   const worker = npEach + eiWorker;
   const employer = npEach + eiEmployer;
   const monthlyTotal = eligible ? worker + employer : 0;
@@ -786,7 +805,7 @@ function renderHero(c, r){
     ? '<span class="badge warn">점검 필요 ' + r.findings.length + '건</span>'
     : '<span class="badge ok">체크리스트 통과</span>';
   $('heroStatus').innerHTML =
-    '<div class="status-top">' + minBadge + riskBadge + '<span class="badge info">2026 기준</span></div>' +
+    '<div class="status-top">' + minBadge + riskBadge + '<span class="badge info">' + LAW_YEAR + ' 기준</span></div>' +
     '<div class="big num">' + won(c.total) + '</div>' +
     '<div class="rc-label">직원 1명 월 총원가 (급여 + 주휴 + 4대보험 + 퇴직금 충당 + 식대·수당)</div>' +
     '<div class="substats">' +
@@ -809,9 +828,9 @@ function renderTab1(c){
   const legend = parts.map(p => '<span><i style="background:' + p.c + '"></i>' + p.k + ' ' + won(p.v) + ' <em>' + (c.total > 0 ? (p.v / c.total * 100).toFixed(1) : '0.0') + '%</em></span>').join('');
   const insRows = c.ins.map(x => '<tr><td>' + x.k + '</td><td class="r num">' + x.rate + '</td><td class="r num">' + won(x.v) + '</td><td class="note">' + x.note + '</td></tr>').join('');
   const minText = c.monthlyWage > 0
-    ? (c.hourlyEq + 0.5 >= MIN_WAGE
-        ? '<div class="callout ok"><b>최저임금 충족</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' ≥ 2026 최저임금 10,320원. (월 환산 근로시간 ' + c.monthlyHours.toFixed(1) + '시간 기준)</div>'
-        : '<div class="callout bad"><b>최저임금 미달</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' &lt; 10,320원. 월 약 <b>' + won(c.minShort) + '</b>을 더 줘야 합니다. [② 위반 자가점검] 탭에서 제재를 확인하세요.</div>')
+    ? (c.minShort === 0
+        ? '<div class="callout ok"><b>최저임금 충족</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' ≥ ' + LAW_YEAR + ' 최저임금 ' + num(c.minRequired) + '원. (매월 현금으로 주는 식대·수당 포함, 월 환산 근로시간 ' + c.monthlyHours.toFixed(1) + '시간 기준)</div>'
+        : '<div class="callout bad"><b>최저임금 미달</b> — 시급 환산 ' + won(Math.round(c.hourlyEq)) + ' &lt; ' + num(c.minRequired) + '원. 월 약 <b>' + won(c.minShort) + '</b>을 더 줘야 합니다. [② 위반 자가점검] 탭에서 제재를 확인하세요.</div>')
     : '<div class="callout warn">요일별 근무시간을 입력하세요.</div>';
 
   const html =
@@ -824,6 +843,9 @@ function renderTab1(c){
       '<div class="legend">' + legend + '</div>' +
     '</div>' +
     minText +
+    (LAW_YEAR === 2026 ? '<div class="callout warn"><b>2027년 1월 1일부터 최저임금은 시급 10,700원(월 2,236,300원)입니다.</b> 국민연금 사업주 부담도 4.75%에서 5%로 오릅니다. 이 화면은 새해가 되면 2027년 값으로 바뀝니다.</div>' : '') +
+    (c.target.under60 && c.weekly > 0 ? '<div class="callout warn">한 달 소정근로시간이 60시간보다 짧아 국민연금·건강보험 사업주 부담을 뺐습니다. 3개월 이상 일하면서 가입에 동의하는 경우처럼 예외가 있으니 공단에 확인하세요.</div>' : '') +
+    (c.weekly > 40 || S.days.some(h => h > 8) ? '<div class="callout warn">하루 8시간이나 주 40시간을 넘는 시간이 있습니다. 5인 이상 사업장은 넘는 시간에 50%를 더 주어야 하며, 그 가산수당은 이 금액에 넣지 않았습니다.</div>' : '') +
     '<table class="table" style="margin-top:6px">' +
       '<thead><tr><th>항목</th><th class="r">월</th><th class="r">연간</th></tr></thead><tbody>' +
       '<tr><td>기본급 <span class="note">(' + (S.payType === 'hourly' ? '시급 ' + num(S.hourly) + '원 × ' + c.weekly + '시간 × 4.345주' : '월급 기준') + ')</span></td><td class="r num">' + won(c.basePay) + '</td><td class="r num">' + won(c.basePay * 12) + '</td></tr>' +
@@ -831,16 +853,16 @@ function renderTab1(c){
       (S.meal ? '<tr><td>식대·복리후생</td><td class="r num">' + won(S.meal) + '</td><td class="r num">' + won(S.meal * 12) + '</td></tr>' : '') +
       (S.allowance ? '<tr><td>기타 수당</td><td class="r num">' + won(S.allowance) + '</td><td class="r num">' + won(S.allowance * 12) + '</td></tr>' : '') +
       '<tr><td>사업주 4대보험·부담금 합계</td><td class="r num">' + won(c.insTotal) + '</td><td class="r num">' + won(c.insTotal * 12) + '</td></tr>' +
-      '<tr><td>퇴직금 충당 <span class="note">(월급 × 1/12' + (c.sev === 0 ? ' — 주 15시간 미만 또는 1년 미만으로 0' : '') + ')</span></td><td class="r num">' + won(c.sev) + '</td><td class="r num">' + won(c.sev * 12) + '</td></tr>' +
+      '<tr><td>퇴직금 충당 <span class="note">(식대·수당을 더한 월 임금 × 1/12, 어림값' + (c.sev === 0 ? ' — 주 15시간 미만 또는 1년 미만으로 0' : '') + ')</span></td><td class="r num">' + won(c.sev) + '</td><td class="r num">' + won(c.sev * 12) + '</td></tr>' +
       '<tr class="total"><td>월 총인건비</td><td class="r num">' + won(c.total) + '</td><td class="r num">' + won(c.annual) + '</td></tr>' +
       '</tbody></table>' +
-    '<h3>사업주 부담 4대보험·부담금 (2026)</h3>' +
+    '<h3>사업주 부담 4대보험·부담금</h3>' +
     '<table class="table"><thead><tr><th>항목</th><th class="r">요율</th><th class="r">월 부담</th><th>비고</th></tr></thead><tbody>' +
       (insRows || '<tr><td colspan="4" class="note">선택된 보험이 없습니다.</td></tr>') +
       '<tr class="total"><td>합계</td><td></td><td class="r num">' + won(c.insTotal) + '</td><td class="note">보수월액 ' + num(c.taxableBase) + '원 기준</td></tr>' +
     '</tbody></table>' +
     '<div class="grid2" style="margin-top:10px">' +
-      '<div class="tile"><div class="k">근로자 급여 공제(참고)</div><div class="v num">' + won(c.workerDeduct) + '</div><div class="s">실수령 참고 ' + won(c.netPay) + '</div></div>' +
+      '<div class="tile"><div class="k">근로자 급여 공제(참고)</div><div class="v num">' + won(c.workerDeduct) + '</div><div class="s">소득세를 빼기 전 받는 돈 ' + won(c.netPay) + '</div></div>' +
       '<div class="tile"><div class="k">주당 인건비(충당 포함)</div><div class="v num">' + won(c.total / 4.3452) + '</div><div class="s">주 ' + c.weekly + '시간 · 월 환산 ' + c.monthlyHours.toFixed(1) + '시간</div></div>' +
     '</div>' +
     '<h3>최저임금 풀타임 1명과 비교</h3>' +
@@ -849,7 +871,7 @@ function renderTab1(c){
       {k:'현재 직원 월 총원가', v:c.total, c:'#0f766e'},
       {k:'최저임금 풀타임 총원가', v:c.ftTotal, c:'#94a3b8'}
     ]) +
-    '<p class="note">최저임금 풀타임(시급 10,320원 × 209시간 = 월 2,156,880원) 1명의 사업주 부담 포함 총원가 약 ' + won(c.ftTotal) + ' (4대보험 ' + won(c.ftIns) + ' + 퇴직금 충당 ' + won(c.ftSev) + ').</p>' +
+    '<p class="note">최저임금 풀타임(시급 ' + num(MIN_WAGE) + '원 × 209시간 = 월 ' + num(MIN_WAGE_MONTH) + '원) 1명의 사업주 부담 포함 총원가 약 ' + won(c.ftTotal) + ' (4대보험 ' + won(c.ftIns) + ' + 퇴직금 충당 ' + won(c.ftSev) + ').</p>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
       '<button class="btn sm" type="button" data-act="csv-cost">총원가 명세 CSV</button>' +
       '<button class="btn sm" type="button" data-goto="t2">② 위반 자가점검으로 →</button>' +
@@ -881,12 +903,12 @@ function renderTab2(c, r){
     '<div class="k">최저임금 대조 (① 탭 자동 계산)</div>' +
     '<div class="v num">' + won(Math.round(r.minWage.hourlyEq)) + ' vs ' + won(r.minWage.required) + '</div>' +
     '<div class="s">' + (r.minWage.ok ? '✓ 충족 (시급 환산 기준)' : '✗ 미달 — 월 차액 약 ' + won(r.minWage.short)) +
-    (S.r_probation === 'yes' ? (r.probationValid ? ' · 수습 감액 요건 충족(9,288원 적용)' : ' · 수습 감액 요건 미충족') : '') + '</div></div>';
+    (S.r_probation === 'yes' ? (r.probationValid ? ' · 수습 감액 요건 충족(' + num(PROBATION_MIN) + '원 적용)' : ' · 수습 감액 요건 미충족') : '') + '</div></div>';
 
   html += '<h3>5인 이상 vs 5인 미만 — 적용 범위</h3>' +
     '<table class="table"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>' +
-    '<tr><td><b>5인 미만에도 적용</b></td><td>최저임금 · 주휴수당(주 15시간 이상) · 퇴직금(1년 이상) · 근로계약서 서면 교부 · 임금명세서 · 4대보험 · 해고 사유 서면통지(§27)</td></tr>' +
-    '<tr><td><b>5인 이상만 적용</b></td><td>연차유급휴가(§60) · 연장·야간·휴일 가산수당(§56) · 해고예고(§26) · 부당해고 구제신청 · 주 52시간 상한 · 휴업수당</td></tr>' +
+    '<tr><td><b>5인 미만에도 적용</b></td><td>최저임금 · 주휴수당(주 15시간 이상) · 퇴직금(1년 이상) · 근로계약서 서면 교부 · 임금명세서 · 4대보험 · 휴게시간(§54) · 해고예고(§26)</td></tr>' +
+    '<tr><td><b>5인 이상만 적용</b></td><td>연차유급휴가(§60) · 연장·야간·휴일 가산수당(§56) · 해고 사유 서면통지(§27) · 부당해고 구제신청 · 주 52시간 상한 · 휴업수당</td></tr>' +
     '</tbody></table>' +
     '<p class="note">현재 선택: <b>' + (r.fivePlus ? '5인 이상' : '5인 미만') + '</b> — 위 표에서 해당 열만 적용됩니다. 최저임금법은 별개 법률이라 5인 미만에도 전면 적용됩니다.</p>';
 
@@ -902,8 +924,12 @@ function buildContract(c){
   const period = S.c_empType === 'regular'
     ? '근로개시일: ' + koDate(S.c_start) + ' (계약기간의 정함이 없음)'
     : koDate(S.c_start) + '부터 ' + koDate(S.c_end) + '까지';
+  const worked = S.days.filter(h => h > 0), sameDay = worked.length && worked.every(h => h === worked[0]) ? worked[0] : 0;
+  // 수습 감액은 1년 이상 기간을 정한 계약이고 단순노무직이 아닐 때만 넣는다(최저임금법 제5조제2항)
+  const s0 = new Date(S.c_start), e1 = new Date(S.c_end); e1.setDate(e1.getDate() + 1); s0.setFullYear(s0.getFullYear() + 1);
+  const cutOk = S.c_empType !== 'regular' && e1 >= s0 && S.r_probationSimple === 'no';
   const wageLine = S.payType === 'hourly'
-    ? '시급 ' + num(S.hourly) + '원 (일급 ' + num(S.hourly * 8) + '원, 월 ' + num(c.monthlyWage) + '원)'
+    ? '시급 ' + num(S.hourly) + '원 (' + (sameDay ? '일급 ' + num(S.hourly * sameDay) + '원, ' : '') + '월 ' + num(c.monthlyWage) + '원)'
     : '월급 ' + num(S.monthly) + '원';
   const holidayLine = weekly >= 15
     ? '주휴일은 매주 ' + (S.c_restDay || '일요일') + '로 하며, 주 소정근로시간 15시간 이상 개근 시 주휴수당(주 ' + c.holidayHours.toFixed(1) + '시간분, 월 ' + num(c.holidayPay) + '원)을 지급한다.'
@@ -912,7 +938,7 @@ function buildContract(c){
     ? '사업주는 근로기준법 제60조에 따라 연차유급휴가를 부여한다. (1년 미만: 1개월 개근 시 1일 / 1년 이상: 15일 이상)'
     : '사업장 상시 근로자 수가 5명 미만이므로 근로기준법 제60조의 연차유급휴가 규정은 적용되지 않는다. (법정 유급휴일은 준수한다.)';
   const probationLine = S.c_probation === 'yes'
-    ? '\n제9조 (수습) ① 수습기간은 입사일부터 3개월로 한다. ② 수습기간 중 임금은 최저임금의 100분의 90(시급 9,288원)으로 한다. 단, 계약기간이 1년 이상이고 단순노무직이 아닌 경우에만 적용한다.'
+    ? '\n제9조 (수습) ① 수습기간은 입사일부터 3개월로 한다. ' + (cutOk ? '② 수습기간 중 임금은 약정한 임금의 100분의 90으로 한다. 다만 최저임금의 100분의 90보다 적을 수 없다.' : '② 수습기간에도 약정한 임금 전액을 지급한다.')
     : '';
   const breakMin = S.c_breakMin > 0 ? S.c_breakMin + '분' : '없음';
 
@@ -933,16 +959,17 @@ function buildContract(c){
 '제3조 (소정근로시간 및 휴게시간)\n' +
 '  ① 소정근로시간: ' + sched + ' (주 ' + weekly + '시간)\n' +
 '  ② 휴게시간: 근무일마다 ' + breakMin + ' (근로기준법 제54조 — 4시간 이상 30분 이상, 8시간 이상 1시간 이상)\n' +
-'  ③ 근로일 및 비근로일: 근무일은 ' + (schedParts.length ? schedParts.map(s => s.split(' ')[0]).join('·') : '협의') + ', 비근로일은 그 외 요일로 한다.\n' +
+'  ③ 시작과 끝 시각: ____시 ____분부터 ____시 ____분까지 (요일마다 다르면 따로 적는다)\n' +
+'  ④ 근로일 및 비근로일: 근무일은 ' + (schedParts.length ? schedParts.map(s => s.split(' ')[0]).join('·') : '협의') + ', 비근로일은 그 외 요일로 한다.\n' +
 '제4조 (휴일) ' + holidayLine + '\n' +
 '제5조 (임금)\n' +
 '  ① 임금: ' + wageLine + '\n' +
 '  ② 임금 구성: 기본급(소정근로시간 × 시급) + 주휴수당' + (S.allowance > 0 ? ' + 수당 ' + num(S.allowance) + '원' : '') + (S.meal > 0 ? ' + 식대 ' + num(S.meal) + '원' : '') + '\n' +
 '  ③ 지급일: 매월 ' + (S.c_payday || 10) + '일  ④ 지급방법: 근로자 명의 예금통장에 입금\n' +
 '제6조 (연차유급휴가) ' + leaveLine + '\n' +
-'제7조 (사회보험) 사업주는 근로자를 국민연금·건강보험·고용보험·산재보험에 가입하고 법령에 따라 보험료를 부담한다. (근로자 부담분은 임금에서 공제)\n' +
+'제7조 (사회보험) 사업주는 국민연금·건강보험·고용보험·산재보험 가운데 관계 법령의 가입 요건에 해당하는 보험에 근로자를 가입시키고, 법령에 따라 보험료를 부담한다. (근로자 부담분은 임금에서 공제)\n' +
 '제8조 (퇴직금) 1년 이상 계속 근로하고 주 소정근로시간이 15시간 이상인 경우 근로자퇴직급여 보장법에 따라 퇴직금을 지급한다.' + probationLine + '\n' +
-'제10조 (기타) ① 이 계약서는 2부를 작성하여 사업주와 근로자가 각 1부씩 보관한다. ② 이 계약서에 정하지 않은 사항은 근로기준법 등 관련 법령과 사업장 취업규칙에 따른다. ③ 취업규칙을 작성·변경하는 경우 근로자에게 고지한다.\n\n' +
+(S.c_probation === 'yes' ? '제10조' : '제9조') + ' (기타) ① 이 계약서는 2부를 작성하여 사업주와 근로자가 각 1부씩 보관한다. ② 이 계약서에 정하지 않은 사항은 근로기준법 등 관련 법령과 사업장 취업규칙에 따른다. ③ 취업규칙을 작성·변경하는 경우 근로자에게 고지한다.\n\n' +
 '작성일: ' + koToday() + '\n\n' +
 '사업주: ' + (S.c_ceo || '') + '  (서명 또는 날인)\n' +
 '근로자: ' + (S.c_worker || '') + '  (서명 또는 날인)';
@@ -981,7 +1008,7 @@ function renderTab4(c, s){
       '<div class="rc-sub">아래 미충족 항목을 해소하면 지원 대상이 될 수 있습니다.</div>' +
       '</div>';
   }
-  html += '<div class="tile" style="margin-top:10px">' + ok(s.staffOk, '상시 근로자 10명 미만 (' + S.s_staff + '명)') + ok(s.payOk, '월 평균 보수 270만 원 미만 (' + won(c.monthlyWage) + ')') + ok(s.newOk, '신규 가입자 · 최근 1년 가입 이력 없음') + ok(s.etcOk, '재산 6억·종합소득 4,300만 원 미만') + '</div>';
+  html += '<div class="tile" style="margin-top:10px">' + ok(s.staffOk, '상시 근로자 10명 미만 (' + S.s_staff + '명)') + ok(s.payOk, '월 평균 보수 270만 원 미만 (' + won(c.taxableBase) + ')') + ok(s.newOk, '신규 가입자 · 최근 1년 가입 이력 없음') + ok(s.etcOk, '재산 6억·종합소득 4,300만 원 미만') + '</div>';
 
   html += '<h3>월 지원액 구성' + (s.capped ? ' <span class="note">(월 230만 원 상한 기준)</span>' : '') + '</h3>' +
     '<table class="table"><thead><tr><th>구분</th><th class="r">항목</th><th class="r">월 지원액</th></tr></thead><tbody>' +
@@ -992,7 +1019,7 @@ function renderTab4(c, s){
     '<tr class="total"><td colspan="2">월 합계</td><td class="r num">' + won(s.monthlyTotal) + '</td></tr>' +
     '<tr><td colspan="2">최대 36개월</td><td class="r num">' + won(s.total36) + '</td></tr>' +
     '</tbody></table>' +
-    '<p class="note">지원 기준 보수: ' + won(s.base) + ' (월 보수 ' + won(c.monthlyWage) + ' · 상한 230만 원 적용). 국민연금은 근로자·사업주 각 월 최대 87,400원, 고용보험은 근로자 최대 16,560원·사업주 최대 21,160원까지입니다. 신청 후 월 보험료를 완납하면 다음 달 고지에서 차감됩니다.</p>' +
+    '<p class="note">지원 기준 보수: ' + won(s.base) + ' (월 보수 ' + won(c.taxableBase) + ' · 상한 230만 원 적용, 2026년 기준). 국민연금은 근로자·사업주 각 월 최대 87,400원, 고용보험은 근로자 최대 16,560원·사업주 최대 21,160원까지입니다. 신청 후 월 보험료를 완납하면 다음 달 고지에서 차감됩니다.</p>' +
     '<div style="margin-top:10px"><button class="btn sm" type="button" data-goto="t5">⑤ 인쇄 요약으로 →</button></div>';
   $('t4_out').innerHTML = html;
 }
@@ -1000,20 +1027,20 @@ function renderTab4(c, s){
 function renderPrint(c, r, s){
   const f = r.findings;
   const todo = [];
-  if (r.minWage && !r.minWage.ok) todo.push('시급을 10,320원 이상으로 올리고 그동안의 차액(월 약 ' + won(r.minWage.short) + ')을 소급 지급');
+  if (r.minWage && !r.minWage.ok) todo.push('시급을 ' + num(r.minWage.required) + '원 이상으로 올리고 그동안의 차액(월 약 ' + won(r.minWage.short) + ')을 소급 지급');
   if (S.r_contractWritten === 'no' || S.r_contractDelivered === 'no' || S.r_contractItems === 'no') todo.push('근로계약서 2부 작성 → 1부 서면 교부 + 교부확인서 수령');
   if (S.r_holidayPay === 'no' && c.weekly >= 15) todo.push('주휴수당(월 ' + won(c.holidayPay) + ') 지급 및 급여명세서에 표시');
   if (S.r_payslip === 'no') todo.push('임금 지급 시 임금명세서 교부');
   if (S.r_fivePlus === 'yes' && S.r_annualLeave === 'no') todo.push('연차유급휴가 부여·연차수당 정산');
   if (S.r_fivePlus === 'yes' && S.r_premium === 'no') todo.push('연장·야간·휴일 가산수당 지급');
-  if (S.r_fivePlus === 'yes' && S.r_dismissal === 'no') todo.push('해고 시 30일 전 예고 또는 해고예고수당 지급');
+  if (S.r_dismissal === 'no') todo.push('해고 시 30일 전 예고 또는 해고예고수당 지급');
   if (s.eligible) todo.push('두루누리 지원 신청(근로복지공단·국민연금공단) — 월 최대 ' + won(s.monthlyTotal));
   if (!todo.length) todo.push('현재 점검 항목 위반 없음 — 2027년 최저임금·보험료율 변경 공지 확인');
 
   $('printSheet').innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px">' +
       '<div><b style="font-size:16px">' + esc(S.c_bizName || '내 사업장') + ' — 2026 인건비·노무 점검 요약</b>' +
-      '<div class="note">기준일 ' + koToday() + ' · 2026 최저임금 10,320원 · 4대보험 2026 요율 적용</div></div>' +
+      '<div class="note">기준일 ' + koToday() + ' · ' + LAW_YEAR + ' 최저임금 ' + num(MIN_WAGE) + '원 · 국민연금 사업주 ' + NP_TXT + ' 적용</div></div>' +
       '<div style="text-align:right"><div class="note">직원 1명 월 총원가</div><b class="num" style="font-size:20px">' + won(c.total) + '</b></div>' +
     '</div>' +
 
@@ -1022,7 +1049,7 @@ function renderPrint(c, r, s){
       '<tr><td>월급(주휴 포함)</td><td class="r num">' + won(c.monthlyWage) + '</td><td>주휴수당 포함 월 환산 ' + c.monthlyHours.toFixed(1) + '시간</td></tr>' +
       '<tr><td>식대·수당</td><td class="r num">' + won(S.meal + S.allowance) + '</td><td class="note">식대 20만 원까지 비과세 가정</td></tr>' +
       '<tr><td>사업주 4대보험·부담금</td><td class="r num">' + won(c.insTotal) + '</td><td class="note">' + c.ins.map(x => x.k + ' ' + x.rate).join(' · ') + '</td></tr>' +
-      '<tr><td>퇴직금 충당 (월급×1/12)</td><td class="r num">' + won(c.sev) + '</td><td class="note">주 15시간 이상·1년 이상 근속 가정</td></tr>' +
+      '<tr><td>퇴직금 충당 (월 임금×1/12)</td><td class="r num">' + won(c.sev) + '</td><td class="note">주 15시간 이상·1년 이상 근속 가정</td></tr>' +
       '<tr class="total"><td>월 총원가</td><td class="r num">' + won(c.total) + '</td><td class="note">월급 대비 +' + c.extraPct.toFixed(1) + '% · 연 ' + won(c.annual) + '</td></tr>' +
     '</tbody></table>' +
 
@@ -1037,10 +1064,10 @@ function renderPrint(c, r, s){
     '<ol style="margin:4px 0 0;padding-left:20px;font-size:13px">' + todo.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
 
     '<h3>5. 기준·출처·면책</h3>' +
-    '<p class="note">· 국민연금 9.5%(노사 각 4.75%) — 국민연금공단/4대사회보험 정보연계센터(2026.1 기준)<br>' +
+    '<p class="note">· 국민연금 2026년 9.5%(노사 각 4.75%), 2027년 10%(노사 각 5%) — 국민연금법<br>' +
     '· 건강보험 7.19%, 장기요양 0.9448%(건강보험료의 13.14%) — 국민건강보험공단(2026년도 보험료율 안내)<br>' +
     '· 고용보험 실업급여 1.8%(각 0.9%) + 고용안정·직업능력개발 0.25%(150인 미만, 사업주) · 산재 업종별 · 임금채권보장기금 0.09%<br>' +
-    '· 최저임금 시급 10,320원·월 2,156,880원(209시간) — 고용노동부고시 제2025-47호<br>' +
+    '· 최저임금 2026년 시급 10,320원·월 2,156,880원, 2027년 시급 10,700원·월 2,236,300원(209시간) — 고용노동부 고시<br>' +
     '· 두루누리 — 2026년 사회보험사각지대해소사업 운영지침(고용노동부·보건복지부, 2026.1)<br>' +
     '이 문서는 노무·세무·법률 자문이 아니며 참고용입니다. 실제 신고·부과·처분은 관계 기관 확인이 필요합니다.</p>';
 }
@@ -1159,6 +1186,9 @@ $('fileImport').addEventListener('change', e => {
 });
 
 /* ============ 시작 ============ */
+document.querySelectorAll('[data-mw]').forEach(e => { e.textContent = num(MIN_WAGE); });
+document.querySelectorAll('[data-year]').forEach(e => { e.textContent = LAW_YEAR; });
+document.querySelectorAll('[data-np]').forEach(e => { e.textContent = NP_TXT; });
 writeInputs();
 save();
 render();

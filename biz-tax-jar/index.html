@@ -616,8 +616,8 @@
         <li><b>연금계좌 세액공제</b>: 연금저축 600만원 + IRP 합산 900만원 한도. 종합소득금액 4,500만원 이하 15%(지방세 포함 16.5%), 초과 12%(13.2%). 낼 세금(산출세액)을 넘는 공제는 반영되지 않습니다.</li>
         <li><b>표준세액공제</b>: 근로소득이 없는 종합소득자 7만원.</li>
         <li><b>프리랜서 원천징수</b>: 사업소득 3% + 지방소득세 0.3% = 3.3%를 매출(세전) 기준으로 기납부세액에 반영. 5월 확정신고에서 정산합니다.</li>
-        <li><b>부가가치세 — 간이과세자</b>: 납부세액 = 공급대가 × 업종별 부가가치율(15/20/25/30/40%) × 10% − 매입 공급대가 × 0.5% − 신용카드·현금영수증 발행세액공제. 공급대가 4,800만원 미만은 납부의무 면제(신고는 필요), 1억 400만원 이상이면 다음 과세기간부터 일반과세자 전환.</li>
-        <li><b>부가가치세 — 일반과세자</b>: 매출세액 10% − 매입세액 10% − 신용카드·현금영수증 매출전표 등 발행세액공제(2026년 공급분 1.3%, 연 1,000만원 한도, 소비자 상대 업종·직전연도 공급가액 10억원 이하 개인사업자, 납부세액 한도). 2027년 1월 1일 이후 공급분은 1.0%·500만원으로 환원 예정. 개인 일반과세자는 4·10월 예정고지(직전 기 납부세액의 50%, 50만원 이상)가 있어 확정신고 때 기납부로 차감됩니다(이 계산기는 확정세액만 표시).</li>
+        <li><b>부가가치세 — 간이과세자</b>: 납부세액 = 공급대가 × 업종별 부가가치율(15/20/25/30/40%) × 10% − 매입 공급대가 × 0.5% − 신용카드·현금영수증 발행세액공제. 종합소득세 수입금액은 부가세를 포함한 공급대가 전액입니다. 간이과세자가 낸 부가세는 장부로 신고할 때 경비로 넣을 수 있지만 이 계산에는 넣지 않았습니다. 공급대가 4,800만원 미만은 납부의무 면제(신고는 필요), 1억 400만원 이상이면 다음 과세기간부터 일반과세자 전환.</li>
+        <li><b>부가가치세 — 일반과세자</b>: 매출세액 10% − 매입세액 10% − 신용카드·현금영수증 매출전표 등 발행세액공제(2026년 공급분 1.3%, 연 1,000만원 한도, 소비자 상대 업종·직전연도 공급가액 10억원 이하 개인사업자, 납부세액 한도). 1기와 2기를 따로 계산하며, 한쪽의 환급을 다른 쪽의 납부에서 빼지 않습니다. 2027년 1월 1일 이후 공급분은 1.0%·500만원으로 환원 예정. 개인 일반과세자는 4·10월 예정고지(직전 기 납부세액의 50%, 50만원 이상)가 있어 확정신고 때 기납부로 차감됩니다(이 계산기는 확정세액만 표시).</li>
         <li><b>신고·납부기한</b>: 부가세 2기 확정(및 간이과세 연간) 2027.1.25., 종합소득세 2027.5.1.~5.31.</li>
       </ul>
       <p><b>반영하지 않은 것</b>: 중간예납(11월), 예정고지, 기장세액공제(간편장부대상자 복식부기 신고 시 산출세액 20%·최대 100만원), 자녀세액공제·기부금 등 기타 세액공제, 국고보조금, 세액감면, 노란우산 부동산임대 안분, 다른 종류의 소득(근로·이자·배당 등) 합산, 가산세(무신고·납부지연), 공동사업장.</p>
@@ -833,17 +833,33 @@
     return { yLimit: yLimit, yDed: yDed, baseDed: baseDed, npsDed: npsDed, ded: ded, taxable: taxable, calc: calc, pBase: pBase, pRate: pRate, pCredit: pCredit, stdCredit: stdCredit, credit: credit, afterCredit: afterCredit };
   }
 
-  function taxPack(income, st, penaltyApplies) {
+  // minPenalty: 복식부기 의무자가 추계로 신고하면 수입금액의 0.07%와 비교해 큰 금액(국세기본법 제47조의2)
+  function taxPack(income, st, penaltyApplies, minPenalty) {
     var t = taxCore(income, st);
-    var penalty = penaltyApplies ? Math.round(t.calc * 0.2) : 0;
+    var penalty = penaltyApplies ? Math.max(Math.round(t.calc * 0.2), Math.round(minPenalty || 0)) : 0;
     var determined = t.afterCredit + penalty;
-    var local = Math.round(t.afterCredit * 0.10);
+    var local = Math.round(determined * 0.10); // 가산세의 10%도 더한다(지방세법 제99조제1항)
     return {
       income: income, yLimit: t.yLimit, yDed: t.yDed, baseDed: t.baseDed, npsDed: t.npsDed, ded: t.ded, taxable: t.taxable,
       calc: t.calc, pBase: t.pBase, pRate: t.pRate, pCredit: t.pCredit, stdCredit: t.stdCredit, credit: t.credit,
       afterCredit: t.afterCredit, penalty: penalty, determined: determined, local: local, total: determined + local
     };
   }
+
+  // 일반과세자 부가세: 1기와 2기를 따로 계산하고 환급과 납부를 서로 빼지 않는다
+  function vatGeneral(s1, p1, s2, p2, rec, cardRatio) {
+    var out1 = Math.round(s1 * 0.10), in1 = Math.round(p1 * 0.10), out2 = Math.round(s2 * 0.10), in2 = Math.round((p2 + rec) * 0.10);
+    var d1 = out1 - in1, d2 = out2 - in2, net1 = Math.max(0, d1), net2 = Math.max(0, d2);
+    var c1 = Math.min(Math.round(s1 * 1.1 * cardRatio / 100 * CARD_RATE), CARD_LIMIT, net1);
+    var c2 = Math.min(Math.round(s2 * 1.1 * cardRatio / 100 * CARD_RATE), CARD_LIMIT - c1, net2);
+    var due1 = net1 - c1, due2 = net2 - c2, ref1 = Math.max(0, -d1), ref2 = Math.max(0, -d2);
+    return { kind: 'general', outTax: out1 + out2, inTax: in1 + in2, net: net1 + net2, cardBase: (s1 + s2) * 1.1 * cardRatio / 100, cardCredit: c1 + c2, due: due1 + due2,
+      due1: due1, due2: due2, refund: ref1 + ref2, refund1: ref1, refund2: ref2, out1: out1, in1: in1, out2: out2, in2: in2, cardCredit1: c1, cardCredit2: c2 };
+  }
+  // 등록·신고된 학원의 교육용역은 부가세 면세(부가가치세법 제26조제1항제6호)
+  function isVatFree(ind, st) { return st.type !== 'free' && ind.code === '809005'; }
+  // 1월 25일에 낼 부가세: 일반과세자는 2기분, 간이과세자는 한 해분
+  function janVat(R) { return R.vat.kind === 'general' ? R.vat.due2 : R.vatDue; }
 
   function compute(st) {
     var ind = IND[0];
@@ -857,9 +873,11 @@
       if (i < 6) { s1 += s; p1 += p; } else { s2 += s; p2 += p; }
     }
 
-    var cashRevenue = st.type === 'general' ? Math.round(totalSales * 1.1) : totalSales; // 통장에 들어오는 매출(부가세 포함)
-    var rev = st.type === 'simple' ? Math.round(totalSales / 1.1) : totalSales;            // 종합소득세상 수입금액(공급가액)
-    var purchasesInc = st.type === 'simple' ? Math.round(totalBuys / 1.1) : totalBuys;     // 종합소득세상 매입(공급가액)
+    var vatFree = isVatFree(ind, st);
+    var cashRevenue = st.type === 'general' && !vatFree ? Math.round(totalSales * 1.1) : totalSales; // 통장에 들어오는 매출(부가세 포함)
+    var rev = totalSales;                 // 종합소득세 수입금액. 간이과세자는 공급대가 전액(소득세법 기본통칙 24-51…7)
+    var purchasesInc = totalBuys;
+    var recInc = st.type === 'simple' ? Math.round(st.recover * 1.1) : st.recover; // 간이과세자는 부가세까지 더한 금액이 경비
 
     var bookish = !st.newBiz && st.prior >= g.bookLimit;                                   // 복식부기 의무자
     var simpleEligible = (st.newBiz || st.prior < g.simpleLimit) && rev < g.bookLimit;    // 단순경비율 대상
@@ -873,7 +891,7 @@
     var incSimple = Math.max(0, rev - expSimple);
 
     // ② 기준경비율
-    var major = Math.min(rev, purchasesInc + extra + rec);
+    var major = Math.min(rev, purchasesInc + extra + recInc);
     var stdRate = (ind.base / 100) * (bookish ? 0.5 : 1);
     var stdRatioExp = Math.round(rev * stdRate);
     var strong = Math.max(0, rev - major - stdRatioExp);
@@ -883,7 +901,7 @@
     var incStandard = Math.min(strong, capAmt);
 
     // ③ 간편장부(실제 경비)
-    var expBook = Math.min(rev, purchasesInc + extra + rec);
+    var expBook = Math.min(rev, purchasesInc + extra + recInc);
     var incBook = Math.max(0, rev - expBook);
 
     var modeInc = st.mode === 'simple' ? incSimple : st.mode === 'standard' ? incStandard : incBook;
@@ -897,9 +915,10 @@
       else if (!st.newBiz && st.prior >= 48000000) { penaltyApplies = true; penaltyWhy = '직전연도 수입 4,800만원 이상 간편장부대상자가 장부 없이 추계신고 (산출세액의 20%)'; }
     }
 
-    var main = taxPack(modeInc, st, penaltyApplies);
-    var tSimple = taxPack(incSimple, st, penaltyApplies);
-    var tStandard = taxPack(incStandard, st, penaltyApplies);
+    var minPen = bookish ? rev * 0.0007 : 0;
+    var main = taxPack(modeInc, st, penaltyApplies, minPen);
+    var tSimple = taxPack(incSimple, st, penaltyApplies, minPen);
+    var tStandard = taxPack(incStandard, st, penaltyApplies, minPen);
     var tBook = taxPack(incBook, st, false);
 
     var prepaid = st.type === 'free' ? Math.round(totalSales * 0.033) : 0;
@@ -908,8 +927,8 @@
     var settle = main.total - prepaid; // +면 추가 납부, −면 환급
 
     // 부가가치세
-    var vat = { kind: 'none' };
-    if (st.type === 'simple') {
+    var vat = { kind: 'none', due: 0, due1: 0, due2: 0, refund: 0 };
+    if (vatFree) { /* 면세 */ } else if (st.type === 'simple') {
       var vatPct = ind.vat / 100;
       var vatBase = Math.round(totalSales * vatPct * 0.10);
       var buyCredit = Math.round(totalBuys * 0.005 + rec * 1.1 * 0.005);
@@ -920,18 +939,7 @@
       var due = exempt ? 0 : Math.max(0, pre - cardCredit);
       vat = { kind: 'simple', vatPct: vatPct, vatBase: vatBase, buyCredit: buyCredit, pre: pre, exempt: exempt, cardBase: cardBase, cardCredit: cardCredit, due: due, overLimit: totalSales >= 104000000 };
     } else if (st.type === 'general') {
-      var outTax = Math.round(totalSales * 0.10);
-      var inTax = Math.round((totalBuys + rec) * 0.10);
-      var net = Math.max(0, outTax - inTax);
-      var cardBaseAll = totalSales * 1.1 * st.cardRatio / 100;
-      var cardCreditAll = Math.min(Math.round(cardBaseAll * CARD_RATE), CARD_LIMIT, net);
-      var dueAll = Math.max(0, net - cardCreditAll);
-      var out1 = Math.round(s1 * 0.10), in1 = Math.round(p1 * 0.10);
-      var net1 = Math.max(0, out1 - in1);
-      var cardCredit1 = Math.min(Math.round(s1 * 1.1 * st.cardRatio / 100 * CARD_RATE), CARD_LIMIT, net1);
-      var due1 = Math.max(0, net1 - cardCredit1);
-      var due2 = Math.max(0, dueAll - due1);
-      vat = { kind: 'general', outTax: outTax, inTax: inTax, net: net, cardBase: cardBaseAll, cardCredit: cardCreditAll, due: dueAll, due1: due1, due2: due2, out1: out1, in1: in1, cardCredit1: cardCredit1 };
+      vat = vatGeneral(s1, p1, s2, p2, rec, st.cardRatio);
     }
     var vatDue = vat.kind === 'none' ? 0 : vat.due;
 
@@ -974,7 +982,7 @@
       penaltyApplies: penaltyApplies, penaltyWhy: penaltyWhy,
       main: main, tSimple: tSimple, tStandard: tStandard, tBook: tBook,
       prepaid: prepaid, prepaidIncome: prepaidIncome, prepaidLocal: prepaidLocal, settle: settle,
-      vat: vat, vatDue: vatDue, incomeTotal: incomeTotal, totalTax: totalTax, reserveBase: reserveBase, reserveRate: reserveRate, burdenRate: burdenRate, incomeReserve: incomeReserve,
+      vat: vat, vatFree: vatFree, vatDue: vatDue, incomeTotal: incomeTotal, totalTax: totalTax, reserveBase: reserveBase, reserveRate: reserveRate, burdenRate: burdenRate, incomeReserve: incomeReserve,
       d1: d1, d2: d2, sav: sav
     };
   }
@@ -983,10 +991,9 @@
     var ind = IND[0];
     for (var z = 0; z < IND.length; z++) if (IND[z].code === st.ind) ind = IND[z];
     var g = GRP[ind.grp];
-    var totalSales = 0, totalBuys = 0;
-    for (var i = 0; i < 12; i++) { totalSales += st.months[i].s; totalBuys += st.months[i].p; }
-    var rev = st.type === 'simple' ? Math.round(totalSales / 1.1) : totalSales;
-    var purchasesInc = st.type === 'simple' ? Math.round(totalBuys / 1.1) : totalBuys;
+    var totalSales = 0, totalBuys = 0, s1 = 0, p1 = 0;
+    for (var i = 0; i < 12; i++) { totalSales += st.months[i].s; totalBuys += st.months[i].p; if (i < 6) { s1 += st.months[i].s; p1 += st.months[i].p; } }
+    var rev = totalSales, purchasesInc = totalBuys, recInc = st.type === 'simple' ? Math.round(st.recover * 1.1) : st.recover;
     var bookish = !st.newBiz && st.prior >= g.bookLimit;
     var extra = st.extra, rec = st.recover;
     var expSimple;
@@ -994,25 +1001,24 @@
     else expSimple = Math.round(rev * ind.simple[0] / 100);
     expSimple = Math.min(expSimple, rev);
     var incSimple = Math.max(0, rev - expSimple);
-    var major = Math.min(rev, purchasesInc + extra + rec);
+    var major = Math.min(rev, purchasesInc + extra + recInc);
     var strong = Math.max(0, rev - major - Math.round(rev * (ind.base / 100) * (bookish ? 0.5 : 1)));
     var incStandard = Math.min(strong, Math.round(incSimple * (bookish ? 3.4 : 2.8)));
-    var incBook = Math.max(0, rev - Math.min(rev, purchasesInc + extra + rec));
+    var incBook = Math.max(0, rev - Math.min(rev, purchasesInc + extra + recInc));
     var inc = st.mode === 'simple' ? incSimple : st.mode === 'standard' ? incStandard : incBook;
     var isEst = st.mode !== 'book';
     var pen = isEst && (bookish || (!st.newBiz && st.prior >= 48000000));
-    var incTotal = taxPack(inc, st, pen).total;
+    var incTotal = taxPack(inc, st, pen, bookish ? rev * 0.0007 : 0).total;
     var vatDue = 0;
-    if (st.type === 'simple') {
+    if (isVatFree(ind, st)) { /* 면세 */ } else if (st.type === 'simple') {
       var vatBase = Math.round(totalSales * (ind.vat / 100) * 0.10);
       var buyCredit = Math.round(totalBuys * 0.005 + rec * 1.1 * 0.005);
       var pre = Math.max(0, vatBase - buyCredit);
       if (totalSales < 48000000) vatDue = 0;
       else vatDue = Math.max(0, pre - Math.min(Math.round(totalSales * st.cardRatio / 100 * CARD_RATE), CARD_LIMIT, pre));
     } else if (st.type === 'general') {
-      var outTax = Math.round(totalSales * 0.10), inTax = Math.round((totalBuys + rec) * 0.10);
-      var net = Math.max(0, outTax - inTax);
-      vatDue = Math.max(0, net - Math.min(Math.round(totalSales * 1.1 * st.cardRatio / 100 * CARD_RATE), CARD_LIMIT, net));
+      var vg = vatGeneral(s1, p1, totalSales - s1, totalBuys - p1, rec, st.cardRatio);
+      vatDue = vg.due - vg.refund; // 증빙 효과를 볼 때는 환급이 늘어난 것도 센다
     }
     return { income: incTotal, vat: vatDue, total: incTotal + vatDue };
   }
@@ -1130,14 +1136,15 @@
     } else {
       html += '<div class="hero-rate"><div class="hero-k">권장 세금통장 적립률 · ' + (R.type === 'free' ? '5월 추가 납부 기준' : '부가세 + 종소세 합계 기준') + '</div>' +
         '<div class="hero-v">매출의 <b>' + rateTxt(R.reserveRate) + '</b></div></div>' +
-        '<p class="hero-line">매출이 들어올 때마다 <b>' + won(R.reserveBase / 12) + '</b>씩 세금통장에 떼어 두면 ' + (R.type === 'free' ? '5월 종소세' : '1월 부가세·5월 종소세') + ' 준비가 됩니다.</p>';
+        '<p class="hero-line">매출이 들어올 때마다 <b>' + won(R.reserveBase / 12) + '</b>씩 세금통장에 떼어 두면 ' + (R.type === 'free' || R.vatFree ? '5월 종소세' : R.type === 'general' ? '7월·1월 부가세와 5월 종소세' : '1월 부가세·5월 종소세') + ' 준비가 됩니다.</p>';
     }
     html += '<div class="hero-chips">';
     if (R.type === 'free') {
       html += '<span class="chip">이미 원천징수 3.3% <b>' + won(R.prepaid) + '</b></span>';
       html += '<span class="chip">5월 종소세 <b>' + (R.settle >= 0 ? '추가 ' + won(R.settle) : won(-R.settle) + ' 환급') + '</b></span>';
     } else {
-      html += '<span class="chip">1월 부가세 <b>' + won(R.vatDue) + '</b></span>';
+      if (R.vatFree) html += '<span class="chip">부가세 <b>면세</b></span>';
+      else html += '<span class="chip">1월 부가세' + (R.type === 'general' ? '(7~12월분)' : '') + ' <b>' + won(janVat(R)) + '</b></span>' + (R.vat.refund ? '<span class="chip">부가세 환급 <b>' + won(R.vat.refund) + '</b></span>' : '');
       html += '<span class="chip">5월 종소세 <b>' + won(R.incomeTotal) + '</b></span>';
     }
     html += '<span class="chip">총 세금 부담률 <b>' + (R.cashRevenue > 0 ? R.burdenRate.toFixed(1) : '0.0') + '%</b></span>';
@@ -1218,7 +1225,7 @@
       '<div class="s">총 부담 ' + won(R.incomeTotal) + ' − 기납부 ' + won(R.prepaid) + '</div></div>';
 
     h += '<table class="brk" id="brkIncome"><tbody>';
-    h += '<tr><td>수입금액 <small>' + (R.type === 'simple' ? '공급대가 ' + won(R.totalSales) + ' ÷ 1.1 (공급가액)' : '연 매출 합계') + '</small></td><td>' + won(R.rev) + '</td></tr>';
+    h += '<tr><td>수입금액 <small>' + (R.type === 'simple' ? '간이과세자는 부가세를 포함한 공급대가 전액' : '연 매출 합계') + '</small></td><td>' + won(R.rev) + '</td></tr>';
     h += '<tr><td>필요경비 <small>' + esc(R.modeName) + (R.mode === 'standard' && R.capped ? ' · 상한 ' + won(R.capAmt) + ' 적용' : '') + '</small></td><td>− ' + won(R.modeExp) + '</td></tr>';
     h += '<tr class="sum"><td>사업소득금액</td><td>' + won(m.income) + '</td></tr>';
     var dedDetail = '기본 ' + won(m.baseDed) + (m.npsDed ? ' · 국민연금 ' + won(m.npsDed) : '') + (m.yDed ? ' · 노란우산 ' + won(m.yDed) : '');
@@ -1229,7 +1236,7 @@
     var crDetail = '표준 ' + won(m.stdCredit) + (m.pCredit ? ' · 연금계좌 ' + won(m.pCredit) : '');
     h += '<tr><td>세액공제 <small>' + crDetail + '</small></td><td>− ' + won(m.credit) + '</td></tr>';
     h += '<tr><td>결정세액 (소득세)</td><td>' + won(m.afterCredit) + '</td></tr>';
-    h += '<tr><td>지방소득세 <small>결정세액 × 10%</small></td><td>+ ' + won(m.local) + '</td></tr>';
+    h += '<tr><td>지방소득세 <small>(결정세액 + 가산세) × 10%</small></td><td>+ ' + won(m.local) + '</td></tr>';
     if (m.penalty > 0) h += '<tr class="warn"><td>가산세 <small>' + esc(R.penaltyWhy) + '</small></td><td>+ ' + won(m.penalty) + '</td></tr>';
     h += '<tr class="sum"><td>총 부담액</td><td>' + won(R.incomeTotal) + '</td></tr>';
     if (R.prepaid > 0) h += '<tr><td>기납부세액 <small>3.3% 원천징수 (소득세 ' + won(R.prepaidIncome) + ' + 지방 ' + won(R.prepaidLocal) + ')</small></td><td>− ' + won(R.prepaid) + '</td></tr>';
@@ -1242,6 +1249,11 @@
 
   function renderVat(R) {
     var v = R.vat, h = '';
+    if (R.vatFree) {
+      $('out-vat').innerHTML = '<div class="verdict refund"><div class="k">교과학원 · 부가가치세 면세</div><div class="v">낼 부가세 없음</div><div class="s">등록하거나 신고한 학원의 교육용역은 부가가치세가 면제됩니다(부가가치세법 제26조제1항제6호).</div></div>' +
+        '<p class="note-box">교재 판매처럼 교육용역이 아닌 매출은 과세될 수 있습니다. 면세사업자는 부가세 신고 대신 다음 해 2월 10일까지 <b>사업장현황신고</b>를 합니다.</p>';
+      return;
+    }
     if (v.kind === 'none') {
       h += '<div class="verdict refund"><div class="k">프리랜서 (인적용역 3.3% 원천징수)</div><div class="v">1월 부가세 해당 없음</div>' +
         '<div class="s">매출에서 3.3%가 원천징수되며, 부가가치세 신고 대상이 아닙니다.</div></div>';
@@ -1272,20 +1284,21 @@
       return;
     }
     // general
-    h += '<div class="verdict pay"><div class="k">일반과세자 · 확정신고 (2기 2027년 1월 25일까지)</div><div class="v">연 낼 부가세 ' + won(v.due) + '</div>' +
-      '<div class="s">매출세액 ' + won(v.outTax) + ' − 매입세액 ' + won(v.inTax) + ' − 카드등 공제 ' + won(v.cardCredit) + '</div></div>';
+    h += '<div class="verdict pay"><div class="k">일반과세자 · 2기 확정신고 (7~12월분, 2027년 1월 25일까지)</div><div class="v">' + (v.refund2 ? '1월에 돌려받을 부가세 ' + won(v.refund2) : '1월에 낼 부가세 ' + won(v.due2)) + '</div>' +
+      '<div class="s">2026년 한 해에 낼 부가세 합계 ' + won(v.due) + (v.refund ? ', 돌려받을 부가세 합계 ' + won(v.refund) : '') + '</div></div>';
     h += '<table class="brk" id="brkVat"><tbody>';
     h += '<tr><td>매출세액 <small>매출 공급가액 ' + won(R.totalSales) + ' × 10%</small></td><td>' + won(v.outTax) + '</td></tr>';
     h += '<tr><td>매입세액 <small>매입 공급가액 ' + won(R.totalBuys) + ' × 10% (적격증빙)' + (state.recover ? ' + 복구 증빙분' : '') + '</small></td><td>− ' + won(v.inTax) + '</td></tr>';
-    h += '<tr class="sum"><td>매입세액 차감 후</td><td>' + won(v.net) + '</td></tr>';
+    h += '<tr class="sum"><td>매입세액 차감 후 <small>1기와 2기에서 낼 금액의 합</small></td><td>' + won(v.net) + '</td></tr>';
     h += '<tr><td>신용카드·현금영수증 발행세액공제 <small>부가세 포함 카드 매출 ' + won(v.cardBase) + ' × 1.3% (연 1,000만원·납부세액 한도)</small></td><td>− ' + won(v.cardCredit) + '</td></tr>';
-    h += '<tr class="total"><td>연 낼 부가세</td><td>' + won(v.due) + '</td></tr>';
+    h += '<tr class="total"><td>한 해에 낼 부가세 합계</td><td>' + won(v.due) + '</td></tr>';
+    if (v.refund) h += '<tr class="total"><td>돌려받을 부가세 합계 <small>납부액과 서로 빼지 않습니다</small></td><td>' + won(v.refund) + '</td></tr>';
     h += '</tbody></table>';
     h += '<table class="brk" id="brkVatPeriods"><tbody>';
-    h += '<tr><td>1기 (1~6월) <small>매출세액 ' + won(v.out1) + ' − 매입세액 ' + won(v.in1) + ' − 카드공제 ' + won(v.cardCredit1) + ' · 2026년 7월 25일 기한(이미 납부·예정고지)</small></td><td>' + won(v.due1) + '</td></tr>';
-    h += '<tr><td>2기 (7~12월) <small>2027년 1월 25일까지 확정신고·납부</small></td><td>' + won(v.due2) + '</td></tr>';
+    h += '<tr><td>1기 (1~6월) <small>매출세액 ' + won(v.out1) + ' − 매입세액 ' + won(v.in1) + ' − 카드공제 ' + won(v.cardCredit1) + ' · 2026년 7월 27일 기한(이미 신고)</small></td><td>' + (v.refund1 ? '환급 ' + won(v.refund1) : won(v.due1)) + '</td></tr>';
+    h += '<tr><td>2기 (7~12월) <small>매출세액 ' + won(v.out2) + ' − 매입세액 ' + won(v.in2) + ' − 카드공제 ' + won(v.cardCredit2) + ' · 2027년 1월 25일까지 신고·납부</small></td><td>' + (v.refund2 ? '환급 ' + won(v.refund2) : won(v.due2)) + '</td></tr>';
     h += '</tbody></table>';
-    h += '<p class="note-box">개인 일반과세자는 4월·10월에 <b>예정고지</b>(직전 과세기간 납부세액의 50%, 50만원 이상)가 나옵니다. 예정고지로 낸 세금은 확정신고 때 기납부세액으로 차감되고, 이 계산기는 확정세액(연 낼 부가세)만 보여 줍니다. 1기분이 환급·이월되면 2기에 합산됩니다.</p>';
+    h += '<p class="note-box">개인 일반과세자는 4월·10월에 <b>예정고지</b>(직전 과세기간 납부세액의 50%, 50만원 이상)가 나옵니다. 예정고지로 낸 세금은 확정신고 때 기납부세액으로 차감되고, 이 계산기는 확정세액만 보여 줍니다. 10월에 예정고지로 낸 돈이 있으면 1월에 낼 돈은 그만큼 줄어듭니다. 환급이 나오면 다음 기의 세금과 합치지 않고, 확정신고 기한이 지난 뒤 30일 안에 따로 돌려받습니다.</p>';
     $('out-vat').innerHTML = h;
   }
 
@@ -1327,7 +1340,7 @@
         '<div><small>' + (R.type === 'free' ? '5월 추가 납부 몫 (연)' : '소득세 몫 (연)') + '</small><b>' + won(R.incomeReserve) + ' · 월 ' + won(R.incomeReserve / 12) + '</b></div></div></div>';
     }
     if (R.type === 'free') h += '<p class="hint">프리랜서는 매출의 3.3%가 이미 원천징수되므로, 통장에는 <b>5월에 추가로 낼 세금</b>만 모으면 됩니다. 매출 100만원당 ' + won(1000000 * R.reserveRate / 100) + '씩 떼어 두세요.</p>';
-    else h += '<p class="hint">1월 부가세와 5월 종소세를 합친 금액을 연 매출(통장에 들어오는 금액) 기준으로 나눈 비율입니다. 매출이 들어올 때마다 이 비율만큼 즉시 다른 통장으로 옮기세요.</p>';
+    else h += '<p class="hint">한 해 부가세와 5월 종소세를 합친 금액을 연 매출(통장에 들어오는 금액) 기준으로 나눈 비율입니다. 매출이 들어올 때마다 이 비율만큼 즉시 다른 통장으로 옮기세요.</p>';
     $('out-jar').innerHTML = h;
     $('out-dues').innerHTML = buildDueCards(R, st.balance);
   }
@@ -1337,12 +1350,14 @@
     var date1 = '2027.01.25 (월)', date2 = '2027.05.31 (월)';
     if (R.type === 'free') {
       h += dueCard({ title: '1월 부가가치세', date: date1, d: R.d1, none: '해당 없음 — 프리랜서(3.3% 원천징수)는 부가세 신고 대상이 아닙니다', balance: balance });
+    } else if (R.vatFree) {
+      h += dueCard({ title: '1월 부가가치세', date: date1, d: R.d1, none: '해당 없음: 교과학원의 교육용역은 면세입니다', balance: balance });
     } else if (R.type === 'simple') {
       if (R.vat.exempt) h += dueCard({ title: '1월 부가가치세 (간이과세 연 1회)', date: date1, d: R.d1, none: '납부의무 면제 — 공급대가 4,800만원 미만 (신고는 필요)', balance: balance });
       else h += dueCard({ title: '1월 부가가치세 (간이과세 연 1회)', date: date1, d: R.d1, goal: R.vatDue, extra: '연간 공급대가 기준', balance: balance });
     } else {
-      if (R.vat.due <= 0) h += dueCard({ title: '1월 부가가치세 (2기 확정신고)', date: date1, d: R.d1, none: '낼 부가세 없음', balance: balance });
-      else h += dueCard({ title: '1월 부가가치세 (2기 확정신고 · 7~12월)', date: date1, d: R.d1, goal: R.vat.due2, extra: '낸다면 연간 ' + won(R.vatDue), balance: balance });
+      if (R.vat.due2 <= 0) h += dueCard({ title: '1월 부가가치세 (2기 확정신고)', date: date1, d: R.d1, none: R.vat.refund2 ? '낼 부가세 없음. 환급 예상 ' + won(R.vat.refund2) : '낼 부가세 없음', balance: balance });
+      else h += dueCard({ title: '1월 부가가치세 (2기 확정신고 · 7~12월)', date: date1, d: R.d1, goal: R.vat.due2, extra: '한 해 합계 ' + won(R.vatDue), balance: balance });
     }
     if (R.type === 'free') {
       if (R.settle > 0) h += dueCard({ title: '5월 종합소득세 (2026년 귀속 정산)', date: date2, d: R.d2, goal: R.settle, extra: '3.3% 원천징수 후 추가 납부', balance: balance });
@@ -1400,7 +1415,7 @@
     h += '<div class="rsum">' +
       '<div><small>권장 세금통장 적립률</small><b>' + (R.type === 'free' && R.settle < 0 ? '환급 예상' : '매출의 ' + rateTxt(R.reserveRate)) + '</b></div>' +
       '<div><small>' + (R.type === 'free' ? '5월 종소세 정산' : '5월 종합소득세') + '</small><b>' + (R.type === 'free' ? (R.settle >= 0 ? '+' + won(R.settle) : '환급 ' + won(-R.settle)) : won(R.incomeTotal)) + '</b></div>' +
-      '<div><small>1월 부가가치세</small><b>' + (R.type === 'free' ? '해당 없음' : won(R.vatDue)) + '</b></div>' +
+      '<div><small>1월 부가가치세' + (R.type === 'general' && !R.vatFree ? '(7~12월분)' : '') + '</small><b>' + (R.type === 'free' ? '해당 없음' : R.vatFree ? '면세' : won(janVat(R))) + '</b></div>' +
       '</div>';
     h += '<h2>1. 기본 정보</h2><table><tbody>';
     h += '<tr><td>사업자 유형</td><td>' + esc(TYPE_NAME[R.type]) + '</td></tr>';
@@ -1428,7 +1443,8 @@
     h += '</tbody></table>';
 
     h += '<h2>3. 2027년 1월 부가가치세</h2>';
-    if (v.kind === 'none') h += '<p style="font-size:11px;margin:4px 0">프리랜서(인적용역 3.3% 원천징수)는 부가가치세 신고 대상이 아닙니다.</p>';
+    if (R.vatFree) h += '<p style="font-size:11px;margin:4px 0">교과학원의 교육용역은 부가가치세가 면제됩니다.</p>';
+    else if (v.kind === 'none') h += '<p style="font-size:11px;margin:4px 0">프리랜서(인적용역 3.3% 원천징수)는 부가가치세 신고 대상이 아닙니다.</p>';
     else {
       h += '<table><tbody>';
       if (v.kind === 'simple') {
@@ -1441,8 +1457,8 @@
         h += '<tr><td>매출세액 (매출 공급가액 × 10%)</td><td>' + won(v.outTax) + '</td></tr>';
         h += '<tr><td>매입세액 (매입 공급가액 × 10%)</td><td>− ' + won(v.inTax) + '</td></tr>';
         h += '<tr><td>신용카드·현금영수증 발행세액공제 (1.3%, 한도 1,000만원)</td><td>− ' + won(v.cardCredit) + '</td></tr>';
-        h += '<tr><td>1기 (1~6월)</td><td>' + won(v.due1) + '</td></tr>';
-        h += '<tr class="tot"><td>2기 (7~12월) · 2027.1.25. 확정신고</td><td>' + won(v.due2) + '</td></tr>';
+        h += '<tr><td>1기 (1~6월)</td><td>' + (v.refund1 ? '환급 ' + won(v.refund1) : won(v.due1)) + '</td></tr>';
+        h += '<tr class="tot"><td>2기 (7~12월) · 2027.1.25. 확정신고</td><td>' + (v.refund2 ? '환급 ' + won(v.refund2) : won(v.due2)) + '</td></tr>';
       }
       h += '</tbody></table>';
     }
@@ -1454,7 +1470,7 @@
     }
     h += '<tr class="tot"><td>합계</td><td>' + Math.round(cash).toLocaleString('ko-KR') + '</td><td>' + Math.round(R.reserveBase).toLocaleString('ko-KR') + '</td><td>' + Math.round(R.reserveBase).toLocaleString('ko-KR') + '</td></tr>';
     h += '</tbody></table>';
-    h += '<p style="font-size:10.5px;margin:4px 0 0">납부 일정: ' + (R.type === 'free' ? '5월 31일 종합소득세 정산 ' + (R.settle >= 0 ? won(R.settle) : '환급 ' + won(-R.settle)) : '1월 25일 부가세 ' + won(R.vatDue) + ' · 5월 31일 종합소득세 ' + won(R.incomeTotal)) + ' · 권장 적립률 매출의 ' + rateTxt(R.reserveRate) + '</p>';
+    h += '<p style="font-size:10.5px;margin:4px 0 0">납부 일정: ' + (R.type === 'free' ? '5월 31일 종합소득세 정산 ' + (R.settle >= 0 ? won(R.settle) : '환급 ' + won(-R.settle)) : (R.vatFree ? '부가세 면세' : '1월 25일 부가세 ' + won(janVat(R))) + ' · 5월 31일 종합소득세 ' + won(R.incomeTotal)) + ' · 권장 적립률 매출의 ' + rateTxt(R.reserveRate) + '</p>';
 
     h += '<h2>5. 절세 시뮬레이터 (적용 중)</h2><table><tbody>';
     h += '<tr><td>노란우산공제 납입 (한도 ' + wonMan(m.yLimit) + ')</td><td>' + won(st.yellow) + ' → 공제 ' + won(m.yDed) + '</td></tr>';
@@ -1478,7 +1494,7 @@
     var st = state, plan = [], total = Math.round(R.reserveBase), cash = R.cashRevenue;
     var sales = [], lastIdx = -1, i;
     for (i = 0; i < 12; i++) {
-      var sale = R.type === 'general' ? Math.round(st.months[i].s * 1.1) : st.months[i].s;
+      var sale = R.type === 'general' && !R.vatFree ? Math.round(st.months[i].s * 1.1) : st.months[i].s;
       sales.push(sale);
       if (sale > 0) lastIdx = i;
     }
@@ -1509,7 +1525,7 @@
     }
     var tail = '';
     if (R.type === 'free') tail = R.settle > 0 ? '5월 종합소득세 추가 납부 예상 ' + won(R.settle) + ' (3.3% 원천징수 ' + won(R.prepaid) + ' 별도)' : (R.settle < 0 ? '5월 종합소득세 환급 예상 ' + won(-R.settle) : '5월 정산 없음');
-    else tail = '1월 25일 부가세 ' + won(R.vatDue) + ' / 5월 31일 종합소득세 ' + won(R.incomeTotal);
+    else tail = (R.vatFree ? '부가세 면세' : '1월 25일 부가세 ' + won(janVat(R))) + ' / 5월 31일 종합소득세 ' + won(R.incomeTotal);
     rows.push(['합계', Math.round(R.cashRevenue), Math.round(R.reserveBase), Math.round(R.reserveBase), tail]);
     return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }

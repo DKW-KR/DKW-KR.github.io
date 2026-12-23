@@ -609,7 +609,7 @@ details.notes li{margin-bottom:4px}
           </div>
           <div class="privacy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-            <span><b style="color:var(--ink)">Private by design.</b> This app is one HTML file with no server, no tracking and no external requests. Everything you type is saved only in this browser’s local storage. Export a JSON backup before clearing browser data or switching devices.</span>
+            <span><b style="color:var(--ink)">What you type stays here.</b> Your numbers are saved only in this browser’s local storage and are never sent to us or anyone else. The page itself loads Google AdSense, which may use cookies (see <a href="/privacy/">Privacy</a>). Export a JSON backup before clearing browser data or switching devices.</span>
           </div>
         </section>
       </div>
@@ -913,9 +913,11 @@ function compute(s, nowOverride){
   var yearsAt = function(months){ return months == null ? null : months / 12; };
 
   /* comparison */
-  var avaVsSnoInterest = r2(simSno.totalInterest - simAva.totalInterest);
-  var avaVsSnoMonths = simSno.months - simAva.months;
-  var avaVsMinInterest = simMin.stalled ? null : r2(simMin.totalInterest - simAva.totalInterest);
+  // A plan that never pays off has no real total, so there is nothing to compare.
+  var cmpOk = !simSno.stalled && !simAva.stalled;
+  var avaVsSnoInterest = cmpOk ? r2(simSno.totalInterest - simAva.totalInterest) : null;
+  var avaVsSnoMonths = cmpOk ? simSno.months - simAva.months : 0;
+  var avaVsMinInterest = simMin.stalled || simAva.stalled ? null : r2(simMin.totalInterest - simAva.totalInterest);
   var redirectMonthsSaved = (fireRegular.reached && fireRegularNoRedirect.reached) ? (fireRegularNoRedirect.months - fireRegular.months) : null;
 
   /* insights */
@@ -1069,6 +1071,9 @@ function render(){
     $('kpiSaved').textContent = 'Never';
     $('kpiSavedSub').textContent = 'Neither strategy pays off at these payments.';
     $('kpiSaved').style.color = 'var(--rose)';
+  } else if (r.avaVsSnoInterest === null) {
+    $('kpiSaved').textContent = '—';
+    $('kpiSavedSub').textContent = 'Only ' + (r.simAva.stalled ? 'Snowball' : 'Avalanche') + ' pays off within 50 years, so interest cannot be compared.';
   } else if (r.avaVsSnoInterest >= 0) {
     $('kpiSaved').textContent = fmtMoney(r.avaVsSnoInterest);
     $('kpiSavedSub').textContent = 'Avalanche saves ' + fmtMoney(r.avaVsSnoInterest) + ' vs Snowball' + (r.avaVsSnoMonths > 0 ? ' · ' + r.avaVsSnoMonths + ' months sooner' : (r.avaVsSnoMonths < 0 ? ' · Snowball is ' + (-r.avaVsSnoMonths) + ' mo sooner' : ' · same payoff month'));
@@ -1171,6 +1176,9 @@ function render(){
   } else if (r.simAva.stalled && r.simSno.stalled) {
     callCls = 'callout warn';
     call = '<b>Neither strategy pays off.</b> One or more minimum payments are smaller than the monthly interest, so the balance never shrinks. Raise the minimum payments or the extra monthly payment.';
+  } else if (r.avaVsSnoInterest === null) {
+    callCls = 'callout warn';
+    call = '<b>Only ' + (r.simAva.stalled ? 'Snowball' : 'Avalanche') + ' pays off within 50 years.</b> With the other order at least one balance keeps growing, so there is no total interest to compare. Raising the payments makes both plans work.';
   } else if (r.simMin.stalled) {
     call = 'At minimum payments alone this debt <b>never gets paid off</b> within 50 years — your <b>' + fmtMoney(r.extra) + '/mo extra</b> is what makes the plan work. Avalanche finishes in <b>' + r.simAva.months + ' months</b> and saves <b>' + fmtMoney(r.simSno.totalInterest - r.simAva.totalInterest) + '</b> of interest vs Snowball.';
     if (r.avaVsSnoInterest < 0) call = 'At minimum payments alone this debt <b>never gets paid off</b> within 50 years — your extra payment is what makes the plan work. Here Snowball finishes in <b>' + r.simSno.months + ' months</b> and pays <b>' + fmtMoney(-r.avaVsSnoInterest) + '</b> less interest than Avalanche.';
@@ -1494,7 +1502,7 @@ function renderPrintReport(r){
     '<tr><td>Snowball (lowest balance first)</td>' + debtRow(r.simSno) + '</tr>' +
     '<tr class="em"><td>Avalanche (highest APR first)</td>' + debtRow(r.simAva) + '</tr>' +
   '</table>' +
-  '<div class="pr-note">' + (r.hasDebts ? ('Starting debt ' + fmtMoney(r.simAva.startBalance) + ' · minimum payments ' + fmtMoney(r.simAva.sumMins) + '/mo · extra payment ' + fmtMoney(r.extra) + '/mo. ' + (r.avaVsSnoInterest >= 0 ? 'Avalanche saves ' + fmtMoney(r.avaVsSnoInterest) + ' in interest vs Snowball' : 'Snowball pays ' + fmtMoney(-r.avaVsSnoInterest) + ' less interest in this scenario') + (r.avaVsSnoMonths !== 0 ? ' and finishes ' + Math.abs(r.avaVsSnoMonths) + ' month(s) ' + (r.avaVsSnoMonths > 0 ? 'sooner' : 'later') + ' than Snowball.' : ' and finishes in the same month.') + (r.simMin.stalled ? ' Minimum-only payments never pay off within 50 years.' : '')) : 'No debts entered.') + '</div>' +
+  '<div class="pr-note">' + (r.hasDebts ? ('Starting debt ' + fmtMoney(r.simAva.startBalance) + ' · minimum payments ' + fmtMoney(r.simAva.sumMins) + '/mo · extra payment ' + fmtMoney(r.extra) + '/mo. ' + (r.avaVsSnoInterest === null ? 'Avalanche and Snowball cannot be compared because at least one of them never pays off.' : (r.avaVsSnoInterest >= 0 ? 'Avalanche saves ' + fmtMoney(r.avaVsSnoInterest) + ' in interest vs Snowball' : 'Snowball pays ' + fmtMoney(-r.avaVsSnoInterest) + ' less interest in this scenario') + (r.avaVsSnoMonths !== 0 ? ' and finishes ' + Math.abs(r.avaVsSnoMonths) + ' month(s) ' + (r.avaVsSnoMonths > 0 ? 'sooner' : 'later') + ' than Snowball.' : ' and finishes in the same month.')) + (r.simMin.stalled ? ' Minimum-only payments never pay off within 50 years.' : '')) : 'No debts entered.') + '</div>' +
   '</div>' +
 
   '<div class="pr-sec"><h3>4 · Monthly payoff schedule — ' + (scheduleTab === 'snowball' ? 'Snowball' : (scheduleTab === 'minimum' ? 'Minimum only' : 'Avalanche')) + '</h3>' + schedHtml + '</div>' +
