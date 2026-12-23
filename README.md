@@ -22,9 +22,14 @@
 
 ### 1) Google AdSense
 
-1. AdSense 승인 후 발급받은 게시자 ID(`ca-pub-XXXXXXXXXXXXXXXX`)를 확인합니다.
-2. `ads.txt` 파일 끝의 주석 표시를 지우고 `pub-XXXXXXXXXXXXXXXX` 를 실제 게시자 ID로 바꿔 저장합니다.
-3. 광고를 넣을 페이지의 HTML 주석 `[광고 슬롯: ...]` 위치에서, `<div class="hub-ad" ...>` (허브는 `<div class="ad-slot" ...>`) 안에 아래 코드를 붙여넣습니다.
+> **현재 상태 (2026-12-23)**: AdSense 계정 `simon199990@gmail.com` 생성 완료 · 게시자 ID **`ca-pub-3003678218319977`**.
+> - 모든 페이지 `<head>`에 `google-adsense-account` 메타 태그와 AdSense 로더 스크립트가 이미 들어 있습니다.
+> - `ads.txt`에 `google.com, pub-3003678218319977, DIRECT, f08c47fec0942fa0` 줄이 이미 들어 있습니다.
+> - 사이트 검토·승인 후, AdSense에서 만든 광고 단위 ID(`data-ad-slot`)만 아래 자리에 넣으면 됩니다.
+
+1. AdSense 승인 후 발급받은 게시자 ID(`ca-pub-3003678218319977`)를 확인합니다.
+2. `ads.txt`는 이미 실제 게시자 ID로 설정되어 있습니다(주석 줄 제외하고 한 줄).
+3. 광고를 넣을 페이지의 HTML 주석 `[광고 슬롯: ...]` 위치에서, `<div class="hub-ad" ...>` (허브는 `<div class="ad-slot" ...>`) 안에 아래 코드를 붙여넣습니다. (`data-ad-client="ca-pub-3003678218319977"`, `data-ad-slot`은 AdSense에서 만든 광고 단위 ID)
 
    ```html
    <ins class="adsbygoogle" style="display:block"
@@ -35,10 +40,10 @@
    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
    ```
 
-4. 페이지 `<head>`에 AdSense 로더를 한 번 추가합니다.
+4. 페이지 `<head>`의 AdSense 로더는 이미 모든 페이지에 들어 있습니다.
 
    ```html
-   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3003678218319977" crossorigin="anonymous"></script>
    ```
 
 광고 슬롯 위치:
@@ -65,7 +70,7 @@
 - 자리 표시만 숨기기: 해당 페이지 `<style>` 에 `.hub-ad,.ad-slot{display:none!important}` 한 줄을 추가합니다.
 - 완전히 제거: `[광고 슬롯: ...]` 주석 블록을 통째로 삭제하면 됩니다.
 
-> 주의: 실제 광고 코드를 넣기 전에는 `ca-pub-...` 예시값 외의 가짜 스크립트를 추가하지 마세요.
+> 주의: 실제 광고 단위 코드(`data-ad-slot`)를 넣기 전에는 예시(`0000000000`) 외의 가짜 광고 코드를 추가하지 마세요.
 > 금융·세금 계산기는 참고용 도구이며, 각 페이지 하단의 면책 고지 문구를 유지해야 합니다.
 
 ## 로컬 미리보기
