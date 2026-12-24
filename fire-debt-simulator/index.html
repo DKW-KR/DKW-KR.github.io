@@ -792,6 +792,8 @@ function simulateDebts(debtsIn, extra, strategy, opts){
         if (mp < dd.min) pool = r2(pool + (dd.min - mp));   /* leftover minimum goes to the target */
         dd.bal = r2(dd.bal - mp);
         dd.pay = r2(dd.pay + mp);
+      } else if (dd.bal <= 0) {
+        pool = r2(pool + dd.min);                           /* a debt paid off earlier: its minimum keeps rolling over */
       }
     }
     /* 3. extra pool → target debt(s) in order */
