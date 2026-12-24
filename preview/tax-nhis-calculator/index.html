@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 세금·건강보험료 계산기 | 연금계산소</title>
+<meta name="description" content="퇴직 후 건강보험료, 퇴직금 세금, 연봉 실수령액, 피부양자 조건을 질문 하나씩 골라 계산합니다.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="연금계산소"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="세금·건강보험료 계산기 | 연금계산소"><meta property="og:description" content="퇴직 후 건강보험료, 퇴직금 세금, 연봉 실수령액, 피부양자 조건을 질문 하나씩 골라 계산합니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/tax-nhis-calculator/"><meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css"><link rel="stylesheet" href="/preview/shared/design/base.css"><link rel="stylesheet" href="/preview/shared/design/calc.css"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="calc">
+<a class="skip" href="#ask">질문 고르기로 건너뛰기</a>
+<header class="top"><a class="brand" href="/preview/"><img src="/preview/assets/brand/seal.webp" width="42" height="42" alt=""><b>연금계산소</b></a><nav aria-label="사이트 메뉴"><a class="btn btn--quiet" href="/preview/#tax">마을로 돌아가기</a><a class="btn btn--quiet" href="/preview/#list">다른 계산기</a></nav></header>
+<main class="wrap">
+<div class="intro"><div><h1>세금·건강보험료 계산기</h1><p>회사를 그만두면 건강보험료와 세금이 어떻게 달라질까요? 궁금한 것 하나를 고르면 바로 계산합니다.</p></div><img src="/preview/assets/brand/sojang-calc.webp" width="124" height="124" alt=""></div>
+<section class="ask" id="ask" tabindex="-1" aria-labelledby="h-ask">
+<div class="ask-top"><h2 id="h-ask">무엇이 궁금하신가요?</h2><button class="btn btn--quiet" type="button" id="theme">어둡게 보기</button></div>
+<div class="tabs" role="tablist" aria-labelledby="h-ask">
+<button type="button" role="tab" id="tab1" data-tab="1" aria-controls="p1" aria-selected="false"><b>건강보험료 비교</b><span>퇴직하면 건강보험료를 한 달에 얼마나 낼까요?</span></button>
+<button type="button" role="tab" id="tab2" data-tab="2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>퇴직금 세금</b><span>퇴직금을 연금으로 나눠 받으면 세금이 얼마나 줄까요?</span></button>
+<button type="button" role="tab" id="tab3" data-tab="3" aria-controls="p3" aria-selected="false" tabindex="-1"><b>연봉 실수령액</b><span>연봉에서 세금과 보험료를 빼면 한 달에 얼마를 받을까요?</span></button>
+<button type="button" role="tab" id="tab4" data-tab="4" aria-controls="p4" aria-selected="false" tabindex="-1"><b>피부양자 판정</b><span>가족의 건강보험에 피부양자로 남을 수 있을까요?</span></button>
+</div>
+</section>
+<div class="yearbar" id="yearbar" hidden><div class="pick" role="radiogroup" aria-labelledby="lb-year"><span class="lb" id="lb-year">기준 연도</span><div><label><input type="radio" name="year" value="2026"><span>2026년</span></label><label><input type="radio" name="year" value="2027"><span>2027년</span></label></div></div><p id="year-note" role="status"></p></div>
+
+<div role="tabpanel" id="p1" aria-labelledby="tab1" hidden>
+<div class="book">
+<form class="page" aria-label="건강보험료 계산에 넣을 값" novalidate>
+<div class="presets" data-presets="1"></div>
+<fieldset><legend>직장과 연금</legend><i data-f="t1.prev"></i><i data-f="t1.penM"></i><i data-f="t1.fin"></i></fieldset>
+<fieldset><legend>집</legend><i data-f="house"></i></fieldset>
+<fieldset><legend>그 밖의 소득</legend><details class="more" data-more><summary>사업·근로·기타 소득과 사적연금 적기</summary><i data-f="t4.biz"></i><i data-f="t4.wage"></i><i data-f="t4.etc"></i><i data-f="t4.irp"></i><i data-f="t4.mode"></i></details></fieldset>
+<fieldset><legend>신청 마감일</legend><i data-f="t1.due"></i></fieldset>
+<div class="acts"><button class="btn" type="button" data-reset>처음 값으로 되돌리기</button></div>
+</form>
+<div class="page result" id="r1" tabindex="-1"><section class="answer" data-r="answer" aria-live="polite"></section><div data-r="body"></div>
+<details class="todo"><summary>지금 할 일 <span data-count></span></summary>
+<label class="tick"><input type="checkbox" data-todo="a1.1"><span>첫 지역보험료 고지서의 <b>납부기한</b>을 확인합니다. 임의계속가입은 그날부터 2개월이 지나기 전까지 신청할 수 있습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a1.2"><span>퇴직 전 18개월 가운데 <b>직장가입 기간이 모두 1년 이상</b>인지 확인합니다. 개인사업장 대표자였던 기간은 빼고 셉니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a1.3"><span><b>임의계속 가입 신청서</b>를 냅니다. The건강보험 앱, 공단 누리집의 민원여기요, 지사 방문, 팩스, 우편으로 낼 수 있습니다. 전화 문의는 1577-1000입니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a1.4"><span>신청한 뒤 <b>처음 고지된 보험료</b>를 제때 냅니다. 납부기한부터 2개월이 지난 날까지 내지 않으면 임의계속가입이 취소됩니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a1.5"><span><b>36개월이 끝나기 전</b>에 다시 계산합니다. 임의계속가입자도 배우자와 자녀를 피부양자로 올릴 수 있습니다.</span></label>
+</details>
+<div data-end></div></div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div data-basis></div></details>
+</div>
+
+<div role="tabpanel" id="p2" aria-labelledby="tab2" hidden>
+<div class="book">
+<form class="page" aria-label="퇴직금 세금 계산에 넣을 값" novalidate>
+<div class="presets" data-presets="2"></div>
+<fieldset><legend>퇴직금</legend><i data-f="t2.sev"></i><i data-f="t2.years"></i></fieldset>
+<fieldset><legend>연금으로 받는 기간</legend><i data-f="t2.span"></i></fieldset>
+<div class="acts"><button class="btn" type="button" data-reset>처음 값으로 되돌리기</button></div>
+</form>
+<div class="page result" id="r2" tabindex="-1"><section class="answer" data-r="answer" aria-live="polite"></section><div data-r="body"></div>
+<div class="acts"><button class="btn" type="button" id="toDepend">이 연금을 피부양자 판정에 넣어 보기</button></div>
+<details class="todo"><summary>지금 할 일 <span data-count></span></summary>
+<label class="tick"><input type="checkbox" data-todo="a2.1"><span>퇴직금을 이미 통장으로 받았다면 <b>받은 날부터 60일 안</b>에 IRP에 넣습니다. 그 안에 넣어야 낸 세금을 돌려받고 나중에 나눠 낼 수 있습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a2.2"><span>회사에서 <b>퇴직소득 원천징수영수증</b>을 받아 둡니다. 회사가 뗀 퇴직소득세와 지방소득세가 적혀 있습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a2.3"><span>IRP를 만든 금융기관에 <b>퇴직소득세 환급</b>을 신청합니다. 입금을 확인한 금융기관이 처리합니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a2.4"><span><b>55세가 지난 뒤</b> 연금으로 받겠다고 신청합니다. 그 전에 찾으면 퇴직금 원금에는 줄지 않은 퇴직소득세가, 불어난 돈에는 기타소득세 16.5%가 붙습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a2.5"><span>해마다 <b>연금수령한도</b>를 확인합니다. 한도는 남은 돈 ÷ (11 − 받은 햇수) × 120%입니다. 넘겨 찾은 돈은 세금이 줄지 않습니다.</span></label>
+</details>
+<div data-end></div></div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div data-basis></div></details>
+</div>
+
+<div role="tabpanel" id="p3" aria-labelledby="tab3" hidden>
+<div class="book">
+<form class="page" aria-label="실수령액 계산에 넣을 값" novalidate>
+<div class="presets" data-presets="3"></div>
+<fieldset><legend>연봉과 가족</legend><i data-f="t3.salary"></i><i data-f="t3.meal"></i><i data-f="t3.deps"></i></fieldset>
+<fieldset><legend>나이</legend><i data-f="t3.age"></i><div data-when="over60"><i data-f="t3.new65"></i></div></fieldset>
+<fieldset><legend>연금저축과 IRP</legend><details class="more" data-more><summary>한 해에 넣는 돈 적기</summary><i data-f="t3.saving"></i><i data-f="t3.irp"></i></details></fieldset>
+<div class="acts"><button class="btn" type="button" data-reset>처음 값으로 되돌리기</button></div>
+</form>
+<div class="page result" id="r3" tabindex="-1"><section class="answer" data-r="answer" aria-live="polite"></section><div data-r="body"></div><div data-end></div></div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div data-basis></div></details>
+</div>
+
+<div role="tabpanel" id="p4" aria-labelledby="tab4" hidden>
+<div class="book">
+<form class="page" aria-label="피부양자 판정에 넣을 값" novalidate>
+<div class="presets" data-presets="4"></div>
+<p class="hint">연금, 이자와 배당, 집은 「건강보험료 비교」에 적은 값과 같습니다. 한쪽에서 고치면 함께 바뀝니다.</p>
+<fieldset><legend>연금과 금융소득</legend><i data-f="t1.penM"></i><i data-f="t1.fin"></i><i data-f="t4.irp"></i><i data-f="t4.mode"></i></fieldset>
+<fieldset><legend>일해서 버는 소득</legend><i data-f="t4.biz"></i><i data-f="t4.bizreg"></i><i data-f="t4.disabled"></i><i data-f="t4.wage"></i><i data-f="t4.etc"></i></fieldset>
+<fieldset><legend>집</legend><i data-f="house"></i></fieldset>
+<div class="acts"><button class="btn" type="button" data-reset>처음 값으로 되돌리기</button></div>
+</form>
+<div class="page result" id="r4" tabindex="-1"><section class="answer" data-r="answer" aria-live="polite"></section><div data-r="body"></div>
+<details class="todo"><summary>지금 할 일 <span data-count></span></summary>
+<label class="tick"><input type="checkbox" data-todo="a4.1"><span><b>자격이 바뀐다는 통지</b>를 받았는지 확인합니다. 공단은 조건에 맞지 않는다고 확인한 날의 다음 날부터 지역가입자로 바꿉니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a4.2"><span>첫 지역보험료 고지서의 <b>납부기한</b>을 적어 둡니다. 임의계속가입 신청 기한 2개월을 이날부터 셉니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a4.3"><span>최근까지 직장에 다녔다면 <b>임의계속가입</b>과 비교합니다. 퇴직 전 18개월 가운데 1년 이상 직장가입자였다면 최대 36개월 동안 쓸 수 있습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a4.4"><span>결혼했다면 <b>배우자의 소득</b>도 확인합니다. 소득 조건은 부부가 모두 맞아야 합니다. 재산 조건은 각자의 재산으로 따로 봅니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a4.5"><span><b>사업자등록</b>이 남아 있는지 확인합니다. 등록이 있으면 사업소득이 조금만 있어도 조건에 맞지 않습니다. 등록장애인과 상이 국가유공자 등은 한 해 500만 원까지 괜찮습니다.</span></label>
+<label class="tick"><input type="checkbox" data-todo="a4.6"><span>소득이 줄어 조건에 다시 맞으면 <b>피부양자로 올려 달라고 신고</b>합니다. 자격이 바뀐 날부터 90일 안에 신고하면 바뀐 날부터 인정됩니다.</span></label>
+</details>
+<div data-end></div></div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div data-basis></div></details>
+</div>
+</main>
+<div class="peek" id="peek" hidden><span id="peek-t"></span><a class="btn" id="peek-a" href="#r1">결과 보기</a></div>
+<footer class="foot"><div class="foot-in"><p>이 계산은 참고용이며 세무 상담을 대신하지 않습니다. 실제 금액은 국세청 홈택스와 국민건강보험공단에서 확인하세요. 입력한 값은 이 기기의 브라우저에만 저장됩니다.</p><ul role="list"><li><a href="/preview/">연금계산소 마을</a></li><li><a href="/privacy/">개인정보처리방침</a></li><li><a href="https://www.nhis.or.kr/nhis/etc/20251204_banner_pop01.do" target="_blank" rel="noopener">공단의 2026년 보험료율 안내</a></li><li><a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7675&amp;mi=2227" target="_blank" rel="noopener">국세청 세율 안내</a></li><li><a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></li></ul></div></footer>
+<noscript><p style="padding:24px">계산하려면 자바스크립트를 켜 주세요.</p></noscript>
+</body>
+</html>

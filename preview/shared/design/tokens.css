@@ -1,0 +1,25 @@
+/* 연금계산소 디자인 토큰. 색·글자·간격은 여기에서만 정한다. */
+@font-face { font-family: "Pretendard"; src: url("/preview/assets/fonts/pretendard-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("/preview/assets/fonts/pretendard-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Nanum Brush Script"; src: url("/preview/assets/fonts/brush.woff2") format("woff2"); font-display: swap; }
+:root {
+  /* 한지와 먹 */
+  --hanji: #F4EEE0; --hanji-bright: #FBF8F0; --hanji-deep: #E9DFC9;
+  --meok: #221A12; --meok-soft: #574939;
+  --line: #CFC1A4; --line-strong: #8A7653;
+  /* 단청에서 고른 네 가지 뜻 */
+  --jjok: #1F3A5F; --jjok-deep: #14283F; --jjok-wash: #DFE5EA;   /* 행동 */
+  --geum: #D9A441; --geum-wash: #F6E7C1;                          /* 강조, 소장님 */
+  --juhong: #A93522; --juhong-wash: #F5DFD8;                      /* 빠지는 돈, 주의, 낙관 */
+  --sol: #35614A; --sol-wash: #DFEADF;                            /* 남는 돈, 충족 */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --brush: "Nanum Brush Script", "Pretendard", cursive;
+  --t-small: 0.9375rem;  /* 15px, 가장 작은 글자 */
+  --t-body: 1.125rem;    /* 18px */
+  --t-lead: 1.25rem; --t-h3: 1.375rem; --t-h2: 1.75rem; --t-h1: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --t-figure: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --touch: 48px;
+  --radius: 6px;
+  --ease: cubic-bezier(.22, .8, .3, 1);
+}

@@ -1,0 +1,54 @@
+.hint { color: var(--meok-soft); font-size: 1rem; line-height: 1.5; }
+:root { --c1: #2A5CA0; --c2: #B97A14; --c3: #178A74; --c4: #B0452C; }
+/* 질문 고르기: 처음에는 한 장 가득, 고른 뒤에는 장부 위의 견출지 */
+.ask { background: var(--hanji-bright); border: 3px solid var(--meok); border-radius: var(--radius); }
+.ask:focus { outline: 0; }
+.ask-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; padding: 14px clamp(14px, 2.6vw, 34px) 10px; border-bottom: 2px solid var(--meok); }
+.ask-top h2 { font-size: var(--t-h2); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.tabs button { display: grid; gap: 4px; align-content: center; text-align: left; min-height: 124px; padding: 20px clamp(14px, 2.6vw, 34px); border: 0; border-radius: 0; background: none; cursor: pointer; line-height: 1.45; }
+.tabs button:nth-child(odd) { border-right: 1px solid var(--line-strong); } .tabs button:nth-child(-n+2) { border-bottom: 1px solid var(--line-strong); }
+.tabs b { font-size: var(--t-h3); color: var(--jjok); } .tabs button:hover { background: var(--jjok-wash); } .tabs button:focus-visible { outline-offset: -5px; }
+.open .ask { border: 0; background: none; } .open .ask-top { border: 0; padding: 0 0 8px; } .open .ask-top h2 { font-size: var(--t-h3); }
+.open .tabs { grid-template-columns: repeat(4, 1fr); border: 3px solid var(--meok); border-radius: var(--radius); background: var(--hanji-bright); overflow: hidden; }
+.open .tabs button { min-height: 64px; padding: 10px 14px; border-bottom: 0; border-right: 1px solid var(--line-strong); text-align: center; } .open .tabs button:last-child { border-right: 0; }
+.open .tabs b { font-size: 1.125rem; } .open .tabs span { display: none; }
+.tabs button[aria-selected="true"] { background: var(--jjok); } .tabs button[aria-selected="true"] b { color: #fff; }
+.yearbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 14px 0; } .yearbar .pick { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; } .yearbar .pick > div { grid-auto-columns: 112px; } .yearbar .pick label { min-height: var(--touch); padding: 4px; }
+.yearbar p { flex: 1 1 320px; font-size: 1rem; line-height: 1.5; color: var(--meok-soft); }
+.presets { margin-bottom: 22px; } .presets > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .presets .btn { padding: 8px 14px; font-size: 1rem; border-color: var(--line-strong); }
+.presets + .hint { margin: -10px 0 20px; }
+.read { font-weight: 700; color: var(--meok); } .read:not(:empty) + span:not(:empty)::before { content: " "; }
+.f input[type="date"] { min-height: var(--touch); padding: 0 10px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: #fff; font-weight: 700; }
+#p1 .num input, #p2 .num input, #p3 .num input, #p4 .num input { width: 5.6em; }
+.result section + section, .result [data-r="body"], .todo { margin-top: 34px; }
+.bars { display: grid; gap: 12px; margin-top: 12px; } .bars li { display: grid; grid-template-columns: 8.2em 1fr 7.2em; gap: 12px; align-items: center; line-height: 1.35; } .bars i { height: 30px; background: var(--hanji-deep); display: block; } .bars i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--c); border-radius: 0 3px 3px 0; } .bars b { text-align: right; font-variant-numeric: tabular-nums; }
+.stack { display: flex; gap: 2px; height: 44px; margin-top: 12px; } .stack i { flex: var(--w) 0 0; background: var(--c); min-width: 2px; }
+.keys { display: grid; gap: 4px; margin-top: 10px; } .keys li { display: flex; align-items: center; gap: 8px; } .keys li::before { content: ""; width: 14px; height: 14px; border-radius: 2px; background: var(--c); flex: none; } .keys b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.gauge { position: relative; height: 34px; margin: 38px 0 8px; background: var(--hanji-deep); } .gauge i { display: block; height: 100%; width: var(--w); background: var(--c); } .gauge::after { content: ""; position: absolute; left: var(--x); top: -8px; bottom: -8px; border-left: 3px solid var(--meok); } .gauge span { position: absolute; right: calc(100% - var(--x)); bottom: calc(100% + 6px); font-weight: 700; font-size: 1rem; line-height: 1.3; white-space: nowrap; }
+.ledger .cur { background: var(--geum-wash); } .ledger td.less { color: var(--juhong); } .ledger td.more { color: var(--sol); } .ledger .sum .out, .ledger .sum .less { color: var(--juhong); }
+.todo { border-top: 2px solid var(--meok); border-bottom: 1px solid var(--line); } .todo summary span { color: var(--meok-soft); font-weight: 400; } .todo .tick { align-items: flex-start; padding: 12px 0; line-height: 1.55; } .todo .tick:last-child { border-bottom: 0; }
+.plain { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--hanji-bright); }
+.result h3 { font-size: 1.125rem; margin: 18px 0 2px; } .notes a, .notes button { font-weight: 700; }
+@media (max-width: 960px) { .open .tabs { grid-template-columns: 1fr 1fr; } .open .tabs button:nth-child(-n+2) { border-bottom: 1px solid var(--line-strong); } .open .tabs button:nth-child(2) { border-right: 0; } }
+@media (max-width: 640px) {
+  body:not(.open) .tabs { grid-template-columns: 1fr; } body:not(.open) .tabs button { min-height: 96px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line-strong); } body:not(.open) .tabs button:last-child { border-bottom: 0; }
+  .ask-top h2 { font-size: var(--t-h3); } .open .tabs button { min-height: 54px; padding: 8px 4px; } .open .tabs b { font-size: 1.0625rem; }
+  .ledger.wide, .ledger.wide .sum > * { font-size: 1rem; } .ledger.wide th, .ledger.wide td { padding-inline: 3px; letter-spacing: -.02em; } .ledger.wide tr > :first-child { padding-left: 0; } .ledger.wide tr > :last-child { padding-right: 0; }
+  .keys b { text-align: right; white-space: nowrap; }
+  .answer .mark { display: block; width: fit-content; margin-block: 6px; }
+  .bars li { grid-template-columns: 1fr auto; gap: 2px 10px; } .bars i { grid-row: 2; grid-column: 1 / -1; height: 24px; }
+  #p1 .num input, #p2 .num input, #p3 .num input, #p4 .num input { width: 4.4em; }
+}
+body .num button, body .num input { min-height: var(--touch); } .f input[type="date"] { min-height: 52px; } .ledger.wide th:last-child { padding-right: 0; } .ledger.wide tbody th { white-space: nowrap; } .ledger.wide thead th { white-space: normal; }
+/* 넓은 화면에서는 왼쪽 아래 칸을 고칠 때도 답이 보이게 붙여 둔다 */
+@media (min-width: 961px) and (min-height: 700px) { .result .answer { position: sticky; top: 0; z-index: 2; background: var(--hanji-bright); padding-block: 14px; margin-top: -14px; border-bottom: 1px solid var(--line); } .result .answer + [data-r="body"] { margin-top: 24px; } }
+/* 어둡게 보기: 토큰에 있는 색만 자리를 바꿔 쓴다 */
+@media screen {
+[data-theme="dark"] { color-scheme: dark; --hanji: #14283F; --hanji-bright: #1F3A5F; --hanji-deep: #14283F; --meok: #FBF8F0; --meok-soft: #E9DFC9; --line: #8A7653; --line-strong: #CFC1A4; --jjok: #F6E7C1; --jjok-wash: #14283F; --geum-wash: #574939; --juhong: #F5DFD8; --sol: #DFEADF; }
+[data-theme="dark"] .btn--main, [data-theme="dark"] .pick label:has(:checked), [data-theme="dark"] .pick label:has(:checked) small, [data-theme="dark"] .tabs button[aria-selected="true"] b, [data-theme="dark"] .skip { color: #14283F; } [data-theme="dark"] .btn--main:hover { background: #D9A441; } [data-theme="dark"] .peek .btn { color: #14283F; }
+[data-theme="dark"] .num, [data-theme="dark"] .pick label:not(:has(:checked)), [data-theme="dark"] .f input[type="date"] { background: var(--hanji); } [data-theme="dark"] .num button { background: var(--hanji-bright); } [data-theme="dark"] .num:has([aria-invalid="true"]) { background: #7E2415; }
+[data-theme="dark"] .brand img { background: #FBF8F0; border-radius: 50%; }
+[data-theme="dark"] .bars i, [data-theme="dark"] .stack i, [data-theme="dark"] .gauge { outline: 1px solid var(--line-strong); } [data-theme="dark"] .keys li::before { outline: 1px solid var(--line-strong); }
+}
+@media print { .skip { display: none; } .result .answer { position: static; } .ask, .yearbar .pick, .presets, .todo:not([open]) { display: none !important; } }

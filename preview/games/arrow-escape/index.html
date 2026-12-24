@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 화살표 탈출 (Arrow Out) | 연금계산소 놀이마당</title>
+<meta name="description" content="앞이 트인 화살표부터 차례로 담장 밖으로 내보내는 60단계 두뇌 퍼즐입니다. 설치와 회원가입 없이 바로 할 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연금계산소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="화살표 탈출 | 연금계산소 놀이마당">
+<meta property="og:description" content="앞이 트인 화살표부터 차례로 내보내는 60단계 두뇌 퍼즐입니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/games/arrow-escape/">
+<meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css">
+<link rel="stylesheet" href="/preview/shared/design/base.css">
+<link rel="stylesheet" href="/preview/shared/design/game.css">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+</head>
+<body class="play arrow">
+<header class="top">
+  <a class="back" href="/preview/#arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span data-t="back">마을로</span></a>
+  <h1 data-t="title">화살표 탈출</h1>
+  <nav data-label="menu">
+    <button class="ico" id="menu" type="button" data-label="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="ico" id="sound" type="button" data-label="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="ico" id="help" type="button" data-label="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg></button>
+  </nav>
+</header>
+<main class="alley">
+  <section class="panel stat" data-label="now">
+    <p class="stage"><b id="v-stage"></b><span id="v-level"></span></p>
+    <p class="hearts" id="hearts" role="img"></p>
+    <dl><div><dt data-t="left">남은 화살표</dt><dd id="v-left">0</dd></div><div><dt data-t="score">이번 점수</dt><dd id="v-score">0</dd></div></dl>
+  </section>
+  <div class="yard"><div class="field" id="field" role="group"></div><p class="combo" id="combo" aria-hidden="true"></p></div>
+  <section class="panel tools"><button class="btn btn--main" type="button" id="hint" data-t="hint"></button><button class="btn" type="button" id="again" data-t="again"></button><button class="btn" type="button" id="pick" data-t="pick"></button></section>
+</main>
+<p class="vh" id="live" role="status"></p>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><div id="sheet-in"></div></dialog>
+<noscript><p style="padding:24px">이 게임은 자바스크립트를 켜야 작동합니다.</p></noscript>
+</body>
+</html>

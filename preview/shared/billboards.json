@@ -1,0 +1,10 @@
+{
+  "note": "3D 마을 광고판. slot 은 자리(1~5), image 를 넣으면 글자 대신 그림이 걸린다(권장 1024x568). sponsored 를 true 로 하면 광고 표시가 자동으로 붙는다. from·until 은 게시 기간(YYYY-MM-DD, 비우면 제한 없음). 애드센스 코드는 여기에 넣을 수 없다.",
+  "ads": [
+    {"slot": 1, "id": "wage2027", "color": "navy", "top": "2027년 1월 1일부터", "title": "최저임금 10,700원", "text": "직원 한 명에 얼마가 드는지 계산해 보세요", "url": "/preview/employer-labor-cost-2026/", "action": "계산해 보기"},
+    {"slot": 2, "id": "retire", "color": "paper", "top": "놓치면 손해 보는 연금", "title": "내 노후 월급은?", "text": "사랑채에서 바로 계산해 보세요", "place": "retirement", "action": "은퇴 월급 보러 가기"},
+    {"slot": 3, "id": "library", "color": "green", "top": "연금계산소 자료 전방", "title": "더 자세한 자료", "text": "유료 자료를 모아 둔 곳입니다", "place": "library", "action": "자료 전방으로 가기"},
+    {"slot": 4, "id": "coin", "color": "red", "top": "계산하다 지칠 때", "title": "엽전 합치기", "text": "같은 동전을 모아 기와집까지!", "url": "/preview/games/coin-merge/", "action": "게임 하러 가기"},
+    {"slot": 5, "id": "ask", "color": "paper", "top": "이런 계산기가 필요해요", "title": "의견을 들려주세요", "text": "신문고에서 받습니다", "place": "feedback", "action": "신문고로 가기"}
+  ]
+}

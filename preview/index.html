@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 연금계산소 | 연금·세금·생활비 계산기가 모인 한옥 마을</title>
+<meta name="description" content="은퇴 후 월급, 세금과 건강보험료, ISA 배당, 사업자 세금, 총인건비, 조기 은퇴까지. 연금계산소의 무료 계산기와 게임을 한옥 마을에서 골라 쓰세요. 회원가입이 필요 없습니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연금계산소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="연금계산소 | 놓치면 손해 보는 연금">
+<meta property="og:description" content="연금, 세금, 생활비 계산기와 게임을 한옥 마을에서 골라 쓰세요.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/">
+<meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css">
+<link rel="stylesheet" href="/preview/shared/design/base.css">
+<link rel="stylesheet" href="/preview/village/village.css">
+<script>
+(function (d) { d.classList.add('js'); var seen; try { seen = localStorage.getItem('yeongeum.village.visited'); } catch (e) {}
+  if (!seen && !location.hash) d.classList.add('at-gate'); })(document.documentElement);
+</script>
+<script type="module" src="/preview/village/village.js"></script>
+</head>
+<body>
+<a class="skip" href="#list">프로그램 목록으로 바로 가기</a>
+
+<section class="gate" id="gate" aria-label="연금계산소 대문">
+  <div class="gate-pic">
+    <span class="gate-behind"></span>
+    <img class="gate-door gate-door--l" src="/preview/assets/village/gate-l.webp" alt="" fetchpriority="high">
+    <img class="gate-door gate-door--r" src="/preview/assets/village/gate-r.webp" alt="" fetchpriority="high">
+    <img class="gate-frame" src="/preview/assets/village/gate-frame.webp" width="1664" height="936" alt="" fetchpriority="high">
+    <span class="gate-sign" aria-hidden="true">연금계산소</span>
+  </div>
+  <div class="gate-act">
+    <p>연금, 세금, 생활비. 궁금한 계산이 이 마을에 모여 있습니다.</p>
+    <button type="button" class="btn btn--main" id="enter">대문 열고 들어가기</button>
+    <a class="btn gate-list" href="#list" id="gate-skip">목록에서 바로 고르기</a>
+  </div>
+</section>
+
+<div id="page">
+<header class="top">
+  <a class="brand" href="/preview/" aria-label="연금계산소 첫 화면"><img src="/preview/assets/brand/seal.webp" width="42" height="42" alt=""><b>연금계산소</b></a>
+  <nav aria-label="주요 메뉴"><a class="btn btn--quiet" href="#list">프로그램 목록</a><a class="btn btn--quiet" href="#feedback" data-open="feedback">의견 남기기</a></nav>
+</header>
+
+<main>
+<h1 class="vh">연금계산소: 연금·세금·생활비 계산기가 모인 한옥 마을</h1>
+<section class="stage" id="stage" aria-label="3D 한옥 마을">
+  <canvas class="view" id="view" tabindex="0" role="application" aria-label="걸어 다닐 수 있는 3D 한옥 마을입니다. 방향키로 걷고 Q와 E로 둘러봅니다. 건물 앞에서 엔터를 누르면 안내가 열립니다. 아래 프로그램 목록에서도 모두 쓰실 수 있습니다."></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+  <p class="wait" id="wait" role="status">마을을 짓고 있습니다.</p>
+  <div class="hud" id="hud" hidden>
+    <div class="stick" id="stick" aria-hidden="true"><i></i></div>
+    <p class="bubble" id="bubble" role="status" hidden></p>
+    <button type="button" class="near" id="near" hidden><b></b><span></span></button>
+    <button type="button" class="mini" id="mini" aria-label="마을 지도 열기"><canvas id="mini-c" width="264" height="264" aria-hidden="true"></canvas><span>지도</span></button>
+  </div>
+</section>
+
+<section class="list" id="list" tabindex="-1" aria-labelledby="list-h">
+  <div class="list-head">
+    <h2 id="list-h">프로그램 목록</h2>
+    <p>마을을 둘러보지 않고 바로 골라 쓰실 수 있습니다. 모두 무료이고 회원가입이 필요 없습니다.</p>
+    <form class="find" id="find" role="search" hidden>
+      <label for="q">찾는 계산</label>
+      <input id="q" type="search" autocomplete="off" placeholder="예: 건강보험료, 배당">
+      <p id="found" role="status"></p>
+    </form>
+  </div>
+<!--@list-->
+      <h3 class="group" data-group="calculator">계산기</h3>
+      <ul class="items" role="list" data-group="calculator">
+        <li class="item" data-kind="calculator" data-text="ISA 배당 계산기 곳간 ISA 계좌와 일반 계좌에서 배당을 받았을 때 세금 차이를 비교합니다. 배당 투자를 ISA로 옮기면 얼마가 남는지 궁금할 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-isa-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/isa-dividend-calc/">ISA 배당 계산기</a></h3><p>ISA 계좌와 일반 계좌에서 배당을 받았을 때 세금 차이를 비교합니다.</p></div></li>
+        <li class="item" data-kind="calculator" data-text="은퇴 후 내 월급 사랑채 국민연금, 퇴직연금, 개인연금을 합쳐 은퇴 후 한 달에 쓸 수 있는 돈을 계산합니다. 세금과 건강보험료를 낸 뒤 실제로 손에 쥐는 금액이 궁금할 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-retirement-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/retirement-paycheck/">은퇴 후 내 월급</a></h3><p>국민연금, 퇴직연금, 개인연금을 합쳐 은퇴 후 한 달에 쓸 수 있는 돈을 계산합니다.</p></div></li>
+        <li class="item" data-kind="calculator" data-text="조기 은퇴·빚 상환 계산기 연못 정자 조기 은퇴에 필요한 자산과 빚을 다 갚는 시점을 함께 계산합니다. 빚을 먼저 갚을지 투자를 늘릴지 순서를 정할 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-fire-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/fire-debt-simulator/">조기 은퇴·빚 상환 계산기</a></h3><p>조기 은퇴에 필요한 자산과 빚을 다 갚는 시점을 함께 계산합니다.</p></div></li>
+        <li class="item" data-kind="calculator" data-text="세금·건강보험료 계산기 관아 퇴직 후 건강보험료, 퇴직금 세금, 연봉 실수령액을 계산합니다. 회사를 그만두기 전에 건강보험료와 세금이 얼마나 나올지 미리 볼 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-tax-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/tax-nhis-calculator/">세금·건강보험료 계산기</a></h3><p>퇴직 후 건강보험료, 퇴직금 세금, 연봉 실수령액을 계산합니다.</p></div></li>
+        <li class="item" data-kind="calculator" data-text="사업자 세금통장 객주 부가가치세와 종합소득세로 매달 얼마를 떼어 둘지 계산합니다. 프리랜서나 개인사업자가 세금 낼 돈을 미리 모을 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-biztax-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/biz-tax-jar/">사업자 세금통장</a></h3><p>부가가치세와 종합소득세로 매달 얼마를 떼어 둘지 계산합니다.</p></div></li>
+        <li class="item" data-kind="calculator" data-text="직원 총인건비 계산기 품삯청 월급 외에 사업주가 부담하는 4대보험료와 퇴직금까지 계산합니다. 직원을 뽑기 전에 실제로 드는 돈과 지켜야 할 의무를 확인할 때 쓰세요.">
+          <img src="/preview/assets/village3d/b-employer-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/employer-labor-cost-2026/">직원 총인건비 계산기</a></h3><p>월급 외에 사업주가 부담하는 4대보험료와 퇴직금까지 계산합니다.</p></div></li>
+      </ul>
+      <h3 class="group" data-group="game">게임</h3>
+      <ul class="items" role="list" data-group="game">
+        <li class="item" data-kind="game" data-text="화살표 탈출 Arrow Out 담장 골목 막히지 않은 화살표부터 차례로 내보내는 60단계 두뇌 퍼즐입니다. 계산하다 잠시 머리를 식히고 싶을 때 즐기세요.">
+          <img src="/preview/assets/village3d/b-arrow-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/games/arrow-escape/">화살표 탈출</a></h3><p>막히지 않은 화살표부터 차례로 내보내는 60단계 두뇌 퍼즐입니다.</p></div></li>
+        <li class="item" data-kind="game" data-text="1분 투자 서바이벌 저잣거리 가상의 소식을 읽고 5초 안에 행동을 고르는 10턴 게임입니다. 소문에 흔들리지 않는 연습을 놀이로 해 보세요. 실제 투자 정보가 아닙니다.">
+          <img src="/preview/assets/village3d/b-survival-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/games/invest-survival/">1분 투자 서바이벌</a></h3><p>가상의 소식을 읽고 5초 안에 행동을 고르는 10턴 게임입니다.</p></div></li>
+        <li class="item" data-kind="game" data-text="엽전 합치기 Coin Merge 엽전 공방 같은 동전을 떨어뜨려 합치며 더 큰 돈을 만드는 게임입니다. 손가락 하나로 짧게 즐기고 싶을 때 하세요.">
+          <img src="/preview/assets/village3d/b-coin-s.webp" width="128" height="102" alt="" loading="lazy" decoding="async">
+          <div><h3><a href="/preview/games/coin-merge/">엽전 합치기</a></h3><p>같은 동전을 떨어뜨려 합치며 더 큰 돈을 만드는 게임입니다.</p></div></li>
+      </ul>
+<!--/@list-->
+</section>
+</main>
+
+<footer class="foot"><div class="foot-in">
+  <p>계산 결과는 참고용입니다. 실제 세금과 보험료는 개인 사정과 법령 개정에 따라 달라질 수 있으니 중요한 결정 전에 해당 기관에 확인하세요.</p>
+  <ul role="list"><li><a href="/privacy/">개인정보처리방침</a></li><li><a href="/preview/games/">놀이마당</a></li></ul>
+</div></footer>
+</div>
+
+<dialog class="map" id="map" aria-labelledby="map-h">
+  <div class="map-top"><h2 id="map-h">어디로 갈까요?</h2><button type="button" class="btn" id="map-x">닫기</button></div>
+  <div class="map-in"><canvas id="map-c" width="1000" height="900" aria-hidden="true"></canvas>
+  <div class="map-list" id="map-list">
+<!--@places-->
+    <h3>마을 어귀</h3>
+    <ul role="list"><li><button type="button" data-go="feedback"><b>의견 남기기</b><span>신문고</span></button></li><li><button type="button" data-go="library"><b>유료 자료 안내</b><span>자료 전방</span></button></li></ul>
+    <h3>살림 마당</h3>
+    <ul role="list"><li><button type="button" data-go="isa"><b>ISA 배당 계산기</b><span>곳간</span></button></li><li><button type="button" data-go="retirement"><b>은퇴 후 내 월급</b><span>사랑채</span></button></li><li><button type="button" data-go="fire"><b>조기 은퇴·빚 상환 계산기</b><span>연못 정자</span></button></li></ul>
+    <h3>관아 거리</h3>
+    <ul role="list"><li><button type="button" data-go="tax"><b>세금·건강보험료 계산기</b><span>관아</span></button></li><li><button type="button" data-go="biztax"><b>사업자 세금통장</b><span>객주</span></button></li><li><button type="button" data-go="employer"><b>직원 총인건비 계산기</b><span>품삯청</span></button></li></ul>
+    <h3>놀이마당</h3>
+    <ul role="list"><li><button type="button" data-go="arrow"><b>화살표 탈출</b><span>담장 골목</span></button></li><li><button type="button" data-go="survival"><b>1분 투자 서바이벌</b><span>저잣거리</span></button></li><li><button type="button" data-go="coin"><b>엽전 합치기</b><span>엽전 공방</span></button></li><li><button type="button" data-go="vacant"><b>새 건물을 짓는 자리</b><span>빈 터</span></button></li></ul>
+<!--/@places-->
+  </div></div>
+</dialog>
+
+<dialog class="panel" id="panel" aria-labelledby="p-name"><div class="panel-in" id="panel-in"></div></dialog>
+<!--@data-->
+<script type="application/json" id="programs">{"programs":[{"id":"isa","short":"ISA 배당","kind":"calculator","zone":"living","building":"gotgan","place":"곳간","name":"ISA 배당 계산기","url":"/preview/isa-dividend-calc/","summary":"ISA 계좌와 일반 계좌에서 배당을 받았을 때 세금 차이를 비교합니다.","purpose":"배당 투자를 ISA로 옮기면 얼마가 남는지 궁금할 때 쓰세요.","howto":["모을 돈과 기간을 넣습니다.","배당률과 가입 유형을 고릅니다.","두 계좌의 세후 금액을 비교합니다."],"version":"1.0.0"},{"id":"retirement","short":"은퇴 월급","kind":"calculator","zone":"living","building":"sarangchae","place":"사랑채","name":"은퇴 후 내 월급","url":"/preview/retirement-paycheck/","summary":"국민연금, 퇴직연금, 개인연금을 합쳐 은퇴 후 한 달에 쓸 수 있는 돈을 계산합니다.","purpose":"세금과 건강보험료를 낸 뒤 실제로 손에 쥐는 금액이 궁금할 때 쓰세요.","howto":["나이와 은퇴 시기를 넣습니다.","받을 연금을 넣습니다.","세후 월급과 부족한 금액을 확인합니다."],"version":"2.0.0"},{"id":"fire","short":"은퇴·빚 상환","kind":"calculator","zone":"living","building":"jeongja","place":"연못 정자","name":"조기 은퇴·빚 상환 계산기","url":"/preview/fire-debt-simulator/","summary":"조기 은퇴에 필요한 자산과 빚을 다 갚는 시점을 함께 계산합니다.","purpose":"빚을 먼저 갚을지 투자를 늘릴지 순서를 정할 때 쓰세요.","howto":["지금 자산과 생활비를 넣습니다.","빚과 추가 상환액을 넣습니다.","은퇴 시점과 상환 순서를 비교합니다."],"version":"2.0.0"},{"id":"tax","short":"세금·건보료","kind":"calculator","zone":"office","building":"gwana","place":"관아","name":"세금·건강보험료 계산기","url":"/preview/tax-nhis-calculator/","summary":"퇴직 후 건강보험료, 퇴직금 세금, 연봉 실수령액을 계산합니다.","purpose":"회사를 그만두기 전에 건강보험료와 세금이 얼마나 나올지 미리 볼 때 쓰세요.","howto":["알고 싶은 항목을 고릅니다.","소득과 재산을 넣습니다.","선택지별 금액을 비교합니다."],"version":"2.0.0"},{"id":"biztax","short":"사업자 세금","kind":"calculator","zone":"office","building":"gaekju","place":"객주","name":"사업자 세금통장","url":"/preview/biz-tax-jar/","summary":"부가가치세와 종합소득세로 매달 얼마를 떼어 둘지 계산합니다.","purpose":"프리랜서나 개인사업자가 세금 낼 돈을 미리 모을 때 쓰세요.","howto":["사업자 유형과 업종을 고릅니다.","월별 매출과 매입을 넣습니다.","매달 모을 금액과 납부 시기를 확인합니다."],"version":"2.0.0"},{"id":"employer","short":"직원 인건비","kind":"calculator","zone":"office","building":"pumsak","place":"품삯청","name":"직원 총인건비 계산기","url":"/preview/employer-labor-cost-2026/","summary":"월급 외에 사업주가 부담하는 4대보험료와 퇴직금까지 계산합니다.","purpose":"직원을 뽑기 전에 실제로 드는 돈과 지켜야 할 의무를 확인할 때 쓰세요.","howto":["시급과 근무시간을 넣습니다.","총인건비와 직원 실수령액을 봅니다.","점검표와 근로계약서를 준비합니다."],"version":"2.0.0"},{"id":"arrow","short":"화살표 게임","kind":"game","zone":"play","building":"damjang","place":"담장 골목","name":"화살표 탈출","alias":"Arrow Out","url":"/preview/games/arrow-escape/","summary":"막히지 않은 화살표부터 차례로 내보내는 60단계 두뇌 퍼즐입니다.","purpose":"계산하다 잠시 머리를 식히고 싶을 때 즐기세요.","howto":["앞이 트인 화살표를 누릅니다.","부딪히면 하트가 줄어듭니다.","모두 내보내면 다음 단계로 갑니다."],"version":"2.0.0"},{"id":"survival","short":"투자 게임","kind":"game","zone":"play","building":"jeojat","place":"저잣거리","name":"1분 투자 서바이벌","url":"/preview/games/invest-survival/","summary":"가상의 소식을 읽고 5초 안에 행동을 고르는 10턴 게임입니다.","purpose":"소문에 흔들리지 않는 연습을 놀이로 해 보세요. 실제 투자 정보가 아닙니다.","howto":["소식을 읽습니다.","5초 안에 오를지 내릴지 고릅니다.","10턴 뒤 남은 돈을 확인합니다."],"version":"2.0.0"},{"id":"coin","short":"엽전 게임","kind":"game","zone":"play","building":"yeopjeon","place":"엽전 공방","name":"엽전 합치기","alias":"Coin Merge","url":"/preview/games/coin-merge/","summary":"같은 동전을 떨어뜨려 합치며 더 큰 돈을 만드는 게임입니다.","purpose":"손가락 하나로 짧게 즐기고 싶을 때 하세요.","howto":["좌우로 자리를 정합니다.","동전을 떨어뜨립니다.","선을 넘지 않게 계속 합칩니다."],"version":"2.0.0"}],"services":[{"id":"feedback","short":"의견","zone":"entrance","building":"sinmungo","place":"신문고","name":"의견 남기기","action":"feedback","summary":"불편한 점이나 필요한 계산기를 알려 주세요."},{"id":"library","short":"유료 자료","zone":"entrance","building":"jaryo","place":"자료 전방","name":"유료 자료 안내","action":"library","summary":"연금계산소가 만든 유료 자료를 파는 곳입니다. 결제는 외부 사이트에서 이루어집니다.","links":[{"name":"크몽에서 보기","url":"https://kmong.com/@금취뽀"},{"name":"Gumroad에서 보기 (영어)","url":"https://taxrunwaylabs.gumroad.com"}]},{"id":"vacant","short":"빈 터","zone":"play","building":"binteo","place":"빈 터","name":"새 건물을 짓는 자리","action":"feedback","summary":"다음 계산기가 들어설 자리입니다. 필요한 계산을 신문고에 적어 주세요."}],"ads":[{"slot":1,"id":"wage2027","color":"navy","top":"2027년 1월 1일부터","title":"최저임금 10,700원","text":"직원 한 명에 얼마가 드는지 계산해 보세요","url":"/preview/employer-labor-cost-2026/","action":"계산해 보기"},{"slot":2,"id":"retire","color":"paper","top":"놓치면 손해 보는 연금","title":"내 노후 월급은?","text":"사랑채에서 바로 계산해 보세요","place":"retirement","action":"은퇴 월급 보러 가기"},{"slot":3,"id":"library","color":"green","top":"연금계산소 자료 전방","title":"더 자세한 자료","text":"유료 자료를 모아 둔 곳입니다","place":"library","action":"자료 전방으로 가기"},{"slot":4,"id":"coin","color":"red","top":"계산하다 지칠 때","title":"엽전 합치기","text":"같은 동전을 모아 기와집까지!","url":"/preview/games/coin-merge/","action":"게임 하러 가기"},{"slot":5,"id":"ask","color":"paper","top":"이런 계산기가 필요해요","title":"의견을 들려주세요","text":"신문고에서 받습니다","place":"feedback","action":"신문고로 가기"}]}</script>
+<!--/@data-->
+</body>
+</html>

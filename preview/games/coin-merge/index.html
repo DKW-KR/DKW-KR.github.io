@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 엽전 합치기 (Coin Merge) | 연금계산소 놀이마당</title>
+<meta name="description" content="같은 동전을 떨어뜨려 합치며 기와집까지 키우는 무료 게임입니다. 설치와 회원가입 없이 바로 할 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연금계산소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="엽전 합치기 | 연금계산소 놀이마당">
+<meta property="og:description" content="같은 동전을 떨어뜨려 합치며 기와집까지 키우는 무료 게임입니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/games/coin-merge/">
+<meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css">
+<link rel="stylesheet" href="/preview/shared/design/base.css">
+<link rel="stylesheet" href="/preview/shared/design/game.css">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+</head>
+<body class="play coin">
+<header class="top">
+  <a class="back" href="/preview/#coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span data-t="back">마을로</span></a>
+  <h1 data-t="title">엽전 합치기</h1>
+  <nav aria-label="게임 메뉴">
+    <button class="ico" id="pause" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="ico" id="sound" type="button" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="ico" id="help" type="button" aria-label="이용 방법"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg></button>
+  </nav>
+</header>
+<main class="shop">
+  <section class="score" aria-label="점수">
+    <dl><div><dt data-t="score">점수</dt><dd id="v-score">0</dd></div><div><dt data-t="best">최고</dt><dd id="v-best">0</dd></div></dl>
+    <p class="next"><span data-t="next">다음</span><img id="next" src="/preview/assets/games/coin-merge/t0.webp" width="56" height="56" alt=""></p>
+  </section>
+  <div class="board"><canvas id="game" tabindex="0" role="img" aria-label="동전을 떨어뜨리는 판입니다. 왼쪽과 오른쪽 방향키로 자리를 정하고 스페이스 바로 떨어뜨립니다."></canvas></div>
+  <section class="order" aria-labelledby="order-h"><h2 id="order-h" data-t="order">합치는 순서</h2><ol id="dex" role="list"></ol></section>
+</main>
+<p class="vh" id="live" role="status"></p>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><div id="sheet-in"></div></dialog>
+<noscript><p style="padding:24px">이 게임은 자바스크립트를 켜야 작동합니다.</p></noscript>
+</body>
+</html>

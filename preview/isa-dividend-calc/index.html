@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] ISA 배당 계산기: 일반계좌와 세후 금액 비교 | 연금계산소</title>
+<meta name="description" content="같은 돈을 ISA와 일반계좌에 넣었을 때 세금을 떼고 얼마가 더 남는지 계산합니다. 납입한도, 비과세 한도, 9.9% 세율과 3년 의무기간을 반영합니다.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="연금계산소"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="ISA 배당 계산기 | 연금계산소"><meta property="og:description" content="같은 돈을 ISA와 일반계좌에 넣었을 때 세금을 떼고 얼마가 더 남는지 계산합니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/isa-dividend-calc/"><meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css"><link rel="stylesheet" href="/preview/shared/design/base.css"><link rel="stylesheet" href="/preview/shared/design/calc.css"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="calc">
+<a class="skip" href="#result">계산 결과로 건너뛰기</a>
+<header class="top"><a class="brand" href="/preview/"><img src="/preview/assets/brand/seal.webp" width="42" height="42" alt=""><b>연금계산소</b></a><nav aria-label="사이트 메뉴"><a class="btn btn--quiet" href="/preview/#isa">마을로 돌아가기</a><a class="btn btn--quiet" href="/preview/#list">다른 계산기</a></nav></header>
+<main class="wrap">
+<div class="intro"><div><h1>ISA 배당 계산기</h1><p>같은 돈을 ISA와 일반계좌에 넣고 배당을 다시 투자하면, 세금을 떼고 어느 쪽이 얼마나 더 남을까요?</p></div><img src="/preview/assets/brand/sojang-calc.webp" width="124" height="124" alt=""></div>
+<div class="book">
+<form class="page" id="in" aria-label="계산에 넣을 값" novalidate>
+<fieldset><legend>넣을 돈과 기간</legend>
+<div class="f"><label for="init">처음에 넣을 돈</label><span class="num"><button type="button" data-step="-1" aria-label="처음에 넣을 돈 줄이기" tabindex="-1">−</button><input id="init" data-k="init" type="number" inputmode="decimal" min="0" max="50000" step="100"><span>만 원</span><button type="button" data-step="1" aria-label="처음에 넣을 돈 늘리기" tabindex="-1">+</button></span></div>
+<div class="f"><label for="monthly">매달 더 넣을 돈</label><span class="num"><button type="button" data-step="-1" aria-label="매달 더 넣을 돈 줄이기" tabindex="-1">−</button><input id="monthly" data-k="monthly" type="number" inputmode="decimal" min="0" max="2000" step="10"><span>만 원</span><button type="button" data-step="1" aria-label="매달 더 넣을 돈 늘리기" tabindex="-1">+</button></span></div>
+<div class="f"><label for="years">투자할 기간</label><span class="num"><button type="button" data-step="-1" aria-label="투자할 기간 줄이기" tabindex="-1">−</button><input id="years" data-k="years" type="number" inputmode="numeric" min="1" max="30" step="1"><span>년</span><button type="button" data-step="1" aria-label="투자할 기간 늘리기" tabindex="-1">+</button></span><p class="why">ISA는 3년을 채워야 세금 혜택을 받습니다.</p></div>
+</fieldset>
+<fieldset><legend>투자할 상품</legend>
+<div class="pick" role="radiogroup" aria-labelledby="lb-asset"><span class="lb" id="lb-asset">무엇에 투자하나요?</span><div><label><input type="radio" name="asset" data-k="asset" value="domestic"><span>국내 주식</span><small>국내 주식형 ETF 포함</small></label><label><input type="radio" name="asset" data-k="asset" value="overseas"><span>해외 지수 ETF</span><small>국내에 상장된 상품</small></label></div><p class="why" id="why-asset"></p></div>
+<div class="f"><label for="div">한 해 배당률</label><span class="num"><button type="button" data-step="-1" aria-label="한 해 배당률 줄이기" tabindex="-1">−</button><input id="div" data-k="div" type="number" inputmode="decimal" min="0" max="20" step="0.5"><span>%</span><button type="button" data-step="1" aria-label="한 해 배당률 늘리기" tabindex="-1">+</button></span></div>
+<div class="f"><label for="growth">한 해 가격 상승률</label><span class="num"><button type="button" data-step="-1" aria-label="한 해 가격 상승률 줄이기" tabindex="-1">−</button><input id="growth" data-k="growth" type="number" inputmode="decimal" min="0" max="20" step="0.5"><span>%</span><button type="button" data-step="1" aria-label="한 해 가격 상승률 늘리기" tabindex="-1">+</button></span><p class="why">배당률과 상승률은 가정입니다. 실제로는 해마다 달라지고 떨어질 수도 있습니다.</p></div>
+</fieldset>
+<fieldset><legend>ISA 가입 유형</legend>
+<div class="pick" role="radiogroup" aria-labelledby="lb-type"><span class="lb" id="lb-type">어느 유형인가요?</span><div><label><input type="radio" name="type" data-k="type" value="basic"><span>일반형</span><small>200만 원까지 비과세</small></label><label><input type="radio" name="type" data-k="type" value="low"><span>서민형</span><small>400만 원까지 비과세</small></label></div><p class="why">직전 연도 총급여가 5,000만 원 이하이거나 종합소득금액이 3,800만 원 이하이면 서민형입니다. 총급여가 5,000만 원을 넘으면 종합소득금액과 관계없이 일반형입니다.</p></div>
+</fieldset>
+<div class="acts"><button class="btn" type="button" id="reset">처음 값으로 되돌리기</button></div>
+</form>
+<div class="page" id="result" tabindex="-1">
+<section class="answer" id="answer" aria-live="polite"></section>
+<section aria-labelledby="h-book"><h2 id="h-book">두 계좌의 장부</h2><div id="ledger"></div></section>
+<section aria-labelledby="h-chart"><h2 id="h-chart">해마다 벌어지는 차이</h2>
+<div class="pick view" role="radiogroup" aria-label="그래프로 볼 내용"><div><label><input type="radio" name="view" value="diff" checked><span>ISA가 앞서는 금액</span></label><label><input type="radio" name="view" value="total"><span>두 계좌의 금액</span></label></div></div>
+<p id="legend"></p><div id="chart"></div><p id="read" aria-hidden="true"></p>
+<details class="more"><summary>해마다 숫자로 보기</summary><div class="scroll" id="years-table"></div></details></section>
+<section aria-labelledby="h-note"><h2 id="h-note">살펴볼 점</h2><ul class="notes" id="notes" role="list"></ul></section>
+<div class="acts"><button class="btn btn--main" type="button" id="copy">결과 복사하기</button><button class="btn" type="button" id="print">인쇄하기</button></div>
+<p id="say" role="status"></p><textarea id="plain" readonly hidden rows="10" aria-label="복사할 결과"></textarea>
+<p class="end">오늘의 계산 끝!</p>
+</div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div id="basis"></div></details>
+</main>
+<div class="peek" id="peek"><span id="peek-t"></span><a class="btn" href="#result">결과 보기</a></div>
+<footer class="foot"><div class="foot-in"><p>이 계산은 참고용이며 투자나 세무 상담을 대신하지 않습니다. 특정 상품을 추천하지 않습니다. 입력한 값은 이 기기의 브라우저에만 저장됩니다.</p><ul role="list"><li><a href="/preview/">연금계산소 마을</a></li><li><a href="/privacy/">개인정보처리방침</a></li></ul></div></footer>
+<noscript><p style="padding:24px">계산하려면 자바스크립트를 켜 주세요.</p></noscript>
+</body>
+</html>

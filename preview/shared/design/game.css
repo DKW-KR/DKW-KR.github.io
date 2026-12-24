@@ -1,0 +1,17 @@
+/* 게임 공통: 머리말, 상태 표시, 안내 창. 게임마다 --g-* 만 바꾼다. */
+body.play { min-height: 100dvh; display: flex; flex-direction: column; }
+.play .top { padding-block: 6px; background: var(--hanji); border-bottom: 3px solid var(--meok); }
+.play .top h1 { font-size: 1.1875rem; }
+.play .top nav { gap: 0; }
+.ico { width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; background: none; border-radius: var(--radius); cursor: pointer; color: var(--meok); }
+.ico:hover { background: var(--geum-wash); }
+.ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); font-weight: 700; text-decoration: none; }
+.back svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sheet { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); border: 3px solid var(--meok); border-radius: var(--radius); background: var(--hanji-bright); color: var(--meok); padding: 26px 26px 24px; }
+.sheet::backdrop { background: rgba(34, 26, 18, .6); }
+.sheet h2 { font-size: var(--t-h2); }
+.sheet > div { display: grid; gap: 14px; }
+.sheet ol, .sheet ul:not([role]) { padding-left: 1.3em; display: grid; gap: 6px; }
+.sheet .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.sheet .acts .btn { flex: 1 1 auto; }

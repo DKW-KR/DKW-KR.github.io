@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 1분 투자 서바이벌 | 연금계산소 놀이마당</title>
+<meta name="description" content="지어낸 소식을 읽고 5초 안에 오를지 내릴지 고르는 10턴 게임입니다. 실제 투자 정보가 아니며, 설치와 회원가입 없이 바로 할 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연금계산소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="1분 투자 서바이벌 | 연금계산소 놀이마당">
+<meta property="og:description" content="지어낸 소식을 읽고 5초 안에 오를지 내릴지 고르는 10턴 게임입니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/games/invest-survival/">
+<meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css">
+<link rel="stylesheet" href="/preview/shared/design/base.css">
+<link rel="stylesheet" href="/preview/shared/design/game.css">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+</head>
+<body class="play invest">
+<header class="top">
+  <a class="back" href="/preview/#survival"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>마을로</a>
+  <h1>투자 서바이벌</h1>
+  <nav aria-label="게임 메뉴">
+    <button class="ico" id="menu" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="ico" id="sound" type="button" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="ico" id="help" type="button" aria-label="이용 방법"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg></button>
+  </nav>
+</header>
+<main class="market" id="game">
+  <section class="panel book" aria-label="내 자산">
+    <div class="sum"><p class="turn"><b id="v-turn">1</b>/10턴 <span id="v-mode"></span></p><p class="cash"><b id="v-money">1,000,000</b>원</p><p class="last" id="v-last"></p></div>
+    <div class="goal"><span>목표 1억 원까지</span><div class="bar"><i id="v-goal"></i></div><b id="v-pct">0%</b></div>
+    <svg id="chart" role="img"></svg>
+  </section>
+  <section class="stand">
+    <article class="notice" id="notice"><p class="fake">게임 속 가상 소식</p><div class="paper" id="paper"><p class="meta"><b id="n-tag"></b><span id="n-src"></span></p><h2 id="n-head"></h2><p id="n-body"></p><p class="more"><span id="n-vol"></span><strong id="n-hint" hidden></strong></p></div><div class="settle" id="settle" hidden></div></article>
+    <div class="clock" id="clock"><div class="bar"><i id="c-fill"></i></div><b id="c-text">5.0초</b></div>
+    <div class="mults" id="mults" role="group" aria-label="배율"><button type="button" data-m="1"><b>1배</b><span>조금씩</span></button><button type="button" data-m="3"><b>3배</b><span>크게</span></button><button type="button" data-m="5"><b>5배</b><span>매우 크게</span></button></div>
+    <div class="acts3" id="acts"><button type="button" class="down" data-d="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18L12 20z"/></svg><b>내린다</b></button><button type="button" class="rest" data-d="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg><b>쉰다</b></button><button type="button" class="up" data-d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18L12 4z"/></svg><b>오른다</b></button></div>
+    <button type="button" class="btn tip" id="tip">귀띔 듣기 <small>한 판에 한 번</small></button>
+  </section>
+</main>
+<main class="result" id="result" hidden></main>
+<p class="vh" id="live" role="status"></p>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><div id="sheet-in"></div></dialog>
+<noscript><p style="padding:24px">이 게임은 자바스크립트를 켜야 작동합니다.</p></noscript>
+</body>
+</html>

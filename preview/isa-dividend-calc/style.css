@@ -1,0 +1,14 @@
+:root { --c-isa: #2A5CA0; --c-gen: #B97A14; }
+.pick .why { font-size: 1rem; line-height: 1.5; color: var(--meok-soft); }
+.view { border: 0; padding: 12px 0 6px; } .view label { min-height: 48px; }
+#ledger .ledger td:last-child, #ledger .ledger th:last-child { background: var(--geum-wash); padding-right: 8px; } #ledger .ledger .sum td:last-child { background: var(--geum-wash); }
+#legend { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 1rem; min-height: 1.7em; } #legend span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 4px var(--s, solid) var(--c); margin-right: 8px; vertical-align: 5px; }
+#chart { position: relative; touch-action: pan-y; cursor: crosshair; } #chart svg { display: block; width: 100%; height: 250px; overflow: visible; }
+#chart text { font: 400 16px var(--font); fill: var(--meok-soft); font-variant-numeric: tabular-nums; } #chart text.v { font-weight: 700; fill: var(--meok); }
+#chart .grid { stroke: var(--line); } #chart .base { stroke: var(--meok); stroke-width: 2; } #chart .pin { stroke: var(--meok); stroke-width: 1.5; }
+#read { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin-top: 8px; font-variant-numeric: tabular-nums; min-height: 3.2em; line-height: 1.5; } #read b { font-weight: 700; }
+#plain { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--line-strong); border-radius: var(--radius); }
+.answer .mark { margin-bottom: 8px; }
+#ledger thead td { border-bottom: 2px solid var(--meok); } #years-table th:first-child { white-space: nowrap; } #years-table .why { font-size: 1rem; padding: 6px 0 12px; }
+@media (max-width: 560px) { .ledger .won { display: none; } #ledger .ledger th:first-child { min-width: 4.7em; } #ledger .ledger tbody th, #ledger .ledger td { padding-inline: 3px; } #ledger .sum th, #ledger .sum td { font-size: 1.0625rem; } #ledger .ledger td:last-child { padding-right: 5px; } #years-table th, #years-table td { padding-inline: 3px; } }
+@media (max-width: 380px) { #ledger .sum th, #ledger .sum td { font-size: 1rem; } }

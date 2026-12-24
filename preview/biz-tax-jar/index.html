@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 사업자 세금통장 | 연금계산소</title>
+<meta name="description" content="프리랜서와 개인사업자가 부가가치세와 종합소득세를 내려고 매달 얼마를 따로 모아야 하는지, 언제 얼마를 내는지 계산합니다.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="연금계산소"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="사업자 세금통장 | 연금계산소"><meta property="og:description" content="부가가치세와 종합소득세를 내려면 매달 얼마를 따로 모아야 하는지 계산합니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/biz-tax-jar/"><meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css"><link rel="stylesheet" href="/preview/shared/design/base.css"><link rel="stylesheet" href="/preview/shared/design/calc.css"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="calc">
+<a class="skip" href="#result">계산 결과로 건너뛰기</a>
+<header class="top"><a class="brand" href="/preview/"><img src="/preview/assets/brand/seal.webp" width="42" height="42" alt=""><b>연금계산소</b></a><nav aria-label="사이트 메뉴"><a class="btn btn--quiet" href="/preview/#biztax">마을로 돌아가기</a><a class="btn btn--quiet" href="/preview/#list">다른 계산기</a></nav></header>
+<main class="wrap">
+<div class="intro"><div><h1>사업자 세금통장</h1><p>프리랜서와 개인사업자는 세금을 한꺼번에 냅니다. 매달 얼마를 따로 모아 두면 되는지, 언제 얼마를 내는지 미리 살펴보세요.</p></div><img src="/preview/assets/brand/sojang-calc.webp" width="124" height="124" alt=""></div>
+<div class="book">
+<form class="page" id="in" aria-label="계산에 넣을 값" novalidate>
+<section class="tries" aria-labelledby="h-try"><h2 id="h-try">예시로 먼저 보기</h2><div role="group" aria-labelledby="h-try"><button type="button" class="btn" data-sample="s1" aria-pressed="false">월 500만 원 프리랜서</button><button type="button" class="btn" data-sample="s2" aria-pressed="false">월 800만 원 온라인 가게 (간이과세)</button><button type="button" class="btn" data-sample="s3" aria-pressed="false">월 1,500만 원 온라인 가게 (일반과세)</button></div></section>
+<fieldset><legend>내 사업</legend>
+<div class="pick" role="radiogroup" aria-labelledby="lb-year"><span class="lb" id="lb-year">언제 번 돈인가요?</span><div><label><input type="radio" name="year" data-k="year" value="2026"><span>2026년</span><small id="year-2026">2027년 5월에 신고</small></label><label><input type="radio" name="year" data-k="year" value="2027"><span>2027년</span><small id="year-2027">2028년 5월에 신고</small></label></div></div>
+<div class="pick rows" role="radiogroup" aria-labelledby="lb-type"><span class="lb" id="lb-type">세금을 어떻게 내나요?</span><div><label><input type="radio" name="type" data-k="type" value="free"><span>프리랜서</span><small id="type-free">3.3%를 떼고 받습니다</small></label><label><input type="radio" name="type" data-k="type" value="simple"><span>간이과세자</span><small id="type-simple">부가세를 한 해에 한 번 냅니다</small></label><label><input type="radio" name="type" data-k="type" value="general"><span>일반과세자</span><small id="type-general">부가세를 한 해에 두 번 냅니다</small></label></div></div>
+<div class="f sel"><label for="ind">업종</label><select id="ind"></select><p class="why" id="why-ind"></p></div>
+</fieldset>
+<fieldset><legend>매출과 매입</legend>
+<p class="lead" id="tax-in"></p>
+<div class="pick" role="radiogroup" aria-labelledby="lb-entry"><span class="lb" id="lb-entry">달마다 매출이 비슷한가요?</span><div><label><input type="radio" name="entry" data-k="entry" value="same"><span>비슷합니다</span><small id="entry-same">한 달 금액만 적기</small></label><label><input type="radio" name="entry" data-k="entry" value="each"><span>달마다 다릅니다</span><small id="entry-each">열두 달 따로 적기</small></label></div></div>
+<div id="same">
+<div class="f"><label for="ms">한 달 매출</label><span class="num"><button type="button" data-step="-1" aria-label="한 달 매출 줄이기" tabindex="-1">−</button><input id="ms" data-k="ms" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="한 달 매출 늘리기" tabindex="-1">+</button></span></div>
+<div class="f"><label for="mp">한 달 매입</label><span class="num"><button type="button" data-step="-1" aria-label="한 달 매입 줄이기" tabindex="-1">−</button><input id="mp" data-k="mp" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="한 달 매입 늘리기" tabindex="-1">+</button></span><p class="why" id="why-mp"> </p></div>
+</div>
+<div id="each" hidden>
+<details class="more" id="fill"><summary>여러 달을 한 번에 채우기</summary><div class="fillbox"><p class="span"><select id="from" aria-label="채우기 시작할 달"><option value="1" selected>1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><span>부터</span><select id="to" aria-label="채우기 끝낼 달"><option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12" selected>12월</option></select><span>까지</span></p>
+<p class="span"><label for="fs">매출</label><input id="fs" type="number" inputmode="decimal" min="0" max="9999999" step="any"><span>만 원</span></p><p class="span"><label for="fp">매입</label><input id="fp" type="number" inputmode="decimal" min="0" max="9999999" step="any"><span>만 원</span></p>
+<p class="why">비워 둔 칸은 바꾸지 않습니다.</p><button type="button" class="btn" id="dofill">이 금액으로 채우기</button></div></details>
+<div class="grid" role="group" aria-label="달마다 적는 매출과 매입, 단위는 만 원"><div class="gh" aria-hidden="true"><span>만 원</span><span>매출</span><span>매입</span></div>
+<div class="gr" id="g1"><b>1월</b><input id="s1" data-m="s1" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="1월 매출 (만 원)"><input id="p1" data-m="p1" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="1월 매입 (만 원)"></div>
+<div class="gr" id="g2"><b>2월</b><input id="s2" data-m="s2" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="2월 매출 (만 원)"><input id="p2" data-m="p2" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="2월 매입 (만 원)"></div>
+<div class="gr" id="g3"><b>3월</b><input id="s3" data-m="s3" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="3월 매출 (만 원)"><input id="p3" data-m="p3" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="3월 매입 (만 원)"></div>
+<div class="gr" id="g4"><b>4월</b><input id="s4" data-m="s4" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="4월 매출 (만 원)"><input id="p4" data-m="p4" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="4월 매입 (만 원)"></div>
+<div class="gr" id="g5"><b>5월</b><input id="s5" data-m="s5" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="5월 매출 (만 원)"><input id="p5" data-m="p5" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="5월 매입 (만 원)"></div>
+<div class="gr" id="g6"><b>6월</b><input id="s6" data-m="s6" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="6월 매출 (만 원)"><input id="p6" data-m="p6" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="6월 매입 (만 원)"></div>
+<div class="gr" id="g7"><b>7월</b><input id="s7" data-m="s7" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="7월 매출 (만 원)"><input id="p7" data-m="p7" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="7월 매입 (만 원)"></div>
+<div class="gr" id="g8"><b>8월</b><input id="s8" data-m="s8" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="8월 매출 (만 원)"><input id="p8" data-m="p8" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="8월 매입 (만 원)"></div>
+<div class="gr" id="g9"><b>9월</b><input id="s9" data-m="s9" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="9월 매출 (만 원)"><input id="p9" data-m="p9" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="9월 매입 (만 원)"></div>
+<div class="gr" id="g10"><b>10월</b><input id="s10" data-m="s10" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="10월 매출 (만 원)"><input id="p10" data-m="p10" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="10월 매입 (만 원)"></div>
+<div class="gr" id="g11"><b>11월</b><input id="s11" data-m="s11" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="11월 매출 (만 원)"><input id="p11" data-m="p11" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="11월 매입 (만 원)"></div>
+<div class="gr" id="g12"><b>12월</b><input id="s12" data-m="s12" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="12월 매출 (만 원)"><input id="p12" data-m="p12" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="9999999" step="any" placeholder="0" aria-label="12월 매입 (만 원)"></div>
+</div></div>
+<div id="total"></div>
+</fieldset>
+<fieldset><legend>작년 수입과 신고 방법</legend>
+<label class="tick"><input type="checkbox" data-k="newBiz" id="newBiz"><span id="lb-new"></span></label>
+<div class="f sel" id="openbox"><label for="openMonth">사업을 시작한 달</label><select id="openMonth" data-k="openMonth"><option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><p class="why" id="why-open"></p></div>
+<div id="priorbox"><div class="f"><label for="prior">작년 한 해 매출</label><span class="num"><button type="button" data-step="-1" aria-label="작년 한 해 매출 줄이기" tabindex="-1">−</button><input id="prior" data-k="prior" type="number" inputmode="decimal" min="0" max="9999999" step="100"><span>만 원</span><button type="button" data-step="1" aria-label="작년 한 해 매출 늘리기" tabindex="-1">+</button></span><p class="why" id="why-prior"> </p></div></div>
+<div class="pick rows" role="radiogroup" aria-labelledby="lb-mode"><span class="lb" id="lb-mode">경비를 어떻게 신고하나요?</span><div><label><input type="radio" name="mode" data-k="mode" value="simple"><span>단순경비율</span><small id="mode-simple"></small></label><label><input type="radio" name="mode" data-k="mode" value="standard"><span>기준경비율</span><small id="mode-standard"></small></label><label><input type="radio" name="mode" data-k="mode" value="book"><span>장부</span><small id="mode-book"></small></label></div></div>
+<p class="why solo" id="why-mode"></p>
+<div class="f"><label for="extra">매입 말고 쓴 사업 경비</label><span class="num"><button type="button" data-step="-1" aria-label="매입 말고 쓴 사업 경비 줄이기" tabindex="-1">−</button><input id="extra" data-k="extra" type="number" inputmode="decimal" min="0" max="9999999" step="100"><span>만 원</span><button type="button" data-step="1" aria-label="매입 말고 쓴 사업 경비 늘리기" tabindex="-1">+</button></span><p class="why" id="why-extra">한 해 동안 쓴 임차료, 직원 급여, 통신비처럼 증빙이 있는 금액입니다. 단순경비율에서는 쓰지 않습니다.</p></div>
+</fieldset>
+<fieldset id="vatset"><legend>부가가치세</legend>
+<div class="f"><label for="cardRatio">카드·현금영수증 매출의 비율</label><span class="num"><button type="button" data-step="-1" aria-label="카드·현금영수증 매출의 비율 줄이기" tabindex="-1">−</button><input id="cardRatio" data-k="cardRatio" type="number" inputmode="decimal" min="0" max="100" step="5"><span>%</span><button type="button" data-step="1" aria-label="카드·현금영수증 매출의 비율 늘리기" tabindex="-1">+</button></span><p class="why" id="why-cardRatio">소비자에게 파는 가게는 이 매출의 1.3%를 한 해 1,000만 원까지 부가세에서 빼 줍니다. 회사와 거래하는 업종은 0으로 두세요.</p></div>
+<div id="agribox"><div class="f"><label for="agri1">면세 식재료 구입액 (1~6월)</label><span class="num"><button type="button" data-step="-1" aria-label="면세 식재료 구입액 (1~6월) 줄이기" tabindex="-1">−</button><input id="agri1" data-k="agri1" type="number" inputmode="decimal" min="0" max="9999999" step="100"><span>만 원</span><button type="button" data-step="1" aria-label="면세 식재료 구입액 (1~6월) 늘리기" tabindex="-1">+</button></span><p class="why" id="why-agri1">쌀, 채소, 고기, 생선처럼 부가세가 없는 재료를 계산서나 카드로 산 금액입니다.</p></div><div class="f"><label for="agri2">면세 식재료 구입액 (7~12월)</label><span class="num"><button type="button" data-step="-1" aria-label="면세 식재료 구입액 (7~12월) 줄이기" tabindex="-1">−</button><input id="agri2" data-k="agri2" type="number" inputmode="decimal" min="0" max="9999999" step="100"><span>만 원</span><button type="button" data-step="1" aria-label="면세 식재료 구입액 (7~12월) 늘리기" tabindex="-1">+</button></span><p class="why" id="why-agri2">위에 적은 매입과 경비에는 이 금액을 넣지 마세요. 경비에는 저절로 더해집니다.</p></div></div>
+</fieldset>
+<fieldset><legend>공제와 절세</legend>
+<div class="f"><label for="people">인적공제를 받는 사람</label><span class="num"><button type="button" data-step="-1" aria-label="인적공제를 받는 사람 줄이기" tabindex="-1">−</button><input id="people" data-k="people" type="number" inputmode="decimal" min="1" max="15" step="1"><span>명</span><button type="button" data-step="1" aria-label="인적공제를 받는 사람 늘리기" tabindex="-1">+</button></span><p class="why" id="why-people">나를 포함합니다. 한 사람에 150만 원을 소득에서 뺍니다.</p></div>
+<div class="f"><label for="nps">한 해에 낸 내 국민연금</label><span class="num"><button type="button" data-step="-1" aria-label="한 해에 낸 내 국민연금 줄이기" tabindex="-1">−</button><input id="nps" data-k="nps" type="number" inputmode="decimal" min="0" max="9999999" step="12"><span>만 원</span><button type="button" data-step="1" aria-label="한 해에 낸 내 국민연금 늘리기" tabindex="-1">+</button></span><p class="why" id="why-nps">낸 금액을 모두 소득에서 뺍니다.</p></div>
+<div class="f"><label for="yellow">한 해에 낸 노란우산공제</label><span class="num"><button type="button" data-step="-1" aria-label="한 해에 낸 노란우산공제 줄이기" tabindex="-1">−</button><input id="yellow" data-k="yellow" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="한 해에 낸 노란우산공제 늘리기" tabindex="-1">+</button></span><p class="why" id="why-yellow"> </p></div>
+<div class="f"><label for="pensionSav">한 해에 넣은 연금저축</label><span class="num"><button type="button" data-step="-1" aria-label="한 해에 넣은 연금저축 줄이기" tabindex="-1">−</button><input id="pensionSav" data-k="pensionSav" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="한 해에 넣은 연금저축 늘리기" tabindex="-1">+</button></span><p class="why" id="why-pensionSav"> </p></div>
+<div class="f"><label for="irp">한 해에 넣은 IRP</label><span class="num"><button type="button" data-step="-1" aria-label="한 해에 넣은 IRP 줄이기" tabindex="-1">−</button><input id="irp" data-k="irp" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="한 해에 넣은 IRP 늘리기" tabindex="-1">+</button></span><p class="why" id="why-irp"> </p></div>
+<div class="f"><label for="recover">더 챙길 수 있는 증빙</label><span class="num"><button type="button" data-step="-1" aria-label="더 챙길 수 있는 증빙 줄이기" tabindex="-1">−</button><input id="recover" data-k="recover" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="더 챙길 수 있는 증빙 늘리기" tabindex="-1">+</button></span><p class="why" id="why-recover"> </p></div>
+</fieldset>
+<fieldset><legend>세금통장</legend>
+<div class="f"><label for="balance">지금 모아 둔 돈</label><span class="num"><button type="button" data-step="-1" aria-label="지금 모아 둔 돈 줄이기" tabindex="-1">−</button><input id="balance" data-k="balance" type="number" inputmode="decimal" min="0" max="9999999" step="50"><span>만 원</span><button type="button" data-step="1" aria-label="지금 모아 둔 돈 늘리기" tabindex="-1">+</button></span><p class="why" id="why-balance">낼 돈을 얼마나 채웠는지 비교합니다.</p></div>
+</fieldset>
+<div class="acts"><button class="btn" type="button" id="reset">처음 값으로 되돌리기</button></div>
+</form>
+<div class="page" id="result" tabindex="-1">
+<section class="answer" id="answer" aria-live="polite"></section>
+<section aria-labelledby="h-due"><h2 id="h-due">언제 얼마를 내나요</h2><div id="due"></div></section>
+<section class="paper" aria-labelledby="h-given"><h2 id="h-given">넣은 값</h2><div id="given"></div></section>
+<section id="vat"></section>
+<section id="inc"></section>
+<section aria-labelledby="h-flow"><h2 id="h-flow">통장에 쌓이는 돈</h2><p class="hint" id="flow-hint"></p><div id="chart"></div><div id="legend"></div><p id="read" class="hint" aria-hidden="true"></p>
+<details class="more" id="plan"><summary>달마다 모을 금액 보기</summary><div id="plan-t"></div></details></section>
+<section aria-labelledby="h-cmp"><h2 id="h-cmp">신고 방법에 따른 세금</h2><div id="cmp"></div></section>
+<section aria-labelledby="h-sav"><h2 id="h-sav">절세 항목마다 줄어드는 세금</h2><div id="sav"></div></section>
+<section aria-labelledby="h-note"><h2 id="h-note">살펴볼 점</h2><ul class="notes" id="notes" role="list"></ul></section>
+<div class="acts"><button class="btn btn--main" type="button" id="copy">결과 복사하기</button><button class="btn" type="button" id="csv">달마다 모을 금액을 엑셀 파일(CSV)로 저장하기</button><button class="btn" type="button" id="print">인쇄하기</button></div>
+<p id="say" role="status"></p><textarea id="plain" readonly hidden rows="10" aria-label="복사할 결과"></textarea>
+<p class="end">오늘의 계산 끝!</p>
+</div></div>
+<details class="basis"><summary>계산 기준과 넣지 않은 것</summary><div id="basis"></div></details>
+</main>
+<div class="peek" id="peek"><span id="peek-t"></span><a class="btn" href="#result">결과 보기</a></div>
+<footer class="foot"><div class="foot-in"><p>이 계산은 참고용이며 세무 상담을 대신하지 않습니다. 입력한 값은 이 기기의 브라우저에만 저장됩니다.</p><ul role="list"><li><a href="/preview/">연금계산소 마을</a></li><li><a href="/privacy/">개인정보처리방침</a></li></ul></div></footer>
+<noscript><p style="padding:24px">계산하려면 자바스크립트를 켜 주세요.</p></noscript>
+</body>
+</html>

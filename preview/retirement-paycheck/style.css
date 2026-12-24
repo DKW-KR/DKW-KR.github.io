@@ -1,0 +1,12 @@
+.hint { color: var(--meok-soft); font-size: 1rem; }
+:root { --c-pub: #2A5CA0; --c-pen: #B97A14; --c-sev: #178A74; --c-div: #B0452C; }
+.plot { position: relative; height: 236px; margin-top: 34px; display: flex; gap: 2px; border-bottom: 2px solid var(--meok); }
+.bar { position: relative; flex: var(--y) 1 0; min-width: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; }
+.bar i { display: block; height: var(--h); width: 100%; flex: none; } .bar i:last-of-type { border-radius: 4px 4px 0 0; }
+.bar[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; background: var(--geum-wash); z-index: 0; } .bar i { position: relative; z-index: 1; } .bar:hover::before { content: ""; position: absolute; inset: 0; background: var(--hanji-deep); z-index: 0; } .bar[aria-pressed="true"]:hover::before { background: var(--geum-wash); }
+.bar b { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--top) + 3px); text-align: center; line-height: 1.2; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.goal { position: absolute; left: 0; right: 0; bottom: var(--b); border-top: 2px dashed var(--meok); z-index: 3; pointer-events: none; } .goal span { position: absolute; right: 0; bottom: 3px; background: var(--hanji-bright); padding: 0 6px; font-size: 1rem; line-height: 1.3; font-weight: 700; }
+.ages { display: flex; gap: 2px; font-size: 1rem; line-height: 1.3; padding-top: 6px; } .ages span { flex: var(--y) 1 0; min-width: 30px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-size: 1rem; } #legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: var(--c); margin-right: 7px; vertical-align: -1px; }
+#plain { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--line-strong); border-radius: var(--radius); }
+#book h2 { margin-bottom: 4px; } #cmp { margin-top: 6px; } .ledger .cur { background: var(--geum-wash); }

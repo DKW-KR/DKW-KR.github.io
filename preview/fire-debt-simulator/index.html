@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* 시험용: 저장값을 실제 사이트와 섞지 않는다 */(function(p){['getItem','setItem','removeItem'].forEach(function(k){var f=p[k];p[k]=function(n,v){return k==='setItem'?f.call(this,'preview:'+n,v):f.call(this,'preview:'+n)}})})(Storage.prototype)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[시험용] 조기 은퇴·빚 상환 계산기 (FIRE) | 연금계산소</title>
+<meta name="description" content="몇 살에 은퇴할 수 있는지, 빚은 어떤 순서로 갚아야 이자가 적은지 함께 계산합니다. FIRE and debt payoff calculator, also in English.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="연금계산소"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="조기 은퇴·빚 상환 계산기 | 연금계산소"><meta property="og:description" content="몇 살에 은퇴할 수 있는지, 빚은 어떤 순서로 갚아야 이자가 적은지 함께 계산합니다.">
+<meta property="og:url" content="https://dkw-kr.github.io/preview/fire-debt-simulator/"><meta property="og:image" content="https://dkw-kr.github.io/preview/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F4EEE0">
+<link rel="icon" href="/preview/assets/brand/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/preview/assets/brand/icon-180.png">
+<link rel="stylesheet" href="/preview/shared/design/tokens.css"><link rel="stylesheet" href="/preview/shared/design/base.css"><link rel="stylesheet" href="/preview/shared/design/calc.css"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="calc">
+<a class="skip" href="#result" data-t="skip"></a>
+<header class="top"><a class="brand" href="/preview/"><img src="/preview/assets/brand/seal.webp" width="42" height="42" alt=""><b>연금계산소</b></a><nav data-label="nav"><a class="btn btn--quiet" href="/preview/#fire" data-t="back"></a><a class="btn btn--quiet" href="/preview/#list" data-t="others"></a></nav></header>
+<main class="wrap">
+<div class="intro"><div><h1 data-t="title">조기 은퇴·빚 상환 계산기</h1><p data-t="lead">지금처럼 모으면 몇 살에 은퇴할 수 있을까요? 빚은 어떤 순서로 갚아야 이자가 적을까요?</p><p class="tools"><button class="btn btn--quiet" type="button" id="lang"></button><button class="btn btn--quiet" type="button" id="theme"></button></p></div><img src="/preview/assets/brand/sojang-calc.webp" width="124" height="124" alt=""></div>
+<div class="book">
+<form class="page" id="in" data-label="form" novalidate></form>
+<div class="page" id="result" tabindex="-1">
+<section class="answer" id="answer" aria-live="polite"></section>
+<section aria-labelledby="h-fire"><h2 id="h-fire" data-t="hFire"></h2><div id="fire"></div></section>
+<section aria-labelledby="h-debt"><h2 id="h-debt" data-t="hDebt"></h2><div id="debt"></div><p id="legend"></p><div id="chart"></div><p id="read" aria-hidden="true"></p></section>
+<section aria-labelledby="h-if"><h2 id="h-if" data-t="hIf"></h2><div id="sweep"></div><div id="extras"></div></section>
+<section aria-labelledby="h-plan" id="plan"><h2 id="h-plan" data-t="hPlan"></h2><div role="tablist" class="tabs" data-label="tabs"><button role="tab" type="button" id="tab-avalanche" aria-controls="rows" data-t="avalanche"></button><button role="tab" type="button" id="tab-snowball" aria-controls="rows" data-t="snowball"></button><button role="tab" type="button" id="tab-minimum" aria-controls="rows" data-t="minimum"></button></div><p class="hint" id="rows-note"></p><div class="scroll" id="rows" role="tabpanel" tabindex="0"></div></section>
+<section aria-labelledby="h-note"><h2 id="h-note" data-t="hNote"></h2><ul class="notes" id="notes" role="list"></ul></section>
+<section aria-labelledby="h-file" id="files"><h2 id="h-file" data-t="hFile"></h2><p class="hint" data-t="fileWhy"></p>
+<div class="acts"><button class="btn btn--main" type="button" id="copy" data-t="copy"></button><button class="btn" type="button" id="print" data-t="print"></button><button class="btn" type="button" id="csv" data-t="csv"></button><button class="btn" type="button" id="save" data-t="save"></button><button class="btn" type="button" id="open" data-t="open"></button><input type="file" id="file" accept="application/json,.json" hidden></div>
+<p id="say" role="status"></p><textarea id="plain" readonly hidden rows="10" data-label="plain"></textarea></section>
+<p class="end" data-t="end"></p>
+</div></div>
+<details class="basis"><summary data-t="hBasis"></summary><div id="basis"></div></details>
+</main>
+<div class="peek" id="peek"><span id="peek-t"></span><a class="btn" href="#result" data-t="see"></a></div>
+<section id="report" aria-hidden="true"></section>
+<footer class="foot"><div class="foot-in"><p data-t="foot"></p><ul role="list"><li><a href="/preview/" data-t="home"></a></li><li><a href="/privacy/" data-t="privacy"></a></li></ul></div></footer>
+<noscript><p style="padding:24px">계산하려면 자바스크립트를 켜 주세요. Please turn on JavaScript to use this calculator.</p></noscript>
+</body>
+</html>
