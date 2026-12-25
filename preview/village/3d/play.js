@@ -122,6 +122,7 @@ export async function startVillage({ at: at0, canvas, places, ads, calm, onNear,
   }
   function arrive() { const f = done; done = null; if (f?.face != null) { wantYaw = f.face; me.ry = f.face + Math.PI; } f?.cb?.(); }
   function findNear() {
+    if (path.length && done?.cb) { if (near !== '') { near = ''; onNear(null); } return; }   // 다른 건물로 가는 동안에는 떠나온 건물의 단추를 보이지 않는다
     let b = null, m = 7.2; for (const [id, s] of Object.entries(SITES)) { const d = door(s), l = Math.hypot(d.x - me.x, d.z - me.z); if (l < m) { m = l; b = { id }; } }
     if (!b) { m = 4.6; for (const a of world.adSites) { const l = Math.hypot(a.x - me.x, a.z - me.z); if (l < m) { m = l; b = { ad: a.ad.id }; } } }
     const k = b ? (b.id ?? 'ad:' + b.ad) : ''; if (k !== near) { near = k; onNear(b); }
@@ -149,8 +150,8 @@ export async function startVillage({ at: at0, canvas, places, ads, calm, onNear,
         if (seen) { if (seen === 3 && cut > .62 && tall * g.letter > 13 * need && x2 - x1 > tall * 2.2) { show = true; signs.push([x1 - 6, y1 - 6, x2 + 6, y2 + 6]); } else over = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
       }
       if (readable[id] !== show) { readable[id] = show; g.mesh.layers.set(show ? 0 : 1); dirty = true; } if (show) continue; // 이름표를 다는 동안에는 작은 간판 글씨를 지워 이름이 두 번 보이지 않게 한다
-      v.set(s.x, world.heights[id] + .3, s.z); const dx = v.x - cam.position.x, dz = v.z - cam.position.z, l = Math.hypot(dx, dz); if (dx * fwd.x + dz * fwd.z < 4 || l < 7 || l > 125) continue;
-      v.project(cam); if (Math.abs(v.x) > 1 || v.y < -1) continue; tags.push({ id, x: over?.x ?? (v.x + 1) / 2 * W, y: Math.max(0, over?.y ?? (1 - v.y) / 2 * H), over: !!over, l });
+      v.set(s.x, world.heights[id] + .3, s.z); const back = !over && hidden(v), dx = v.x - cam.position.x, dz = v.z - cam.position.z, l = Math.hypot(dx, dz); if (dx * fwd.x + dz * fwd.z < 4 || l < 7 || l > 125) continue;
+      v.project(cam); if (Math.abs(v.x) > 1 || v.y < -1) continue; tags.push({ id, x: over?.x ?? (v.x + 1) / 2 * W, y: Math.max(0, over?.y ?? (1 - v.y) / 2 * H), over: !!over, back, l });
     }
     return { tags: tags.sort((a, b) => a.l - b.l), signs };
   }

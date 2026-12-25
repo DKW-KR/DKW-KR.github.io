@@ -26,7 +26,7 @@ function chart(live) {
   s.setAttribute('aria-label', `가진 돈의 변화. 처음 100만 원, 지금 ${short(run.money)}`);
 }
 function status() {
-  const p = Math.min(1, Math.max(0, (Math.log10(Math.max(run.money, 5e5)) - 6) / 2)); $('v-turn').textContent = Math.min(G.TURNS, run.turn + (phase === 'news' ? 1 : 0)) || 1; $('v-mode').textContent = mode === 'daily' ? dayText(day) + '의 판' : mode === 'again' ? '다시 풀기' : '연습'; $('v-money').textContent = won(run.money); $('v-goal').style.width = p * 100 + '%'; $('v-pct').textContent = Math.round(p * 100) + '%';
+  const p = Math.min(1, Math.max(0, (Math.log10(Math.max(run.money, 5e5)) - 6) / 2)); $('v-turn').textContent = Math.min(G.TURNS, run.turn + (phase === 'news' ? 1 : 0)) || 1; $('v-mode').textContent = mode === 'daily' ? dayText(day) + '의 판' : mode === 'again' ? '다시 풀기' : '연습'; $('v-money').textContent = won(run.money); $('v-goal').style.width = p * 100 + '%'; { const x = run.money / G.START; $('v-pct').textContent = `지금 ${x < 10 ? +x.toFixed(x < 1 ? 2 : 1) : Math.floor(x)}배`; }
   const r = run.record.at(-1); $('v-last').className = 'last ' + (r ? side(r.frac) : ''); $('v-last').textContent = r ? `지난 턴 ${pct(r.frac * 100)}${run.streak > 1 ? `, ${run.streak}번 연속 맞힘` : ''}` : '';
   for (const b of $('mults').children) b.ariaPressed = String(+b.dataset.m === mult); $('tip').ariaDisabled = String(hinted || phase !== 'news'); document.body.classList.toggle('wait', phase !== 'news');
 }
@@ -82,7 +82,7 @@ async function share(b) {
 
 /* 안내 창 */
 function open(kind) {
-  const box = $('sheet-in'), h = t => el('h2', { id: 'sheet-h', textContent: t }), p = (t, c = '') => el('p', { textContent: t, className: c }), how = el('ol', {}, ['지어낸 소식을 읽고 5초 안에 오를지 내릴지 고릅니다. 모르겠으면 쉬어도 됩니다.', '맞히면 등락 폭에 배율을 곱한 만큼 벌고, 틀리면 그만큼 잃습니다.', '100만 원으로 시작해 10턴 안에 1억 원을 만들면 이깁니다. 1만 원 아래로 내려가면 파산입니다.'].map(t => el('li', { textContent: t })));
+  const box = $('sheet-in'), h = t => el('h2', { id: 'sheet-h', textContent: t }), p = (t, c = '') => el('p', { textContent: t, className: c }), how = el('ol', {}, ['지어낸 소식을 읽고 5초 안에 오를지 내릴지 고릅니다. 모르겠으면 쉬어도 됩니다.', '맞히면 등락 폭에 배율을 곱한 만큼 벌고, 틀리면 그만큼 잃습니다.', '100만 원으로 시작해 10턴 안에 100배인 1억 원을 만들면 이깁니다. 1만 원 아래로 내려가면 파산입니다.', '위쪽 막대는 처음 돈의 10배가 되면 절반, 100배가 되면 끝까지 찹니다.'].map(t => el('li', { textContent: t })));
   if (kind === 'ready') {
     phase = 'ready'; day = dayKey(); const d = today(day), can = d?.moves && !d.done, over = d && !can && (d.done || num(d.plays)), card = (t, s, m, main) => { const b = el('button', { type: 'button', className: main ? 'main' : '' }, el('b', { textContent: t }), s); b.onclick = () => { Sfx.init(); Sfx.tap(); if (m === 'again') chosen = day; begin(m); }; return b; }, box2 = el('input', { type: 'checkbox', checked: S.free }); box2.onchange = () => { S.free = box2.checked; keep(); };
     fill(box, h('1분 투자 서바이벌'), p('회사, 언론사, 정책을 모두 지어낸 게임입니다. 실제 투자 정보가 아닙니다.'), how, el('div', { className: 'modes' }, over ? card(`${dayText(day)}의 판 다시 풀기`, `오늘 기록은 ${num(d.best) ? short(d.best) : '없습니다'}. 이미 본 소식이라 기록에 남지 않습니다.`, 'again') : card(can ? `${dayText(day)}의 판 이어서 하기` : `${dayText(day)}의 판`, can ? `${G.replay(day, d.moves).turn}턴까지 했습니다.` : '오늘은 누구에게나 같은 소식 10건이 나옵니다. 기록은 하루 한 번 남습니다.', 'daily', true), card('연습하기', '새 소식으로 몇 번이든 할 수 있습니다.', 'practice', over)), el('label', { className: 'free' }, box2, '연습할 때 시간 제한 없이 하기'), S.best ? p(`내 최고 기록은 ${short(S.best)}, 지금까지 ${S.plays}번 했습니다.`, 'small') : null, el('div', { className: 'acts' }, el('a', { className: 'btn', href: '/preview/#survival', textContent: '마을로 돌아가기' })));

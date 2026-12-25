@@ -102,7 +102,9 @@ export function takeHome(i, year) {
   const prov = new Set(), n = reader(nhis, year, prov), t = reader(income, year, prov), l = reader(labor, year, prov), half = year === 2027 ? '2027H1' : '2026H2';
   const salary = pos(i['t3.salary']), gross = pos(salary - Math.min(t('meal_nontax_monthly'), pos(i['t3.meal'])) * 12), pay = gross / 12, on = pay > 0, old = i['t3.age'] === 'over60';
   // 기준소득월액은 1,000원 미만을 버린다(국민연금법 시행령 제5조). 60세부터는 사업장가입자가 아니다(국민연금법 제8조)
-  const np = on && !old ? floor(Math.min(l(`national_pension.income_cap_${half}`), Math.max(l(`national_pension.income_floor_${half}`), floor(pay, l('national_pension.income_truncation')))) * l('national_pension.employee_rate'), 10) : 0;
+  const pension = h => on && !old ? floor(Math.min(l(`national_pension.income_cap_${h}`), Math.max(l(`national_pension.income_floor_${h}`), floor(pay, l('national_pension.income_truncation')))) * l('national_pension.employee_rate'), 10) : 0;
+  // 상한과 하한은 해마다 7월에 바뀐다. 2026년은 지금 적용되는 7월 이후 값을 쓰고, 6월까지의 금액(npBefore)은 안내에만 쓴다
+  const np = pension(half), npBefore = year === 2027 ? null : pension('2026H1');
   const hi = on ? Math.min(n('직장_보수월액보험료_상한_노사합계') / 2, Math.max(n('직장_보수월액보험료_하한_노사합계') / 2, floor(pay * n('건강보험료율') / 2, 10))) : 0, ltc = floor(hi * n('장기요양_건강보험료대비비율') + 1e-6, 10);
   const ei = on && !(old && i['t3.new65']) ? floor(pay * l('employment_insurance.unemployment_employee'), 10) : 0;
   const deduct = Math.min(t('earned_income_deduction_cap'), step(t('earned_income_deduction'), gross)), personal = t('personal_deduction') * Math.max(1, pos(i['t3.deps']));
@@ -113,5 +115,5 @@ export function takeHome(i, year) {
   const A = settle(0, t('standard_tax_credit')['근로소득자_특별소득공제등_미신청']), B = settle((hi + ltc + ei) * 12, 0), s = B.due < A.due ? B : A;
   const it = floor(s.due / 12, 10), lt = floor(it * t('local_withholding_ratio'), 10); if (year === 2027) t('local_tax_credit_ratio');
   const sum = np + hi + ltc + ei + it + lt, month = salary / 12;
-  return { salary, gross, pay, month, np, hi, ltc, ei, it, lt, insurance: np + hi + ltc + ei, tax: it + lt, sum, net: pos(month - sum), settle: s, savingCounted: counted, savingOver: pos(i['t3.saving']) + pos(i['t3.irp']) - counted, creditRate: rate, provisional: [...prov] };
+  return { salary, gross, pay, month, np, npBefore, hi, ltc, ei, it, lt, insurance: np + hi + ltc + ei, tax: it + lt, sum, net: pos(month - sum), settle: s, savingCounted: counted, savingOver: pos(i['t3.saving']) + pos(i['t3.irp']) - counted, creditRate: rate, provisional: [...prov] };
 }

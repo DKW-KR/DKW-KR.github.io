@@ -86,10 +86,12 @@ export default {
    "note": "3개월 이상+사용자 동의, 합산 60시간 이상 신청, 1개월 이상+고시 소득 이상 등은 가입"
   },
   "national_pension.short_time_income_threshold": {
-   "status": "미확인",
-   "article": "국민연금법 시행령 제2조제4호 위임 고시",
-   "effective": "",
-   "note": "공단 안내는 220만 원. 고시 원문은 읽지 못함"
+   "v": 2200000,
+   "status": "시행",
+   "article": "국민연금법 시행령 제2조제4호라목(1개월 이상 계속 근로, 1개월 소득이 고시 금액 이상)",
+   "source": "https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0016M0.do",
+   "effective": "2022-07-01",
+   "note": "조문은 법제처 원문, 금액은 국민연금공단 안내에서 확인. 보건복지부 고시문 자체는 읽지 못함. 3년마다 다시 고시"
   },
   "health_insurance.excluded_monthly_hours_under": {
    "v": 60,
@@ -676,10 +678,12 @@ export default {
    "note": "3개월 이상+사용자 동의, 합산 60시간 이상 신청, 1개월 이상+고시 소득 이상 등은 가입"
   },
   "national_pension.short_time_income_threshold": {
-   "status": "미확인",
-   "article": "국민연금법 시행령 제2조제4호 위임 고시",
-   "effective": "",
-   "note": "공단 안내는 220만 원. 고시 원문은 읽지 못함"
+   "v": 2200000,
+   "status": "시행",
+   "article": "국민연금법 시행령 제2조제4호라목(1개월 이상 계속 근로, 1개월 소득이 고시 금액 이상)",
+   "source": "https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0016M0.do",
+   "effective": "2022-07-01",
+   "note": "조문은 법제처 원문, 금액은 국민연금공단 안내에서 확인. 보건복지부 고시문 자체는 읽지 못함. 3년마다 다시 고시"
   },
   "health_insurance.excluded_monthly_hours_under": {
    "v": 60,

@@ -7,7 +7,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const emit = (n, detail) => dispatchEvent(new CustomEvent('moneydrop:' + n, { detail }));
 const NAMES = { kr: ['10원 동전', '50원 동전', '100원 동전', '500원 동전', '1,000원 복주머니', '5,000원 복주머니', '10,000원 복주머니', '50,000원 복주머니', '금두꺼비', '옥패', '기와집'],
   en: ['₩10 coin', '₩50 coin', '₩100 coin', '₩500 coin', '₩1,000 pouch', '₩5,000 pouch', '₩10,000 pouch', '₩50,000 pouch', 'Golden toad', 'Jade medal', 'Tiled house'] };
-const LABEL = ['10', '50', '100', '500', '1천', '5천', '1만', '5만'], LABEL_EN = ['10', '50', '100', '500', '1K', '5K', '10K', '50K'];
+const LABEL = ['10', '50', '100', '500', '1천', '5천', '1만', '5만'], SHORT = { kr: ['10', '50', '100', '500', '1천', '5천', '1만', '5만', '금', '옥', '집'], en: ['10', '50', '100', '500', '1K', '5K', '10K', '50K', 'Gold', 'Jade', 'Home'] }, LABEL_EN = ['10', '50', '100', '500', '1K', '5K', '10K', '50K'];
 const T = {
   kr: { back: '마을로', title: '엽전 합치기', score: '점수', best: '최고', next: '다음', order: '합치는 순서', start: '게임 시작', pause: '잠시 멈춤', go: '이어서 하기', again: '다시 하기', fresh: '처음부터 다시', village: '마을로 돌아가기', close: '닫기',
     how: ['좌우로 움직여 자리를 정하고, 손을 떼면 동전이 떨어집니다.', '같은 것끼리 닿으면 한 단계 큰 돈으로 합쳐집니다.', '붉은 선 위에 2.5초 넘게 쌓이면 끝납니다.'], keys: '키보드에서는 방향키로 옮기고 스페이스 바로 떨어뜨립니다. P 키를 누르면 멈춥니다.', howT: '이용 방법', combo: '연속', rec: '새 최고 기록', end: '이번 판이 끝났습니다', got: n => `가장 크게 키운 것: ${n}`, lang: 'English', sound: '소리', help: '이용 방법' },
@@ -74,7 +74,7 @@ function sync() {
 function paint() {
   document.documentElement.lang = lang === 'kr' ? 'ko' : 'en'; for (const n of document.querySelectorAll('[data-t]')) n.textContent = t()[n.dataset.t];
   $('pause').ariaLabel = lang === 'kr' ? '일시정지' : 'Pause'; $('sound').ariaLabel = t().sound; $('help').ariaLabel = t().help; $('sound').ariaPressed = String(sound);
-  $('dex').replaceChildren(...NAMES[lang].map((n, i) => el('li', {}, el('img', { src: `${ART}${i}.webp`, alt: '', width: 38, height: 38 }), el('span', { textContent: n })))); sync();
+  $('dex').replaceChildren(...NAMES[lang].map((n, i) => el('li', {}, el('img', { src: `${ART}${i}.webp`, alt: '', width: 38, height: 38 }), el('span', { textContent: n }), el('b', { textContent: SHORT[lang][i], ariaHidden: 'true' })))); sync();
 }
 
 /* 그리기 */

@@ -9,8 +9,8 @@ const won = n => (Math.round(Math.abs(n)) || 0).toLocaleString('ko-KR') + '원',
 /** 금액을 억, 만, 원으로 읽어 준다 */
 const say = n => { n = Math.round(Math.abs(n)); const a = Math.floor(n / 1e8), b = Math.floor(n % 1e8 / 1e4), c = n % 1e4, f = x => x.toLocaleString('ko-KR'); return [a && f(a) + '억', b && f(b) + '만', (c || n === 0) && f(c)].filter(Boolean).join(' ') + (c || n === 0 ? '원' : ' 원'); };
 const day = d => `${+d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`, week = d => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()], toMan = w => String(+(w / 1e4).toFixed(4));
-const TYPE = { free: '프리랜서', simple: '간이과세자', general: '일반과세자' }, MODE = { simple: '단순경비율', standard: '기준경비율', book: '장부' }, MONEY = ['prior', 'extra', 'nps', 'yellow', 'pensionSav', 'irp', 'recover', 'agri1', 'agri2', 'balance'];
-const MODE_WHY = { simple: '매출에 정해진 비율을 곱해 경비로 봅니다. 증빙이 없어도 되지만, 작년 매출이 업종 기준보다 적거나 새로 시작한 사업일 때만 쓸 수 있습니다.', standard: '매입, 임차료, 인건비는 증빙이 있는 만큼 경비로 보고, 나머지는 낮은 비율만 인정합니다. 증빙이 적으면 세금이 늘어납니다.', book: '실제로 쓴 사업 경비를 장부에 적어 그대로 인정받습니다. 장부를 쓰면 무기장 가산세가 없습니다.' };
+const TYPE = { free: '프리랜서', simple: '간이과세자', general: '일반과세자' }, MODE = { simple: '단순경비율', standard: '기준경비율', book: '장부' }, MONEY = ['prior', 'extra', 'other', 'svc', 'nps', 'yellow', 'pensionSav', 'irp', 'recover', 'agri1', 'agri2', 'balance'];
+const MODE_WHY = { simple: '매출에 정해진 비율을 곱해 경비로 봅니다. 증빙이 없어도 되지만, 작년 매출이 업종 기준보다 적거나 새로 시작한 사업일 때만 쓸 수 있습니다.', standard: '물건 매입, 임차료, 인건비는 증빙이 있는 만큼 경비로 봅니다. 통신비, 보험료, 수수료 같은 나머지는 쓴 금액과 관계없이 정해진 낮은 비율만 인정합니다.', book: '실제로 쓴 사업 경비를 장부에 적어 그대로 인정받습니다. 장부를 쓰면 무기장 가산세가 없습니다.' };
 
 /* ---------- 상태 ---------- */
 let sample = null, st, entry, kept = null, last = null;                // kept: 「비슷합니다」로 바꾸기 전에 달마다 적어 둔 금액
@@ -47,7 +47,7 @@ function changed(n) {
     if (k === 'newBiz') { st.newBiz = n.checked; if (st.newBiz) st.openMonth = firstMonth(st.months); } else st.openMonth = +n.value;
     if (same) spread(a.s, a.p); $('openMonth').value = st.openMonth; showMonths();
   }
-  else if (k === 'year') st.year = +n.value; else if (k === 'mode') st.mode = n.value;
+  else if (k === 'year') st.year = +n.value; else if (k === 'mode') { st.mode = n.value; if (st.mode === 'standard') $('m-cost').open = true; }
   else if (k === 'type') { st.type = n.value; if (!industriesFor(st.type).some(x => x.code === st.ind)) st.ind = industriesFor(st.type)[0].code; show(); }
   else if (k === 'entry') {
     entry = n.value; for (const x of Object.keys(raw)) if (/^([sp]\d+|ms|mp)$/.test(x)) delete raw[x];
@@ -75,9 +75,15 @@ $('dofill').onclick = () => {
 };
 
 /* ---------- 화면 ---------- */
-const WHY = { bad: '숫자로 적어 주세요.', low: '0 이상으로 적어 주세요.', high: '999억 9,999만 원 이하로 적어 주세요.' };
+const WHY = { bad: '숫자로 적어 주세요.', low: '0 이상으로 적어 주세요.', high: '999억 9,999만 원 이하로 적어 주세요.', over: '한 해 매입보다 많습니다. 매입 칸에 넣은 금액 가운데 해당하는 것만 적어 주세요.' };
 const message = (k, why) => k === 'people' ? `1명부터 ${PEOPLE_MAX}명 사이로 적어 주세요.` : k === 'cardRatio' ? '0에서 100 사이로 적어 주세요.' : WHY[why];
+/** 접어 둔 칸에 지금 들어 있는 값을 제목 아래에 적는다. 보이지 않는 값이 결과를 바꾸는 일이 없게 한다 */
+function folded() {
+  const list = a => a.filter(([, v]) => v).map(([t, v]) => `${t} ${say(v).trim()}`).join(', ');
+  $('sum-cost').textContent = list([['그 밖의 경비', st.other], ['매입 가운데', st.svc]]) || '지금은 0원으로 계산합니다'; $('sum-save').textContent = [`인적공제 ${st.people}명`, list([['국민연금', st.nps], ['노란우산', st.yellow], ['연금저축', st.pensionSav], ['IRP', st.irp], ['더 챙길 증빙', st.recover]])].filter(Boolean).join(', ');
+}
 function render() {
+  folded();
   $('say').textContent = ''; labels();
   const e = { ...check(st), ...raw }, hide = [...(entry === 'same' ? [] : ['ms', 'mp'])]; for (const k of hide) delete e[k];
   showErrors(form, e, message);
@@ -99,7 +105,7 @@ function labels() {
   $('type-free').textContent = `${pct(r.prepaidRate || (st.year === 2027 ? .022 : .033))}를 떼고 받습니다`;
   $('why-ind').textContent = `업종코드 ${i.code}. 단순경비율 ${i.simple[0]}%${i.simple[1] ? ` (4,000만 원을 넘는 매출은 ${i.simple[1]}%)` : ''}, 기준경비율 ${i.base}%${type === 'simple' && r.vat.pct ? `, 간이과세 부가가치율 ${r.vat.pct * 100}%` : ''}. ${INCOME_YEAR}년 귀속 값입니다.`;
   $('tax-in').textContent = { free: '세금을 떼기 전 금액으로 적으세요. 통장에 들어온 돈이 아니라 지급명세서에 나오는 지급 총액입니다.', simple: '부가세를 포함해 손님에게 받은 금액으로 적으세요.', general: i.vatFree ? '학원 수강료처럼 부가세가 없는 매출을 그대로 적으세요.' : '부가세를 뺀 금액(공급가액)으로 적으세요. 매입은 세금계산서나 카드 전표를 받은 것만 넣습니다.' }[type];
-  $('same').hidden = entry !== 'same'; $('each').hidden = entry === 'same'; $('openbox').hidden = !st.newBiz; $('priorbox').hidden = st.newBiz; $('vatset').hidden = type === 'free' || r.vatFree; $('agribox').hidden = !food;
+  $('same').hidden = entry !== 'same'; $('each').hidden = entry === 'same'; $('openbox').hidden = !st.newBiz; $('priorbox').hidden = st.newBiz; $('vatset').hidden = type === 'free' || r.vatFree; $('agribox').hidden = !food; $('svcbox').hidden = !(r.buys > 0);
   $('why-mp').textContent = (type === 'free' ? '재료나 외주처럼 일하려고 산 것이 있으면 적으세요. 없으면 0으로 두세요.' : `물건과 재료를 산 금액입니다${tax}.`) + (st.newBiz && st.openMonth > 1 ? ` ${st.openMonth}월부터 12월까지 같은 금액으로 넣습니다.` : '') + (kept ? ' 달마다 적어 둔 금액의 평균으로 바꿨습니다. 「달마다 다릅니다」를 다시 누르면 되돌아갑니다.' : '');
   $('lb-new').textContent = `${st.year}년에 새로 시작한 사업입니다`; $('why-open').textContent = '한 달이 안 되는 기간도 한 달로 셉니다.'; form.querySelector('label[for="prior"]').textContent = `작년(${st.year - 1}년) 한 해 매출`;
   $('mode-simple').textContent = r.simpleOk ? '쓸 수 있습니다' : '지금 조건으로는 쓸 수 없습니다'; $('mode-standard').textContent = r.bookish ? '비율을 절반만 인정합니다' : '쓸 수 있습니다'; $('mode-book').textContent = r.bookish ? '복식부기로 써야 합니다' : '간편장부로 쓸 수 있습니다'; $('why-mode').textContent = MODE_WHY[st.mode];
@@ -112,7 +118,7 @@ function hints(r) {
   $('why-prior').textContent = `이 업종은 작년 매출이 ${eok(r.simpleLimit / 1e4)}보다 적으면 단순경비율을 쓸 수 있고, ${eok(r.bookLimit / 1e4)} 이상이면 복식부기 장부를 써야 합니다.`;
   $('why-yellow').textContent = st.yellow ? cut(s.yellow, over ? ` 소득에서 빼 주는 한도 ${eok(m.yLimit / 1e4)}을 넘은 금액은 넣지 않았습니다.` : '') : `지금 소득이면 ${eok(m.yLimit / 1e4)}까지 소득에서 빼 줍니다.`;
   $('why-pensionSav').textContent = `연금저축은 600만 원까지, IRP와 합쳐 900만 원까지 ${pct(m.pRate * 1.1)}를 세금에서 빼 줍니다.` + (m.sav > m.savLimit ? ` 600만 원을 넘은 ${say(m.sav - m.savLimit)}은 넣지 않았습니다.` : ''); $('why-irp').textContent = st.pension ? '연금저축과 IRP를 합쳐 ' + cut(s.pension) : 'IRP만 넣어도 900만 원까지 공제를 받습니다.';
-  $('why-recover').textContent = '빠뜨렸지만 지금이라도 세금계산서나 카드 전표를 받을 수 있는 한 해 금액입니다.' + (st.recover ? ' ' + (st.mode === 'simple' && !s.recoverVat ? '단순경비율에서는 증빙이 늘어도 세금이 줄지 않습니다.' : cut(s.recover)) : '');
+  $('why-recover').textContent = '빠뜨렸지만 지금이라도 세금계산서나 카드 전표를 받을 수 있는 한 해 금액입니다.' + (st.recover ? ' ' + (st.mode === 'standard' ? '기준경비율로 신고하면 물건을 산 금액만 적으세요. ' : '') + (st.mode === 'simple' && !s.recoverVat ? '단순경비율에서는 증빙이 늘어도 세금이 줄지 않습니다.' : cut(s.recover)) : '');
 }
 const dues = r => r.pays.filter(p => p.amount), left = p => p.left < 0 ? '지난 날짜입니다' : p.left === 0 ? '오늘입니다' : `${p.left}일 남았습니다`;
 function answer(r) {
@@ -126,7 +132,7 @@ function answer(r) {
 }
 const table = (cls, ...rows) => el('table', { className: 'ledger ' + cls }, el('tbody', {}, rows)), row = (t, x, cls = '', sub) => el('tr', { className: cls }, el('th', { scope: 'row' }, t, sub && el('small', { textContent: sub })), el('td', { textContent: x }));
 function due(r) {
-  const line = p => { const back = p.amount < 0, past = p.left < 0; return el('tr', { className: (past ? 'past ' : '') + (back ? 'back' : '') }, el('th', { scope: 'row' }, `${day(p.date)} (${week(p.date)})`, el('small', { textContent: `${p.title}. ${left(p)}` }), p.note && el('small', { textContent: p.note })), el('td', {}, el('b', { textContent: (back ? '환급 ' : '') + won(p.amount) }), !past && p.amount > 0 && st.balance > 0 && el('small', { textContent: p.lack ? `모아 둔 돈으로 ${Math.floor(p.cover * 100)}%, ${say(p.lack)} 부족` : '모아 둔 돈으로 낼 수 있습니다' }))); };
+  const line = p => { const back = p.amount < 0, past = p.left < 0; return el('tr', { className: (past ? 'past ' : '') + (back ? 'back' : '') }, el('th', { scope: 'row' }, `${day(p.date)} (${week(p.date)})`, el('small', { textContent: `${p.title}. ${left(p)}` }), p.note && el('small', { textContent: p.note })), el('td', {}, el('b', { textContent: (back ? '환급 ' : '') + won(p.amount) }), !past && p.amount > 0 && st.balance > 0 && el('small', { textContent: (p === r.next ? '모아 둔 돈으로 ' : '앞의 세금을 내고 남은 돈으로 ') + (p.lack ? `${Math.floor(p.cover * 100)}%, ${say(p.lack)} 부족` : '낼 수 있습니다') }))); };
   const out = [el('table', { className: 'ledger due' }, el('tbody', {}, r.pays.map(line)))];
   if (st.balance > 0 && r.ahead.length > 1) out.push(el('p', { textContent: r.aheadLack ? `앞으로 낼 돈은 모두 ${say(r.aheadSum)}입니다. 모아 둔 돈 ${say(st.balance)}을 빼면 ${say(r.aheadLack)}이 더 필요합니다.` : `앞으로 낼 돈 ${say(r.aheadSum)}을 모두 모아 두었습니다.` }));
   if (st.type === 'free') out.push(el('p', { className: 'hint', textContent: '3.3%를 떼고 받는 프리랜서는 부가가치세를 신고하지 않습니다.'.replace('3.3%', pct(r.prepaidRate)) })); if (r.vatFree) out.push(el('p', { className: 'hint', textContent: '등록하거나 신고한 학원의 수강료에는 부가가치세가 없습니다.' }));
@@ -168,6 +174,7 @@ function notes(r) {
   const out = [], add = (c, b, t) => out.push(el('li', { className: c }, el('b', { textContent: b }), t)), v = r.vat, m = r.main, y = st.year, passed = (+today.slice(0, 4) - y) * 12 + +today.slice(5, 7), short = r.flow.find(x => x.short > 0 && x.month >= passed);
   if (!r.modeOk) add('no', '단순경비율을 쓸 수 없는 조건입니다', st.newBiz || st.prior < r.simpleLimit ? `올해 매출이 ${eok(r.bookLimit / 1e4)} 이상이면 단순경비율을 쓰지 못합니다. 다른 신고 방법을 골라 주세요.` : `작년 매출 ${say(st.prior)}이 업종 기준 ${eok(r.simpleLimit / 1e4)} 이상입니다. 다른 신고 방법을 골라 주세요.`);
   if (m.penalty > 0) add('no', `장부를 쓰지 않아 가산세 ${say(m.penalty)}이 붙습니다`, r.bookish ? '복식부기 장부를 써야 하는 분이 경비율로 신고하면 계산한 세금의 20%와 매출의 0.07% 중 큰 금액을 더 냅니다.' : '작년 매출이 4,800만 원 이상인데 경비율로 신고하면 계산한 세금의 20%를 더 냅니다. 간편장부를 쓰면 붙지 않습니다.');
+  if (st.mode === 'standard' && !st.other && !st.svc && (st.extra || r.buys)) add('', '통신비, 수수료, 광고비가 섞여 있지 않은지 확인하세요', '기준경비율에서는 이런 비용을 따로 빼지 못합니다. 매입이나 임차료 칸에 넣으셨다면 「그 밖의 사업 경비」와 「매입 가운데 통신비·수수료·광고비」에 나누어 적으세요. 그대로 두면 세금이 실제보다 적게 나옵니다.');
   if (short) add('no', `${short.month > 12 ? `${y + 1}년 ${short.month - 12}` : short.month}월에 낼 돈이 ${say(short.short)} 모자랄 수 있습니다`, '들어오는 돈의 같은 비율로만 모으면 그때까지 쌓인 돈이 부족합니다. 앞쪽 달에 더 많이 모아 두세요.');
   if (v.kind === 'simple') {
     const conv = st.newBiz && r.months < 12 ? `${r.months}개월 매출을 12개월로 바꾸면 ${say(v.judged)}입니다. ` : '';
@@ -195,7 +202,7 @@ function notes(r) {
 /** 인쇄할 때만 보이는 입력값 */
 function given(r) {
   const S = st.type === 'general' && !r.vatFree ? ' (부가세 뺀 금액)' : st.type === 'simple' ? ' (부가세 포함)' : '';
-  $('given').replaceChildren(table('', row('만든 날', day(today)), row('소득이 생긴 해', st.year + '년'), row('과세 유형', TYPE[st.type]), row('업종', `${r.ind.name} (${r.ind.code})`), row('한 해 매출' + S, won(r.sales)), row('한 해 매입' + S, won(r.buys)), st.newBiz ? row('새로 시작한 달', st.openMonth + '월') : row(`${st.year - 1}년 매출`, won(st.prior)), row('신고 방법', MODE[st.mode]), row('장부 의무', r.bookish ? '복식부기' : '간편장부'), row('매입 말고 쓴 경비', won(st.extra)), r.vat.kind !== 'none' && row('카드·현금영수증 매출 비율', st.cardRatio + '%'), r.vat.kind === 'general' && r.ind.food && row('면세 식재료 구입액', won(st.agri1 + st.agri2)), row('인적공제', st.people + '명'), row('국민연금', won(st.nps)), row('노란우산공제', won(st.yellow)), row('연금저축', won(st.pensionSav)), row('IRP', won(st.irp)), row('더 챙길 증빙', won(st.recover)), row('지금 모아 둔 돈', won(st.balance))));
+  $('given').replaceChildren(table('', row('만든 날', day(today)), row('소득이 생긴 해', st.year + '년'), row('과세 유형', TYPE[st.type]), row('업종', `${r.ind.name} (${r.ind.code})`), row('한 해 매출' + S, won(r.sales)), row('한 해 매입' + S, won(r.buys)), st.newBiz ? row('새로 시작한 달', st.openMonth + '월') : row(`${st.year - 1}년 매출`, won(st.prior)), row('신고 방법', MODE[st.mode]), row('장부 의무', r.bookish ? '복식부기' : '간편장부'), row('임차료와 직원 급여', won(st.extra)), row('그 밖의 사업 경비', won(st.other)), r.buys > 0 && row('매입 가운데 통신비·수수료·광고비', won(st.svc)), r.vat.kind !== 'none' && row('카드·현금영수증 매출 비율', st.cardRatio + '%'), r.vat.kind === 'general' && r.ind.food && row('면세 식재료 구입액', won(st.agri1 + st.agri2)), row('인적공제', st.people + '명'), row('국민연금', won(st.nps)), row('노란우산공제', won(st.yellow)), row('연금저축', won(st.pensionSav)), row('IRP', won(st.irp)), row('더 챙길 증빙', won(st.recover)), row('지금 모아 둔 돈', won(st.balance))));
 }
 function basis(r) {
   const li = t => el('li', { textContent: t }), y = st.year, d = checked.replaceAll('-', '. ') + '.';
@@ -208,6 +215,7 @@ function basis(r) {
     '학원의 교육용역은 부가가치세가 없습니다. 무도학원과 자동차운전학원은 해당하지 않습니다. (부가가치세법 제26조제1항제6호, 시행령 제36조)',
     `경비율은 국세청고시 제2026-14호 「${INCOME_YEAR}년 귀속 경비율 고시」의 값입니다. 업종코드가 940으로 시작하는 인적용역은 4,000만 원까지 기본율, 넘는 매출은 초과율을 씁니다.`,
     '단순경비율은 새로 시작했거나 작년 매출이 업종 기준(6,000만, 3,600만, 2,400만 원)보다 적고, 올해 매출이 복식부기 기준(3억, 1억 5,000만, 7,500만 원)보다 적을 때 씁니다. (소득세법 시행령 제143조, 제208조)',
+    '기준경비율 소득은 매출에서 주요경비와 기준경비율만큼을 뺀 금액입니다. 주요경비는 물건과 재료 매입, 외주가공비, 임차료, 급여와 퇴직급여이고, 통신비·보험료·수수료·광고비·수선비 같은 용역은 들어가지 않습니다. (소득세법 시행령 제143조제3항, 국세청고시 제2024-31호 제2조, 제3조)',
     '기준경비율 소득은 단순경비율 소득의 2.8배(복식부기 의무자는 3.4배)를 넘지 않게 합니다. 복식부기 의무자는 기준경비율의 절반만 인정합니다. (소득세법 시행령 제143조제3항, 시행규칙 제67조)',
     '장부를 쓰지 않으면 계산한 세금의 20%를 가산세로 더합니다. 새로 시작한 해이거나 작년 매출이 4,800만 원보다 적으면 붙지 않습니다. (소득세법 제81조의5, 시행령 제132조)',
     '소득세는 6%에서 45%까지 8단계입니다. 인적공제는 한 사람에 150만 원, 표준세액공제는 7만 원입니다. 지방소득세는 소득세와 가산세의 10%입니다. (소득세법 제50조, 제55조, 제59조의4, 지방세법 제92조, 제99조)',

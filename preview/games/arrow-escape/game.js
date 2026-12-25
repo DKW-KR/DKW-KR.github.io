@@ -46,7 +46,7 @@ const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
 
 function send(b, keyboard) {
   if (mode !== 'play' || performance.now() < lockUntil || !tiles.has(b.r * 100 + b.c)) return; Sfx.init(); unhint(); const hit = blocker(b); if (hit) return bump(b, hit);
-  const [i, j] = D[b.d], had = keyboard || document.activeElement === b.el; tiles.delete(b.r * 100 + b.c); combo++; const gain = 100 + Math.min(200, (combo - 1) * 40); score += gain; Sfx.escape(combo); buzz(combo > 2 ? 12 : 8);
+  const [i, j] = D[b.d], had = keyboard || document.activeElement === b.el; tiles.delete(b.r * 100 + b.c); $('live').textContent = ''; combo++; const gain = 100 + Math.min(200, (combo - 1) * 40); score += gain; Sfx.escape(combo); buzz(combo > 2 ? 12 : 8);
   b.el.classList.add('out'); b.el.tabIndex = -1; b.el.disabled = true; const far = n + 2.5, go = b.el.animate(calm.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: `translate(${j * 14}%, ${i * 14}%) scale(1.07)`, offset: .16 }, { opacity: 1, offset: .7 }, { transform: `translate(${j * far * 100}%, ${i * far * 100}%)`, opacity: 0 }], { duration: calm.matches ? 120 : 420, easing: 'cubic-bezier(.45,.05,.9,.45)', fill: 'forwards' }); go.onfinish = () => b.el.remove();
   const g = el('span', { className: 'gain', textContent: '+' + gain, ariaHidden: 'true' }); g.style.left = (b.c + .5) * 100 / n + '%'; g.style.top = (b.r + .5) * 100 / n + '%'; field.append(g); g.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0, marginTop: calm.matches ? 0 : '-34px' }], 720).onfinish = () => g.remove();
   if (combo > 1) { $('combo').textContent = t().combo(combo); $('combo').getAnimations().forEach(a => a.cancel()); $('combo').animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .7 }, { opacity: 0 }], 900); }
@@ -65,7 +65,7 @@ function hint() {
 function unhint() { clearTimeout(unhint.id); for (const e of field.querySelectorAll('.hint')) e.classList.remove('hint'); }
 let gained = 0;
 function clear() {
-  const stars = Math.max(1, 3 - bumps); score += 300 + stars * 150; gained = stars; S.points[no] = Math.max(S.points[no] ?? 0, score); S.stars[no] = Math.max(S.stars[no] ?? 0, stars); S.best = Math.max(S.best, no + 1); S.stage = no + 1; S.bestScore = Math.max(+S.bestScore || 0, total()); keep(); Sfx.clear(); buzz([10, 40, 10, 40, 18]); sync(); open(no === LAST ? 'end' : 'clear');
+  const stars = Math.max(1, 3 - bumps); score += 300 + stars * 150; gained = stars; S.points[no] = Math.max(S.points[no] ?? 0, score); S.stars[no] = Math.max(S.stars[no] ?? 0, stars); S.best = Math.max(S.best, no + 1); S.stage = no + 1; S.bestScore = Math.max(+S.bestScore || 0, total()); keep(); Sfx.clear(); buzz([10, 40, 10, 40, 18]); sync(); $('live').textContent = no === LAST ? t().end : t().clear(no); open(no === LAST ? 'end' : 'clear');
 }
 
 /* 안내 창 */

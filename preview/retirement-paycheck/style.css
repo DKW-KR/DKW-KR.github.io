@@ -5,6 +5,9 @@
 .bar i { display: block; height: var(--h); width: 100%; flex: none; } .bar i:last-of-type { border-radius: 4px 4px 0 0; }
 .bar[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; background: var(--geum-wash); z-index: 0; } .bar i { position: relative; z-index: 1; } .bar:hover::before { content: ""; position: absolute; inset: 0; background: var(--hanji-deep); z-index: 0; } .bar[aria-pressed="true"]:hover::before { background: var(--geum-wash); }
 .bar b { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--top) + 3px); text-align: center; line-height: 1.2; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+/* 막대 위쪽에서 세금과 건강보험료로 빠지는 몫 */
+.bar .cut { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--net); height: calc(var(--top) - var(--net)); min-height: 3px; border-bottom: 2px solid var(--meok); background: repeating-linear-gradient(135deg, var(--hanji-bright) 0 3px, var(--meok-soft) 3px 5px); }
+#legend .cut::before { background: repeating-linear-gradient(135deg, var(--hanji-bright) 0 3px, var(--meok-soft) 3px 5px); outline: 1px solid var(--meok-soft); }
 .goal { position: absolute; left: 0; right: 0; bottom: var(--b); border-top: 2px dashed var(--meok); z-index: 3; pointer-events: none; } .goal span { position: absolute; right: 0; bottom: 3px; background: var(--hanji-bright); padding: 0 6px; font-size: 1rem; line-height: 1.3; font-weight: 700; }
 .ages { display: flex; gap: 2px; font-size: 1rem; line-height: 1.3; padding-top: 6px; } .ages span { flex: var(--y) 1 0; min-width: 30px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-size: 1rem; } #legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: var(--c); margin-right: 7px; vertical-align: -1px; }

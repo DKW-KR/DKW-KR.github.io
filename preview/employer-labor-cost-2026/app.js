@@ -1,5 +1,5 @@
 import { el, showErrors, copy, store } from '../shared/shell/calculator.js';
-import { KEY, KEY_MORE, PRIVATE, SAMPLE, RANGE, WEEKS, lawYear, defaults, MORE, parse, check, withoutPrivate, privateIn, rules, cost, risk, subsidy, todo, freelance, accidentRate } from './calc.js';
+import { KEY, KEY_MORE, PRIVATE, SAMPLE, RANGE, WEEKS, lawYear, defaults, MORE, parse, check, withoutPrivate, privateIn, rules, cost, showEq, risk, subsidy, todo, freelance, accidentRate } from './calc.js';
 import { build, plain, review, mark } from './contract.js';
 import { checked } from '../shared/rates/labor.js';
 
@@ -56,7 +56,7 @@ const go = (t, id, focus) => el('button', { type: 'button', className: 'btn', te
 
 function render() {
   const month = V.payType === 'monthly', box = (id, on) => { $(id).hidden = !on; };
-  box('box-hourly', !month); box('box-monthly', month); box('box-hol', W.holDays > 0); box('box-inc', month); box('box-prob', V.r_probation === 'yes'); box('box-five', V.r_fivePlus === 'yes'); box('box-end', V.c_empType !== 'regular');
+  box('box-hourly', !month); box('box-monthly', month); box('box-hol', W.holDays > 0); box('box-inc', month); box('box-prob', V.r_probation === 'yes'); box('box-five', V.r_fivePlus === 'yes'); { const few = V.days.reduce((a, d) => a + (d > 0 ? d : 0), 0) < 15; box('box-leave', !few); box('why-noleave', few); } box('box-end', V.c_empType !== 'regular');
   const errors = check(V, W); showErrors(app, errors, why); accept(errors); save(); tools();
   const auto = lawYear('auto', YEAR_NOW), year = lawYear(X.year, YEAR_NOW); $('year-auto').textContent = `${auto}년 제도`; for (const y of [2026, 2027]) $('year-' + y).textContent = `최저임금 ${N(rules(y).min)}원`;
   for (const n of app.querySelectorAll('[data-read]')) { const v = { ...V, ...W }[n.dataset.read]; n.textContent = v >= 1e4 && !errors[n.dataset.read] ? korean(v) + '입니다. ' : ''; }
@@ -80,7 +80,7 @@ const extraText = c => [c.parts.sched && `약속한 시간 가운데 연장 가�
 function drawCost({ c, r, year }) {
   $('why-hourly').textContent = `${year}년 최저임금은 ${N(c.rules.min)}원입니다.`; $('t-min').textContent = `${year}년 최저임금은 주 40시간에 월 ${N(c.rules.minMonth)}원입니다.`;
   $('why-days').textContent = c.weekly ? `쉬는 시간은 빼고 적으세요. 일주일에 ${c.weekly}시간이고, ${c.holidayHours ? `주휴시간 ${hrs(c.holidayHours)}을 더해 ` : ''}한 달에 ${hrs(c.monthlyHours)}치 임금을 줍니다.` : '쉬는 시간은 빼고 적으세요. 쉬는 날은 0으로 두세요.';
-  $('cost-a').replaceChildren(q('직원 한 명에게 한 달에 드는 돈'), fig(won(c.total)), el('p', {}, c.monthlyWage > 0 && c.weekly > 0 && mk(r.min.ok ? 'ok' : 'no', r.min.ok ? `최저임금 충족, 시급으로 ${N(c.hourlyEq)}원` : `최저임금보다 매달 ${won(c.minShort)} 부족`)),
+  $('cost-a').replaceChildren(q('직원 한 명에게 한 달에 드는 돈'), fig(won(c.total)), el('p', {}, c.monthlyWage > 0 && c.weekly > 0 && mk(r.min.ok ? 'ok' : 'no', r.min.ok ? `최저임금 충족, 시급으로 ${N(showEq(c))}원` : `최저임금보다 매달 ${won(c.minShort)} 부족`)),
     p(c.monthlyWage > 0 ? `월급 ${won(c.monthlyWage)}보다 ${c.extraPct.toFixed(1)}% 더 들고, 1년이면 ${won(c.annual)}입니다.` : '시급과 일하는 시간을 적으면 전체 비용이 나옵니다.'), p(`직원은 소득세를 떼기 전에 한 달 ${won(c.net)}을 받습니다. ${year}년 제도로 계산했습니다.`));
   const m = mix(c); $('mix').replaceChildren(el('div', { className: 'strip', ariaHidden: 'true' }, m.map(([, v, col]) => { const i = el('i'); i.style.flexGrow = v; i.style.background = col; return i; })), el('ul', { className: 'key', role: 'list' }, m.map(([t, v, col]) => { const n = el('li', {}, el('span', { textContent: t }), el('b', { textContent: won(v) }), el('span', { textContent: (v / c.total * 100).toFixed(1) + '%' })); n.style.setProperty('--c', col); return n; })));
   $('book').replaceChildren(table(['항목', '한 달', '1년'], [...ledgerRows(c).map(([t, v, s]) => row([t, won(v), won(v * 12)], '', s)), row(['모두 더하면', won(c.total), won(c.annual)], 'sum')]), el('p', { className: 'hint', textContent: `일주일로 나누면 ${won(c.total / WEEKS)}입니다.` }));
@@ -95,11 +95,12 @@ function drawCost({ c, r, year }) {
 function costNotes({ c, r, year }) {
   const out = [], add = (...a) => out.push(note(...a)), next = rules(2027), T = c.target;
   if (!c.weekly) add('no', '일하는 시간이 없습니다', '왼쪽에서 요일마다 일하는 시간을 적으세요.');
-  if (!r.min.ok) add('no', '최저임금보다 적습니다', `시급으로 바꾸면 ${won(c.hourlyEq)}이고 ${year}년 기준은 ${won(c.required)}입니다. 매달 현금으로 주는 식대와 수당까지 더해 비교했습니다. `, S.payType === 'hourly' && !S.meal && !S.allowance ? el('button', { type: 'button', className: 'btn small', textContent: `시급을 ${N(c.required)}원으로 바꾸기`, onclick: () => { V.hourly = c.required; put('hourly', c.required); render(); } }) : '');
+  if (!r.min.ok) add('no', '최저임금보다 적습니다', `시급으로 바꾸면 ${won(showEq(c))}이고 ${year}년 기준은 ${won(c.required)}입니다. 매달 현금으로 주는 식대와 수당까지 더해 비교했습니다. `, S.payType === 'hourly' && !S.meal && !S.allowance ? el('button', { type: 'button', className: 'btn small', textContent: `시급을 ${N(c.required)}원으로 바꾸기`, onclick: () => { V.hourly = c.required; put('hourly', c.required); render(); } }) : '');
   if (r.min.ok && S.payType === 'hourly' && c.weekly && S.hourly < c.required) add('', '식대나 수당을 더해야 최저임금을 넘습니다', `약속한 시급 ${won(S.hourly)}만 보면 ${won(c.required)}보다 적습니다. 식사를 돈이 아니라 음식으로 주면 최저임금에 더할 수 없습니다.`);
   if (year === 2026) add('', `2027년 1월 1일부터 최저임금은 시급 ${N(next.min)}원입니다`, `주 40시간이면 월 ${won(next.minMonth)}입니다. 국민연금 사업주 부담도 ${P(c.rules.np)}에서 ${P(next.np)}로 오릅니다. `, el('button', { type: 'button', className: 'btn small', textContent: '2027년 제도로 계산하기', onclick: () => { W.year = '2027'; put('year', '2027'); render(); } }));
-  else add('', '2027년 값이 정해지지 않은 항목이 있습니다', '장기요양, 고용보험, 산재보험 요율은 2027년 값이 공포되거나 고시된 것을 확인하지 못해 2026년 값을 썼습니다. 국민연금 상한과 하한은 2027년 6월까지의 값입니다.');
-  if (T.under60 && c.weekly) add('', '국민연금과 건강보험을 뺐습니다', '한 달에 약속한 시간이 60시간보다 짧기 때문입니다. 3개월 이상 일하면서 가입에 동의하는 경우처럼 예외가 있으니 공단에 확인하세요.');
+  else add('', '2027년 값이 정해지지 않은 항목이 있습니다', '장기요양, 고용보험, 산재보험 요율과 월 60시간 미만 직원의 국민연금 소득 기준은 2027년 값이 공포되거나 고시된 것을 확인하지 못해 2026년 값을 썼습니다. 국민연금 상한과 하한은 2027년 6월까지의 값입니다.');
+  if (T.under60 && c.weekly) { const pay = won(c.rules.npShortPay), by = T.npByPay && X.age === 'under60' && S.insNp;
+    add('', by ? '국민연금은 넣고 건강보험은 뺐습니다' : '국민연금과 건강보험을 뺐습니다', by ? `한 달에 약속한 시간이 60시간보다 짧으면 건강보험은 가입 대상이 아닙니다. 국민연금은 한 달 넘게 일하고 월 소득이 ${pay} 이상이면 시간이 짧아도 가입해야 합니다.` : `한 달에 약속한 시간이 60시간보다 짧기 때문입니다. 한 달 넘게 일하면서 월 소득이 ${pay} 이상이면 국민연금은 가입해야 합니다. 3개월 이상 일하면서 가입에 동의하는 경우처럼 다른 예외도 있으니 공단에 확인하세요.`); }
   if (S.insEi && !T.ei) add('', '고용보험을 뺐습니다', '3개월 미만으로 짧게 일하기 때문입니다. 하루 단위로 고용하는 일용근로자는 가입해야 합니다.'); if (year === 2027 && S.insEi && T.under60) add('', '2027년부터 고용보험은 시간 대신 보수로 판단합니다', '기준 금액이 공포된 것을 확인하지 못해 2026년 기준으로 계산했습니다.');
   if (X.age !== 'under60' && S.insNp && !T.under60) add('', '60세 이상이라 국민연금을 뺐습니다', '60세가 되면 사업장가입자에서 빠집니다. 직원이 원해서 계속 가입하는 경우는 공단에 확인하세요.');
   if (!T.jobless && T.ei) add('', '65세 뒤에 고용해 실업급여 보험료를 뺐습니다', '고용안정·직업능력개발 보험료는 사업주가 냅니다. 65세 전부터 계속 일한 직원이면 「60세 이상」을 고르세요.');
@@ -114,7 +115,7 @@ function drawRisk({ c, r }) {
   const n = r.list.length; $('t-weekly').textContent = `주 15시간 이상 일하기로 한 직원에게 줍니다. 지금은 주 ${c.weekly}시간입니다.`;
   $('risk-a').replaceChildren(q(n ? '지금 답으로 고칠 것' : '지금 답으로는'), fig(n ? n + '건' : '고칠 것이 없습니다'), n ? p(`벌금과 과태료의 법정 상한을 단순히 더하면 ${won(r.exposure)}입니다. 실제 처분은 사정과 시정 여부에 따라 달라지며 이 금액을 모두 내는 것은 아닙니다.`) : p('계약서와 임금명세서를 보관하고 해마다 최저임금과 보험료율을 확인하세요.'));
   $('s-found').hidden = !n; $('found').replaceChildren(...r.list.map(f => note(f.sev === 'bad' ? 'no' : 'geum', f.title, '', el('p', { textContent: f.fix }), el('p', { textContent: f.more }), el('p', { className: 'law', textContent: f.law }))));
-  $('minw').replaceChildren(table(null, [row(['지금 임금을 시급으로 바꾸면', won(c.hourlyEq)], '', '매달 현금으로 주는 식대와 수당을 더했습니다'), row(['지켜야 할 시급', won(c.required)], '', r.min.probation ? '수습 감액 조건에 맞아 90%로 봅니다' : `${c.year}년 최저임금입니다`), row(['한 달에 모자라는 돈', won(c.minShort)], c.minShort ? 'out' : '')]));
+  $('minw').replaceChildren(table(null, [row(['지금 임금을 시급으로 바꾸면', won(showEq(c))], '', '매달 현금으로 주는 식대와 수당을 더했습니다'), row(['지켜야 할 시급', won(c.required)], '', r.min.probation ? '수습 감액 조건에 맞아 90%로 봅니다' : `${c.year}년 최저임금입니다`), row(['한 달에 모자라는 돈', won(c.minShort)], c.minShort ? 'out' : '')]));
   $('scope-now').textContent = c.five ? '지금은 5명 이상으로 고르셨으므로 두 줄이 모두 해당합니다.' : '지금은 5명 미만으로 고르셨으므로 첫째 줄만 해당합니다.' + (S.s_staff >= 5 ? ` 다만 「지원금」에는 직원 수를 ${N(S.s_staff)}명으로 적으셨으니 확인하세요.` : '');
 }
 
@@ -145,7 +146,7 @@ function drawSheet({ c, r, d, year, todo: list }) {
   $('sheet').replaceChildren(el('h2', { textContent: `${S.c_bizName || '우리 가게'} 인건비와 노동법 점검 요약` }), el('p', { className: 'hint', textContent: `${dot(TODAY)} 작성, ${year}년 최저임금 ${N(c.rules.min)}원과 국민연금 사업주 ${P(c.rules.np)}로 계산` }), el('p', { className: 'lead' }, '직원 한 명의 한 달 총비용은 ', el('b', { textContent: won(c.total) }), '입니다.'),
     el('h3', { textContent: `총비용 (${S.payType === 'monthly' ? '월급제' : '시급제'}, 주 ${c.weekly}시간)` }), table(['항목', '한 달', '1년'], [row(['월급과 주휴수당', won(c.monthlyWage), won(c.monthlyWage * 12)]), c.extra > 0 && row(['연장·야간·휴일수당', won(c.extra), won(c.extra * 12)]), row(['식대와 수당', won(S.meal + S.allowance), won((S.meal + S.allowance) * 12)]), row(['4대보험과 부담금', won(c.insTotal), won(c.insTotal * 12)]), row(['퇴직금 몫', won(c.sev), won(c.sev * 12)]), row(['모두 더하면', won(c.total), won(c.annual)], 'sum')]),
     p(`월급보다 ${c.extraPct.toFixed(1)}% 더 듭니다. 직원은 소득세를 떼기 전에 ${won(c.net)}을 받습니다.`),
-    el('h3', { textContent: '노동법 점검' }), r.list.length ? el('ul', { className: 'notes' }, r.list.map(f => note(f.sev === 'bad' ? 'no' : 'geum', f.title, f.law))) : p('지금 답으로는 고칠 항목이 없습니다.'), p(`시급으로 바꾼 임금은 ${won(c.hourlyEq)}이고 지켜야 할 시급은 ${won(c.required)}입니다.${r.exposure ? ` 벌금과 과태료의 법정 상한을 단순히 더하면 ${won(r.exposure)}입니다.` : ''}`),
+    el('h3', { textContent: '노동법 점검' }), r.list.length ? el('ul', { className: 'notes' }, r.list.map(f => note(f.sev === 'bad' ? 'no' : 'geum', f.title, f.law))) : p('지금 답으로는 고칠 항목이 없습니다.'), p(`시급으로 바꾼 임금은 ${won(showEq(c))}이고 지켜야 할 시급은 ${won(c.required)}입니다.${r.exposure ? ` 벌금과 과태료의 법정 상한을 단순히 더하면 ${won(r.exposure)}입니다.` : ''}`),
     el('h3', { textContent: '두루누리 지원' }), p(d.eligible ? `한 달에 ${won(d.monthly)}, ${d.months}개월 동안 ${won(d.total)}까지 받을 수 있습니다. 공단 확인이 필요합니다.${d.oldYear ? ' 2026년 기준입니다.' : ''}` : '지금 적은 값으로는 지원 대상이 아닙니다.'),
     el('h3', { textContent: '지금 할 일' }), el('ol', { className: 'todo' }, list.map(t => el('li', { textContent: t }))),
     el('p', { className: 'hint', textContent: `근거: 최저임금 고시, 국민연금법 부칙, 국민건강보험법 시행령, 노인장기요양보험법 시행령, 고용산재보험료징수법 시행령, 두루누리 누리집(법령 확인일 ${dot(checked)}). 참고용이며 노무·세무 상담을 대신하지 않습니다.` }));
@@ -156,7 +157,7 @@ function basis({ c, year }) {
     `최저임금은 시급 ${N(R.min)}원, 주 40시간이면 월 ${N(R.minMonth)}원입니다. 매달 현금으로 주는 식대와 수당을 더해 비교하고, 월급제이면서 주 40시간이면 월급을 209시간으로 나눕니다. (최저임금법 제5조, 제6조, ${year}년 최저임금 고시)`,
     '주휴수당은 주 15시간 이상 일할 때 주 40시간이면 8시간, 짧으면 비례해서 넣습니다. 한 달은 4.345주입니다. (근로기준법 제18조, 제55조)',
     `연장·야간근로는 통상임금의 ${P(over.over)}, 휴일근로는 8시간까지 ${P(over.hol)}, 넘는 시간은 ${P(over.holOver)}를 더합니다. 5명 이상 사업장에만 적용합니다. (근로기준법 제56조, 시행령 별표 1)`,
-    `국민연금은 노사가 각각 ${P(R.np)}를 냅니다. 보수가 ${N(R.npLow)}원보다 적거나 ${N(R.npHigh)}원보다 많으면 그 금액으로 계산합니다. 60세부터는 사업장가입자가 아닙니다. (국민연금법 제8조, 부칙)`,
+    `국민연금은 노사가 각각 ${P(R.np)}를 냅니다. 보수가 ${N(R.npLow)}원보다 적거나 ${N(R.npHigh)}원보다 많으면 그 금액으로 계산합니다. 60세부터는 사업장가입자가 아닙니다. 한 달에 약속한 시간이 60시간보다 짧으면 빼지만, 한 달 넘게 일하고 월 소득이 ${N(R.npShortPay)}원 이상이면 넣습니다. (국민연금법 제8조, 부칙, 시행령 제2조제4호)`,
     `건강보험은 각각 ${P(R.hi)}, 장기요양보험은 각각 ${P(R.ltc)}입니다. 한 달에 약속한 시간이 60시간보다 짧으면 뺍니다. (국민건강보험법 시행령 제9조, 제44조, 노인장기요양보험법 시행령 제4조)`,
     `고용보험 실업급여는 각각 ${P(R.ei)}이고, 사업주는 고용안정·직업능력개발 보험료를 더 냅니다. 65세 뒤에 새로 고용하면 실업급여 보험료를 내지 않습니다. (고용산재보험료징수법 제13조, 시행령 제12조)`,
     `산재보험은 업종 요율에 출퇴근재해 0.06%를 더하고, 임금채권부담금은 ${P(R.fund)}입니다. (2026년 산재보험료율 고시, 임금채권보장법 제9조)`,
@@ -164,7 +165,7 @@ function basis({ c, year }) {
     '두루누리는 2026년 누리집 안내를 따랐습니다. 노사가 각각 내는 국민연금 4.75%와 고용보험의 80%를 36개월까지 지원합니다.',
     '프리랜서에게 줄 때는 2026년까지 소득세 3%, 2027년부터 2%를 떼고 지방소득세 10%를 더합니다. 의료보건용역, 보험모집인, 방문판매원, 음료품배달원은 2027년에도 3%입니다. (소득세법 제129조, 부칙 제16조)'].map(li)),
     el('h3', { textContent: '넣지 않은 것' }), el('ul', {}, [
-    year === 2027 ? '2027년 장기요양·고용보험·산재보험 요율, 고용보험의 새 보수 기준, 두루누리 기준은 확정된 것을 확인하지 못해 2026년 값을 썼습니다.' : '2026년 상반기의 국민연금 상한과 하한은 넣지 않았습니다. 7월부터 쓰는 값입니다.', '직원의 소득세와 지방소득세. 부양가족에 따라 달라 실수령액에서 빼지 않았습니다.', '식대와 수당을 통상임금에 넣었을 때 늘어나는 연장·야간·휴일수당, 연차수당, 공휴일에 쉬는 직원에게 주는 임금.', '국민연금을 매길 때 보수의 1,000원 미만을 버리는 계산. 실제 고지액과 몇십 원 차이가 날 수 있습니다.', '18세 미만 직원의 국민연금, 외국인 직원의 보험, 여러 곳에서 일하는 직원의 합산 시간.', '외국인 직업운동가의 원천징수율과 세금이 아주 적을 때의 처리.', '연차휴가 일수와 초과근로 한도의 세부 규정, 업종별 특례.'].map(li)));
+    year === 2027 ? '2027년 장기요양·고용보험·산재보험 요율, 고용보험의 새 보수 기준, 짧게 일하는 직원의 국민연금 소득 기준, 두루누리 기준은 확정된 것을 확인하지 못해 2026년 값을 썼습니다.' : '2026년 상반기의 국민연금 상한과 하한은 넣지 않았습니다. 7월부터 쓰는 값입니다.', '직원의 소득세와 지방소득세. 부양가족에 따라 달라 실수령액에서 빼지 않았습니다.', '식대와 수당을 통상임금에 넣었을 때 늘어나는 연장·야간·휴일수당, 연차수당, 공휴일에 쉬는 직원에게 주는 임금.', '국민연금을 매길 때 보수의 1,000원 미만을 버리는 계산. 실제 고지액과 몇십 원 차이가 날 수 있습니다.', '18세 미만 직원의 국민연금, 외국인 직원의 보험, 여러 곳에서 일하는 직원의 합산 시간.', '외국인 직업운동가의 원천징수율과 세금이 아주 적을 때의 처리.', '연차휴가 일수와 초과근로 한도의 세부 규정, 업종별 특례.'].map(li)));
 }
 
 /* ---------- 탭과 아래쪽 줄 ---------- */

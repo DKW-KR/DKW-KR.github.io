@@ -8,8 +8,12 @@ export const DEFAULTS = { birth: null, now: 40, ret: 60, target: 250, nps: 110, 
 export const PRIVATE_FROM = 55;                       // 연금저축·IRP 를 연금으로 받을 수 있는 나이. 소득세법 시행령 제40조의2
 const man = n => pos(n) * 1e4, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** 「그중」 칸은 위 칸이 0이면 화면에서 숨는다. 숨은 칸에 남은 값은 쓰지 않는다. */
+const live = v => { const i = { ...v }; if (!(i.irp > 0)) i.irpSev = 0; if (!(i.priv > 0)) i.div = 0; return i; };
+
 /** 입력을 확인한다. 고쳐야 할 칸을 { 칸: 이유 } 로 돌려주고, 값을 몰래 바꾸지 않는다. */
-export function check(i, year) {
+export function check(input, year) {
+  const i = live(input);
   const e = {}, num = (k, lo, hi) => { const v = i[k]; if (v === null || v === '' || !Number.isFinite(+v)) e[k] = 'empty'; else if (+v < lo) e[k] = 'low'; else if (+v > hi) e[k] = 'high'; };
   num('birth', year - 90, year - 19); num('ret', 40, 85); num('target', 1, 10000); num('nps', 0, 1000); num('irp', 0, 10000); num('priv', 0, 10000); num('privEnd', PRIVATE_FROM + 1, 100); num('taxable', 0, 100); num('rate', 0, 10);
   if (i.irp > 0) { num('irpSev', 0, 10000); if (!e.irpSev && +i.irpSev > +i.irp) e.irpSev = 'over'; }
@@ -21,7 +25,7 @@ export function check(i, year) {
 }
 
 export function compute(input, year) {
-  const i = { ...DEFAULTS, ...input }; for (const k in i) if (typeof DEFAULTS[k] === 'number' && k !== 'now') i[k] = pos(+i[k]);
+  const i = live({ ...DEFAULTS, ...input }); for (const k in i) if (typeof DEFAULTS[k] === 'number' && k !== 'now') i[k] = pos(+i[k]);
   const age = year - i.birth, ages = pensionAges(i.birth), rI = reader(income, year), rB = reader(biz, year), rN = reader(nhisRates, year);
   const mode = { early: [ages.early, .7], normal: [ages.normal, 1], delay: [ages.late, 1.36] }[i.npsMode];
   const start = Math.max(i.ret, age), npsFrom = mode[0], nps = i.nps * mode[1], end = Math.max(i.end, start + 1);

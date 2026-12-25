@@ -53,7 +53,8 @@ const hitBox = (r, u) => r[0] < u[2] + 5 && r[2] > u[0] - 5 && r[1] < u[3] + 5 &
 function placeTags({ tags: list, signs }, now = performance.now()) {
   const W = view.clientWidth, mm = $('mini'), shown = new Set(), used = [[mm.offsetLeft, 0, W, mm.offsetTop + mm.offsetHeight], ...signs]; if (!bubble.hidden) used.push([bubble.offsetLeft - (touch && W < 760 ? 0 : bubble.offsetWidth / 2), 0, bubble.offsetLeft + bubble.offsetWidth, bubble.offsetTop + bubble.offsetHeight]);
   for (const t of list) {
-    const g = tags[t.id]; if (!g.w) { g.b.textContent = SITES[t.id].sign; g.b.hidden = false; g.w = g.b.offsetWidth; g.h = g.b.offsetHeight; }
+    const g = tags[t.id]; if (g.back !== t.back) { g.back = t.back; g.b.classList.toggle('back', t.back); g.w = 0; }   // 앞 건물에 가린 건물은 이름표를 다르게 그려 앞 건물의 이름으로 읽히지 않게 한다
+    if (!g.w) { g.b.textContent = SITES[t.id].sign; g.b.hidden = false; g.w = g.b.offsetWidth; g.h = g.b.offsetHeight; }
     const lo = g.w / 2 + 6, hi = W - lo, cx = Math.min(hi, Math.max(lo, t.x)); let best = null;
     if (t.over) t.y += g.h / 2 + 4;   // 간판이 보이면 간판 자리에 겹쳐 놓는다
     // 바로 위가 막혀 있으면 조금씩 올리고, 그래도 안 되면 옆으로 비켜 놓는다
@@ -84,10 +85,22 @@ function drawMini(me, look) {
   mini.setTransform(1, 0, 0, 1, S / 2, S / 2); mini.rotate(look.yaw - me.ry + Math.PI); mini.fillStyle = '#E9B23C'; mini.strokeStyle = '#221A12'; mini.lineWidth = 5; mini.beginPath(); mini.moveTo(0, -22); mini.lineTo(15, 16); mini.lineTo(0, 8); mini.lineTo(-15, 16); mini.closePath(); mini.fill(); mini.stroke();
 }
 function openMap() {
-  const c = $('map-c'), g = c.getContext('2d'), k = town.mask.k, x0 = town.mask.X(-58), z0 = town.mask.Z(-66), s = c.width / (128 * k); g.setTransform(1, 0, 0, 1, 0, 0); g.setTransform(s, 0, 0, s, -x0 * s, -z0 * s); g.drawImage(mapPic, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
-  const P = (x, z) => [(town.mask.X(x) - x0) * s, (town.mask.Z(z) - z0) * s]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 27px Pretendard';
-  for (const [id, q] of Object.entries(SITES)) { const [x, y0] = P(q.x, q.z), t = places[id].short, w = g.measureText(t).width + 22, y = y0 + (id === 'tax' ? -50 : 58), X = Math.min(c.width - w / 2 - 6, Math.max(w / 2 + 6, x)); g.fillStyle = '#FBF8F0'; g.strokeStyle = '#221A12'; g.lineWidth = 2.5; g.fillRect(X - w / 2, y - 20, w, 40); g.strokeRect(X - w / 2, y - 20, w, 40); g.fillStyle = '#221A12'; g.fillText(t, X, y + 2); }
-  const [x, y] = P(town.me.x, town.me.z); g.fillStyle = '#E9B23C'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#221A12'; g.lineWidth = 2.5; const ty = y > c.height - 80 ? y - 44 : y + 44; g.fillStyle = '#F6D488'; g.fillRect(x - 64, ty - 20, 128, 40); g.strokeRect(x - 64, ty - 20, 128, 40); g.fillStyle = '#221A12'; g.fillText('지금 여기', x, ty + 2); mapBox.showModal();
+  mapBox.showModal(); const c = $('map-c'), g = c.getContext('2d'), k = town.mask.k, x0 = town.mask.X(-58), z0 = town.mask.Z(-66), s = c.width / (128 * k); g.setTransform(s, 0, 0, s, -x0 * s, -z0 * s); g.drawImage(mapPic, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
+  const P = (x, z) => [(town.mask.X(x) - x0) * s, (town.mask.Z(z) - z0) * s], font = Math.max(27, Math.round(16 * c.width / (c.clientWidth || c.width))), h = font * 1.45;   // 좁은 화면에서도 글자가 16px 로 보이게 한다
+  const spots = Object.entries(SITES).map(([id, q]) => { const [x, y] = P(q.x, q.z), r = Math.max(q.w, q.d) * k * s * .42; return { text: places[id].short, x, y, r, up: id === 'tax' }; }), [mx, my] = P(town.me.x, town.me.z); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${font}px Pretendard`;
+  g.strokeStyle = '#221A12'; g.fillStyle = '#E9B23C'; g.lineWidth = 5; g.beginPath(); g.arc(mx, my, 17, 0, 7); g.fill(); g.stroke();
+  // 이름표는 건물 바로 아래나 위에 두고, 다른 이름표나 건물과 겹치면 가장 가까운 빈자리로 옮겨 선으로 잇는다
+  const used = [...spots.map(q => [q.x - q.r, q.y - q.r, q.x + q.r, q.y + q.r]), [mx - 18, my - 18, mx + 18, my + 18]], free = r => r[0] > 4 && r[1] > 4 && r[2] < c.width - 4 && r[3] < c.height - 4 && !used.some(u => r[0] < u[2] + 3 && r[2] > u[0] - 3 && r[1] < u[3] + 3 && r[3] > u[1] - 3), out = [];
+  for (const q of [...spots, { text: '지금 여기', x: mx, y: my, r: 18, me: true }]) {
+    const w = g.measureText(q.text).width + font * .8; let best = null;
+    for (let d = 0; d < 260; d += 6) for (const [a, b] of q.up ? [[0, -1], [0, 1], [1, 0], [-1, 0], [.7, -1], [-.7, -1], [.7, 1], [-.7, 1]] : [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, 1], [-.7, 1], [.7, -1], [-.7, -1]]) {
+      const x = Math.min(c.width - w / 2 - 6, Math.max(w / 2 + 6, q.x + a * (q.r + w / 2 + 6 + d))), y = q.y + b * (q.r + h / 2 + 6 + d), box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (!free(box)) continue;
+      const gap = Math.hypot(Math.max(box[0] - q.x, 0, q.x - box[2]), Math.max(box[1] - q.y, 0, q.y - box[3])) - q.r + (b ? 0 : 8); if (!best || gap < best.gap - 1) best = { ...q, X: x, Y: y, w, box, gap }; }
+    if (!best) continue; used.push(best.box); out.push(best);
+  }
+  for (const q of out) if (q.gap > 20) { g.strokeStyle = '#221A12'; g.lineWidth = 4; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.X, q.Y); g.stroke(); }
+  for (const q of out) { g.fillStyle = q.me ? '#F6D488' : '#FBF8F0'; g.strokeStyle = '#221A12'; g.lineWidth = 2.5; g.fillRect(q.X - q.w / 2, q.Y - h / 2, q.w, h); g.strokeRect(q.X - q.w / 2, q.Y - h / 2, q.w, h); g.fillStyle = '#221A12'; g.fillText(q.text, q.X, q.Y + 2); }
+  c.labels = { font: font * c.clientWidth / c.width, names: out.map(q => q.text), boxes: out.map(q => q.box) };
 }
 $('mini').onclick = openMap; $('map-x').onclick = () => mapBox.close(); mapBox.addEventListener('click', e => { if (e.target === mapBox) mapBox.close(); });
 $('map-list').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { mapBox.close(); view.focus({ preventScroll: true }); visit(b.dataset.go); } };
@@ -113,7 +126,8 @@ const items = [...document.querySelectorAll('.item')], q = $('q'); $('find').hid
 $('find').onsubmit = e => e.preventDefault();
 q.oninput = () => {
   const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  items.forEach(i => { i.hidden = !words.every(w => i.dataset.text.toLowerCase().includes(w)); });
+  const tight = words.join('');   // 띄어쓰기가 달라도 찾는다: 건강 보험료, 주휴 수당
+  items.forEach(i => { const s = i.dataset.text.toLowerCase(); i.hidden = !words.every(w => s.includes(w)) && !s.replace(/\s+/g, '').includes(tight); });
   for (const g of document.querySelectorAll('.group')) { const ul = g.nextElementSibling, none = ![...ul.children].some(i => !i.hidden); g.hidden = ul.hidden = none; }
   const n = items.filter(i => !i.hidden).length;
   $('found').textContent = !words.length ? '' : n ? `${n}개를 찾았습니다.` : '맞는 프로그램이 없습니다. 다른 낱말로 찾거나 의견 남기기로 알려 주세요.';

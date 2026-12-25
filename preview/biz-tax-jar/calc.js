@@ -11,7 +11,7 @@ const PENSION_RATE_INCOME = 45000000;                               // 연금계
 const AGRI_RATE_BASE = 200000000, AGRI_LIMIT_BASE = 100000000;      // 의제매입세액 공제율과 한도의 과세표준 경계. 부가가치세법 제42조제1항, 시행령 제84조제2항
 const R = n => { const v = Math.round(n + 1e-6); return Object.is(v, -0) ? 0 : v; }, up0 = n => Math.max(0, n), sum = a => a.reduce((x, y) => x + y, 0);
 
-export const blank = () => ({ year: 2026, type: 'free', ind: '940909', months: Array.from({ length: 12 }, () => ({ s: 0, p: 0 })), prior: 0, newBiz: false, openMonth: 1, mode: 'simple', extra: 0, people: 1, nps: 0, yellow: 0, pension: 0, pensionSav: 0, recover: 0, cardRatio: 0, agri1: 0, agri2: 0, balance: 0 });
+export const blank = () => ({ year: 2026, type: 'free', ind: '940909', months: Array.from({ length: 12 }, () => ({ s: 0, p: 0 })), prior: 0, newBiz: false, openMonth: 1, mode: 'simple', extra: 0, other: 0, svc: 0, people: 1, nps: 0, yellow: 0, pension: 0, pensionSav: 0, recover: 0, cardRatio: 0, agri1: 0, agri2: 0, balance: 0 });
 export const SAMPLES = [
   { id: 's1', label: '월 500만 원 프리랜서', type: 'free', ind: '940909', sales: 5000000, buys: 0, prior: 30000000, mode: 'simple', cardRatio: 0 },
   { id: 's2', label: '월 800만 원 온라인 가게 (간이과세)', type: 'simple', ind: '525101', sales: 8000000, buys: 4000000, prior: 40000000, mode: 'simple', cardRatio: 80 },
@@ -23,7 +23,7 @@ export const firstMonth = months => { const k = months.findIndex(m => m.s > 0); 
 export const openMonths = st => st.newBiz ? 13 - (st.openMonth ?? firstMonth(st.months)) : 12;
 
 /* ---------- 저장: 예전 화면의 bzj1:* 키와 형식을 그대로 쓴다 ---------- */
-export const PREFIX = 'bzj1:', NEW_KEYS = ['year', 'openMonth', 'pensionSav', 'agri1', 'agri2'];
+export const PREFIX = 'bzj1:', NEW_KEYS = ['year', 'openMonth', 'pensionSav', 'agri1', 'agri2', 'other', 'svc'];
 const NUMS = ['prior', 'extra', 'people', 'nps', 'yellow', 'pension', 'recover', 'cardRatio', 'balance'];
 /** 저장된 값을 읽는다. get 은 앞말(bzj1:)을 뺀 이름을 받는다. 저장한 적이 없으면 null */
 export function fromStored(get, year = 2026) {
@@ -38,7 +38,7 @@ export function fromStored(get, year = 2026) {
   st.people = Math.min(PEOPLE_MAX, Math.max(1, Math.round(st.people))); st.cardRatio = Math.min(100, st.cardRatio); st.newBiz = get('newBiz') === '1';
   // 새로 생긴 칸. 예전에 저장한 값에는 없으므로 예전과 같은 결과가 나오도록 채운다
   if (['2026', '2027'].includes(get('year'))) st.year = +get('year');
-  st.agri1 = num('agri1') ?? 0; st.agri2 = num('agri2') ?? 0;
+  st.agri1 = num('agri1') ?? 0; st.agri2 = num('agri2') ?? 0; st.other = num('other') ?? 0; st.svc = num('svc') ?? 0;
   const m = num('openMonth'); st.openMonth = Number.isInteger(m) && m >= 1 && m <= 12 ? m : firstMonth(st.months);
   st.pensionSav = Math.min(st.pension, num('pensionSav') ?? reader(income, st.year)('pension_account_credit_limit_savings'));
   return st;
@@ -53,8 +53,9 @@ export function toStored(st) {
 export function check(st) {
   const e = {}, num = (k, v, lo = 0, hi = MAX) => { if (typeof v !== 'number' || !Number.isFinite(v)) e[k] = 'bad'; else if (v < lo) e[k] = 'low'; else if (v > hi) e[k] = 'high'; };
   st.months.forEach((m, i) => { num('s' + (i + 1), m.s); num('p' + (i + 1), m.p); });
-  for (const k of ['prior', 'extra', 'nps', 'yellow', 'pension', 'pensionSav', 'recover', 'agri1', 'agri2', 'balance']) if (st[k] !== undefined) num(k, st[k]);
+  for (const k of ['prior', 'extra', 'other', 'svc', 'nps', 'yellow', 'pension', 'pensionSav', 'recover', 'agri1', 'agri2', 'balance']) if (st[k] !== undefined) num(k, st[k]);
   num('people', st.people, 1, PEOPLE_MAX); num('cardRatio', st.cardRatio, 0, 100);
+  const buys = sum(st.months.map(m => m.p)); if (!e.svc && buys > 0 && st.svc > buys) e.svc = 'over';
   if (!e.people && !Number.isInteger(st.people)) e.people = 'bad';
   if (st.newBiz) { const k = st.months.findIndex(m => m.s > 0); if (k >= 0 && k + 1 < 13 - openMonths(st)) e.openMonth = 'early'; }
   return e;
@@ -108,12 +109,14 @@ function core(st) {
   const simpleLimit = rb('simple_rate_prior_revenue_limit')[group.key], bookLimit = rb('double_entry_prior_revenue_limit')[group.key], bookish = !st.newBiz && st.prior >= bookLimit, simpleOk = (st.newBiz || st.prior < simpleLimit) && sales < bookLimit;
   // 면세 농산물은 부가세 매입 칸과 따로 적는다. 공제받은 의제매입세액은 원재료 매입가액에서 뺀다(소득세법 시행령 제89조제4항)
   const agriCost = general && ind.food ? (st.agri1 ?? 0) + (st.agri2 ?? 0) - vat.deemed : 0;
-  const recover = st.type === 'simple' ? R(st.recover * (1 + rb('vat_rate'))) : st.recover, cost = Math.min(sales, buys + st.extra + recover + agriCost);
+  const recover = st.type === 'simple' ? R(st.recover * (1 + rb('vat_rate'))) : st.recover, other = st.other ?? 0, svc = Math.min(st.svc ?? 0, buys);
+  // 장부는 쓴 경비를 모두 인정하고, 기준경비율은 주요경비(재화 매입, 임차료, 인건비)만 뺀다. 통신비·보험료·수수료 같은 용역은 기준경비율에 이미 들어 있다. 소득세법 시행령 제143조제3항, 국세청고시 제2024-31호 제2조
+  const major = Math.min(sales, buys - svc + st.extra + recover + agriCost), cost = Math.min(sales, buys + st.extra + other + recover + agriCost);
   const human = ind.group === 'human', expSimple = Math.min(sales, human ? R(Math.min(sales, SIMPLE_RATE_STEP) * ind.simple[0] / 100 + up0(sales - SIMPLE_RATE_STEP) * ind.simple[1] / 100) : R(sales * ind.simple[0] / 100)), incSimple = sales - expSimple;
-  const stdRate = ind.base / 100 * (bookish ? rb('standard_rate_double_entry_factor') : 1), stdExp = R(sales * stdRate), strong = up0(sales - cost - stdExp), capMul = rb('standard_rate_cap_multiplier')[bookish ? '복식부기의무자' : '간편장부대상자'], capAmt = R(incSimple * capMul), incStandard = Math.min(strong, capAmt), incBook = sales - cost;
+  const stdRate = ind.base / 100 * (bookish ? rb('standard_rate_double_entry_factor') : 1), stdExp = R(sales * stdRate), strong = up0(sales - major - stdExp), capMul = rb('standard_rate_cap_multiplier')[bookish ? '복식부기의무자' : '간편장부대상자'], capAmt = R(incSimple * capMul), incStandard = Math.min(strong, capAmt), incBook = sales - cost;
   const penaltyOn = bookish || (!st.newBiz && st.prior >= rb('no_bookkeeping_penalty_exempt_prior_revenue')), minPen = bookish ? sales * ri('nonfiling_penalty_double_entry')['수입금액_비율'] : 0;
   const tax = (inc, pen) => incomeTax(inc, st, pen, minPen, year, ri, rb), modes = { simple: tax(incSimple, penaltyOn), standard: tax(incStandard, penaltyOn), book: tax(incBook, false) }, main = modes[st.mode];
-  return { st, year, ind, group, half, sales, buys, vatFree, vat, cash: general ? R(sales * (1 + rb('vat_rate'))) : sales, simpleLimit, bookLimit, bookish, simpleOk, agriCost, cost, recover, expSimple, incSimple, stdRate, stdExp, strong, capMul, capAmt, capped: strong >= capAmt, incStandard, incBook, modes, main, expense: sales - main.income, penaltyOn: penaltyOn && st.mode !== 'book', provisional: [...prov], rb, ri };
+  return { st, year, ind, group, half, sales, buys, vatFree, vat, cash: general ? R(sales * (1 + rb('vat_rate'))) : sales, simpleLimit, bookLimit, bookish, simpleOk, agriCost, cost, major, svc, recover, expSimple, incSimple, stdRate, stdExp, strong, capMul, capAmt, capped: strong >= capAmt, incStandard, incBook, modes, main, expense: sales - main.income, penaltyOn: penaltyOn && st.mode !== 'book', provisional: [...prov], rb, ri };
 }
 
 /* ---------- 납부 일정과 적립 ---------- */
@@ -135,7 +138,8 @@ export function compute(st, today = '2026-12-24') {
     add('h2', rb('vat_filing_due_2nd_half'), '부가가치세 (7~12월분)', vat.jan, vat.notice ? '10월에 낸 돈을 뺀 금액입니다' : '');
   } else if (vat.kind === 'simple') add('year', rb('vat_filing_due_2nd_half'), '부가가치세 (한 해분)', vat.due, vat.exempt ? '낼 돈은 없지만 신고는 해야 합니다' : '');
   add('income', weekday(year + 1, 5, 31), '종합소득세와 지방소득세', settle, free ? '미리 뗀 세금을 뺀 금액입니다' : '');
-  for (const p of pays) if (p.amount > 0) { p.cover = Math.min(1, st.balance / p.amount); p.lack = up0(p.amount - st.balance); }
+  // 모아 둔 돈은 앞으로 낼 날짜 순서대로 쓴다. 한 번 쓴 돈을 다음 세금에 다시 세지 않고, 받을 날이 정해지지 않은 환급은 더하지 않는다
+  let purse = st.balance; for (const p of pays) if (p.amount > 0 && p.left >= 0) { const use = Math.min(purse, p.amount); p.cover = use / p.amount; p.lack = p.amount - use; purse -= use; }
 
   // 달마다 모을 돈. 매출이 들어온 비율대로 나누고, 반올림 오차는 매출이 있는 마지막 달에 넣는다
   const got = st.months.map(m => vat.kind === 'general' ? R(m.s * (1 + rb('vat_rate'))) : m.s), last = got.findLastIndex(x => x > 0), put = got.map((x, i) => cash > 0 && i !== last ? R(reserve * x / cash) : 0);

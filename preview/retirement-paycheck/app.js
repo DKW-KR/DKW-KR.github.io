@@ -27,23 +27,24 @@ function message(k, why, n) {
 }
 function answer(r, v) {
   const s = r.low, same = r.stages.length === 1, short = s.gap < -.05;
-  $('answer').replaceChildren(
+  const best = r.stages.reduce((a, x) => x.net > a.net ? x : a);
+  $('answer').replaceChildren(...[
     el('p', { className: 'q', textContent: same ? '은퇴한 뒤 매달 쓸 수 있는 돈' : `가장 빠듯한 때는 ${span(s)}입니다. 이때 한 달에 쓸 수 있는 돈은` }),
     el('span', { className: 'fig', textContent: man(s.net) }),
     el('p', {}, el('span', { className: 'mark ' + (short ? 'no' : 'ok'), textContent: short ? `생활비보다 매달 ${man(-s.gap)} 부족` : `생활비보다 매달 ${man(Math.max(0, s.gap))} 여유` }), ` 노후 준비 ${r.grade}등급 (생활비의 ${Math.floor(r.ratio * 100 + 1e-9)}%)`),
-    !same && r.main !== s && el('p', { textContent: `국민연금을 받는 ${r.main.from}세부터는 한 달에 ${man(r.main.net)}입니다.` }));
+    r.npsMonthly > 0 ? r.main !== s && el('p', { textContent: `국민연금을 받는 ${r.main.from}세부터는 한 달에 ${man(r.main.net)}입니다.` }) : best !== s && el('p', { textContent: `가장 넉넉한 때는 ${span(best)}이고 한 달에 ${man(best.net)}입니다.` })].filter(Boolean));
   $('peek-t').replaceChildren(same ? '한 달에 쓸 수 있는 돈' : `${span(s)}, 가장 빠듯한 때`, el('b', { textContent: '월 ' + man(s.net) }));
 }
 function chart(r, v) {
-  const top = Math.max(v.target, ...r.stages.map(s => s.gross)) * 1.16, pct = x => x / top * 100 + '%';
+  const top = Math.max(v.target, ...r.stages.map(s => s.gross)) * 1.16, keep = s => Math.min(s.gross, Math.max(0, s.net)), pct = x => x / top * 100 + '%';
   const plot = el('div', { className: 'plot', role: 'group' }); plot.setAttribute('aria-label', '나이 구간');
   for (const s of r.stages) {
-    const b = el('button', { type: 'button', className: 'bar', ariaPressed: String(s.from === picked), ariaLabel: `${span(s)}, 들어오는 돈 ${man(s.gross)}, 쓸 수 있는 돈 ${man(s.net)}` }, KIND.filter(([k]) => s[k] > 0).map(([k, , c]) => { const i = el('i'); i.style.setProperty('--h', pct(s[k])); i.style.background = `var(${c})`; return i; }), el('b', { textContent: manShort(s.gross) }));
-    b.style.setProperty('--y', s.to - s.from); b.style.setProperty('--top', pct(s.gross)); b.onclick = () => { picked = s.from; for (const x of plot.querySelectorAll('.bar')) x.ariaPressed = String(x === b); ledger(last, last.input); }; plot.append(b);
+    const b = el('button', { type: 'button', className: 'bar', ariaPressed: String(s.from === picked), ariaLabel: `${span(s)}, 들어오는 돈 ${man(s.gross)}, 쓸 수 있는 돈 ${man(s.net)}` }, KIND.filter(([k]) => s[k] > 0).map(([k, , c]) => { const i = el('i'); i.style.setProperty('--h', pct(s[k])); i.style.background = `var(${c})`; return i; }), s.gross - keep(s) > .05 && el('span', { className: 'cut' }), el('b', { textContent: manShort(s.net) }));
+    b.style.setProperty('--y', s.to - s.from); b.style.setProperty('--top', pct(s.gross)); b.style.setProperty('--net', pct(keep(s))); b.onclick = () => { picked = s.from; for (const x of plot.querySelectorAll('.bar')) x.ariaPressed = String(x === b); ledger(last, last.input); }; plot.append(b);
   }
   const g = el('div', { className: 'goal' }, el('span', { textContent: `생활비 ${manShort(v.target)}만 원` })); g.style.setProperty('--b', pct(v.target)); plot.append(g);
   $('chart').replaceChildren(plot, el('div', { className: 'ages', ariaHidden: 'true' }, r.stages.map(s => { const n = el('span', { textContent: s.from + '세' }); n.style.setProperty('--y', s.to - s.from); return n; })));
-  $('legend').replaceChildren(...KIND.filter(([k]) => r.stages.some(s => s[k] > 0)).map(([, t, c]) => { const n = el('span', { textContent: t }); n.style.setProperty('--c', `var(${c})`); return n; }));
+  $('legend').replaceChildren(...KIND.filter(([k]) => r.stages.some(s => s[k] > 0)).map(([, t, c]) => { const n = el('span', { textContent: t }); n.style.setProperty('--c', `var(${c})`); return n; }), ...(r.stages.some(s => s.gross - keep(s) > .05) ? [el('span', { className: 'cut', textContent: '세금과 건강보험료' })] : []));
 }
 const minus = n => Math.round(n * 10) ? '−' + man(n) : man(0), out = n => Math.round(n * 10) ? 'out' : '';
 const row = (t, x, cls = '', sub) => el('tr', { className: cls }, el('th', { scope: 'row' }, t, sub && el('small', { textContent: sub })), el('td', { textContent: x }));
@@ -70,6 +71,7 @@ function notes(r, v) {
 }
 function compare(r, v) {
   const c = compareStart(v, YEAR), name = { early: '일찍', normal: '제때', delay: '늦게' }, line = (t, f) => el('tr', {}, el('th', { scope: 'row', textContent: t }), c.map(x => el('td', { className: x.npsMode === v.npsMode ? 'cur' : '', textContent: f(x) })));
+  if (!(v.nps > 0)) return $('cmp').replaceChildren(el('p', { textContent: '국민연금을 0원으로 적어 비교할 금액이 없습니다.' }));
   $('cmp').replaceChildren(el('table', { className: 'ledger wide' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: '단위: 만 원' }), c.map(x => el('th', { scope: 'col', className: x.npsMode === v.npsMode ? 'cur' : '' }, name[x.npsMode], el('small', { textContent: x.from + '세' }))))), el('tbody', {}, line('국민연금 (세전)', x => manShort(x.monthly)), line('가장 빠듯한 때', x => manShort(x.low)), line('국민연금을 받은 뒤', x => manShort(x.main)), line('더 필요한 돈', x => x.capital ? manShort(x.capital) : '없음'))));
 }
 function basis(r) {

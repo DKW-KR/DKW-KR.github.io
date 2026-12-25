@@ -74,15 +74,16 @@ const text = n => +(n * 100).toFixed(4) + '%';
 export function rules(year) {
   const provisional = new Set(), r = reader(labor, year, provisional), half = year === 2027 ? '2027H1' : '2026H2', hours = r('minimum_wage.monthly_hours_40h');
   return { year, read: r, min: r('minimum_wage.hourly'), minMonth: r('minimum_wage.monthly_209h'), probationMin: r('minimum_wage.probation_min_hourly'), hours40: hours,
-    np: r('national_pension.employer_rate'), npLow: r('national_pension.income_floor_' + half), npHigh: r('national_pension.income_cap_' + half), hi: r('health_insurance.total_rate') / 2, ltc: r('long_term_care.rate_of_pay') / 2,
+    np: r('national_pension.employer_rate'), npShortPay: r('national_pension.short_time_income_threshold'), npLow: r('national_pension.income_floor_' + half), npHigh: r('national_pension.income_cap_' + half), hi: r('health_insurance.total_rate') / 2, ltc: r('long_term_care.rate_of_pay') / 2,
     ei: r('employment_insurance.unemployment_total') / 2, stab: r('employment_insurance.job_stability.under_150'), fund: r('wage_claim_fund.employer_rate'), mealFree: reader(income, year)('meal_nontax_monthly'),
     premium: { over: r('labor_standards.overtime_premium'), night: r('labor_standards.night_premium'), hol: r('labor_standards.holiday_premium_within_8h'), holOver: r('labor_standards.holiday_premium_over_8h') }, provisional: [...provisional] };
 }
 export const probationOk = s => s.r_probation === 'yes' && s.r_probation1yr === 'yes' && s.r_probationSimple === 'no' && s.r_probation3m === 'yes';
-/** 가입 대상인 보험만 남긴다. 월 60시간 미만: 국민연금법 시행령 제2조, 국민건강보험법 시행령 제9조. 나이: 국민연금법 제8조, 고용산재보험료징수법 제13조제3항 */
-function target(s, x, weekly, R) {
+/** 가입 대상인 보험만 남긴다. 월 60시간 미만: 국민건강보험법 시행령 제9조, 국민연금법 시행령 제2조제4호(한 달 넘게 일하고 소득이 고시 금액 이상이면 국민연금은 가입, 라목). 나이: 국민연금법 제8조, 고용산재보험료징수법 제13조제3항 */
+function target(s, x, weekly, R, income) {
   const under60 = weekly * WEEKS < R.read('national_pension.excluded_monthly_hours_under'), short = under60 || weekly < R.read('employment_insurance.excluded_weekly_hours_under');
-  return { np: s.insNp && !under60 && x.age === 'under60', hi: s.insHi && !under60, ltc: s.insLtc && !under60, ei: s.insEi && !(short && s.tenureMonths < 3), jobless: x.age !== '65new', under60 };
+  const npByPay = under60 && s.tenureMonths >= 1 && income >= R.npShortPay;
+  return { np: s.insNp && (!under60 || npByPay) && x.age === 'under60', npByPay, hi: s.insHi && !under60, ltc: s.insLtc && !under60, ei: s.insEi && !(short && s.tenureMonths < 3), jobless: x.age !== '65new', under60 };
 }
 function premiums(base, t, s, R) {
   if (!(base > 0)) return [];
@@ -96,6 +97,8 @@ function premiums(base, t, s, R) {
   return rows;
 }
 
+/** 한 달에 최저임금보다 모자라는 돈. 시급을 반올림하지 않고 한 달 금액으로 비교한다. 1원이 안 되는 차이는 줄 수 없는 금액이라 0으로 본다 */
+export const shortOf = (eq, hours, min) => { const n = (min - eq) * hours; return n > 1 - 1e-6 ? n : 0; };
 export function cost(s, x, year) {
   const R = rules(year), five = s.r_fivePlus === 'yes', weekly = s.days.reduce((a, b) => a + pos(b), 0);
   const holidayHours = weekly >= R.read('labor_standards.weekly_holiday_min_hours') ? Math.min(weekly, WEEK_MAX) / WEEK_MAX * DAY_MAX : 0, monthlyHours = (weekly + holidayHours) * WEEKS;
@@ -108,26 +111,28 @@ export function cost(s, x, year) {
   const units = { sched: overWeek * WEEKS * P.over * g, ot: x.ot * (1 + P.over * g), night: x.night * P.night * g, hol: x.holDays * (h + (inEight * P.hol + past * P.holOver) * g) }, unitSum = units.sched + units.ot + units.night + units.hol;
   const inside = !hourly && x.inc === 'in', w = hourly ? s.hourly : payHours > 0 ? s.monthly / (payHours + (inside ? unitSum : 0)) : 0;
   const parts = Object.fromEntries(Object.entries(units).map(([k, u]) => [k, u * w])), extraAll = unitSum * w, extra = inside ? 0 : extraAll;
-  const taxable = monthlyWage + extra + s.allowance + Math.max(0, s.meal - R.mealFree), t = target(s, x, weekly, R), ins = premiums(taxable, t, s, R);
+  const taxable = monthlyWage + extra + s.allowance + Math.max(0, s.meal - R.mealFree), t = target(s, x, weekly, R, taxable), ins = premiums(taxable, t, s, R);
   const insTotal = ins.reduce((a, i) => a + i.v, 0), deduct = ins.reduce((a, i) => a + i.w, 0), paid = monthlyWage + extra + s.meal + s.allowance;
   const sev = s.insSev && weekly >= R.read('severance.min_weekly_hours') && s.tenureMonths >= R.read('severance.min_service_months') ? f10(paid / 12) : 0;
   const total = paid + insTotal + sev;
   // 최저임금: 매월 현금으로 주는 식대와 수당은 더하고(최저임금법 제6조제4항) 연장·야간·휴일수당은 뺀다
   const required = probationOk(s) ? R.probationMin : R.min, minHours = payHours + (inside ? unitSum : 0), eq = payHours > 0 ? (monthlyWage + s.meal + s.allowance) / minHours : 0;
-  const minShort = payHours > 0 && eq + .5 < required ? (required - eq) * minHours : 0;
+  const minShort = payHours > 0 ? shortOf(eq, minHours, required) : 0;
   const ftIns = [Math.min(R.npHigh, Math.max(R.npLow, R.minMonth)) * R.np, R.minMonth * R.hi, R.minMonth * R.ltc, R.minMonth * (R.ei + s.eiStab / 100), R.minMonth * (s.wcRate / 100), R.minMonth * R.fund].reduce((a, v) => a + f10(v), 0), ftSev = f10(R.minMonth / 12);
-  return { year, rules: R, five, weekly, holidayHours, monthlyHours, payHours, hourlyEq: eq, required, minShort, target: t, monthlyWage, basePay, holidayPay, overWeek, parts, extra, extraAll, inside, wage: w, taxable, ins, insTotal, sev, paid, total, annual: total * 12, extraPct: monthlyWage > 0 ? (total - monthlyWage) / monthlyWage * 100 : 0, deduct, net: Math.max(0, paid - deduct),
+  return { year, rules: R, five, leave: five && weekly >= R.read('labor_standards.weekly_holiday_min_hours'), weekly, holidayHours, monthlyHours, payHours, minHours, hourlyEq: eq, required, minShort, target: t, monthlyWage, basePay, holidayPay, overWeek, parts, extra, extraAll, inside, wage: w, taxable, ins, insTotal, sev, paid, total, annual: total * 12, extraPct: monthlyWage > 0 ? (total - monthlyWage) / monthlyWage * 100 : 0, deduct, net: Math.max(0, paid - deduct),
     longWeek: five && weekly + (x.ot + x.holDays * h) / WEEKS > WEEK_LIMIT, weekAll: weekly + (x.ot + x.holDays * h) / WEEKS, ftWage: R.minMonth, ftIns, ftSev, ftTotal: R.minMonth + ftIns + ftSev };
 }
 
 /* ---------- 위반 점검 ---------- */
+/** 화면에 적는 시급. 모자랄 때는 반올림하면 기준과 같아 보일 수 있어 내림한다 */
+export const showEq = c => c.minShort > 0 ? Math.floor(c.hourlyEq + 1e-6) : c.hourlyEq;
 const N = n => Math.round(n).toLocaleString('ko-KR'), fine = n => n >= 1e8 ? N(n / 1e8) + '억 원' : N(n / 1e4) + '만 원';
 export function risk(s, c) {
   const R = c.rules, p = k => R.read('penalties.' + k), list = [], min = { ok: true, required: c.required, hourlyEq: c.hourlyEq, short: 0, probation: probationOk(s) }, add = (id, sev, title, law, cap, more, fix) => list.push({ id, sev, title, law, cap, more, fix });
   const mw = p('minimum_wage'), pay = p('unpaid_wage_or_premium'), std = p('dismissal_notice_annual_leave_weekly_holiday'), jail = x => `${x.prison_years}년 이하 징역 또는 ${fine(x.fine)} 이하 벌금`;
   if (c.monthlyWage > 0 && c.minShort > 0) {
     min.ok = false; min.short = c.minShort;
-    add('min', 'bad', `최저임금보다 적습니다. 시급으로 ${N(c.hourlyEq)}원이고 기준은 ${N(c.required)}원입니다`, `최저임금법 제6조, 제28조. ${jail(mw)}이며 두 가지를 함께 받을 수도 있습니다.`, mw.fine, `한 달에 약 ${N(c.minShort)}원이 모자랍니다.`, `시급을 ${N(c.required)}원 이상으로 올리고 그동안 모자랐던 금액을 정산하세요. 계약서와 임금명세서도 함께 고치세요.`);
+    add('min', 'bad', `최저임금보다 적습니다. 시급으로 ${N(showEq(c))}원이고 기준은 ${N(c.required)}원입니다`, `최저임금법 제6조, 제28조. ${jail(mw)}이며 두 가지를 함께 받을 수도 있습니다.`, mw.fine, `한 달에 약 ${N(c.minShort)}원이 모자랍니다.`, `시급을 ${N(c.required)}원 이상으로 올리고 그동안 모자랐던 금액을 정산하세요. 계약서와 임금명세서도 함께 고치세요.`);
   }
   if (s.r_probation === 'yes' && !probationOk(s)) add('probation', 'bad', '수습 감액 조건에 맞지 않습니다', `최저임금법 제5조제2항, 시행령 제3조. 1년 이상으로 계약하고, 단순노무직이 아니며, 수습을 시작한 지 3개월 안일 때만 최저임금의 90%(${N(R.probationMin)}원)까지 줄일 수 있습니다.`, 0, `조건에 맞지 않으면 시급 ${N(R.min)}원 이상을 주어야 합니다.`, `세 조건 가운데 하나라도 맞지 않으면 ${N(R.min)}원으로 정산하세요.`);
   if (s.r_contractWritten === 'no' || s.r_contractDelivered === 'no' || s.r_contractItems === 'no') {
@@ -136,7 +141,8 @@ export function risk(s, c) {
   }
   if (c.weekly >= R.read('labor_standards.weekly_holiday_min_hours') && s.r_holidayPay === 'no') add('holiday', 'bad', `주휴수당을 주지 않고 있습니다. 약속한 시간이 주 ${c.weekly}시간입니다`, `근로기준법 제55조, 제43조, 제107조(2026년 10월 8일 시행). ${jail(pay)}이고 늦게 준 임금에는 연 ${R.read('labor_standards.late_interest') * 100}%의 이자가 붙습니다(제37조).`, pay.fine, `한 달에 약 ${N(c.holidayPay)}원이 빠진 것으로 보입니다.`, `주 15시간 이상 일하기로 하고 그 주에 모두 나온 직원에게는 주휴수당을 주세요. 이 계산에서는 한 달에 ${N(c.holidayPay)}원입니다.`);
   if (s.r_payslip === 'no') { const a = p('payslip_not_given_by_count'); add('payslip', 'warn', '임금명세서를 주지 않고 있습니다', `근로기준법 제48조제2항, 제116조. ${fine(p('payslip_max').administrative_fine)} 이하 과태료이며 5인 미만 사업장도 해당합니다.`, p('payslip_max').administrative_fine, `주지 않았을 때 실제 부과 기준은 1차 ${fine(a[0])}, 2차 ${fine(a[1])}, 3차부터 ${fine(a[2])}입니다.`, '월급날마다 임금 항목, 계산 방법, 뺀 금액을 적은 명세서를 종이나 전자문서로 주세요.'); }
-  if (c.five && s.r_annualLeave === 'no') add('leave', 'bad', '연차휴가를 주지 않고 있습니다', `근로기준법 제60조, 제110조. ${jail(std)}입니다.`, std.fine, '상시 근로자 5인 이상 사업장에 적용됩니다.', '일한 지 1년이 안 되면 한 달을 모두 나올 때마다 1일, 1년이 넘으면 15일 이상을 주세요. 쓰지 못한 휴가는 수당으로 정산합니다.');
+  // 주 15시간 미만은 연차휴가(제60조)를 적용하지 않는다. 근로기준법 제18조제3항
+  if (c.leave && s.r_annualLeave === 'no') add('leave', 'bad', '연차휴가를 주지 않고 있습니다', `근로기준법 제18조제3항, 제60조, 제110조. ${jail(std)}입니다.`, std.fine, '상시 근로자 5인 이상 사업장에서 주 15시간 이상 일하는 직원에게 적용됩니다.', '일한 지 1년이 안 되면 한 달을 모두 나올 때마다 1일, 1년이 넘으면 15일 이상을 주세요. 쓰지 못한 휴가는 수당으로 정산합니다.');
   if (c.five && s.r_premium === 'no') add('premium', 'bad', '연장·야간·휴일 가산수당을 주지 않고 있습니다', `근로기준법 제56조, 제107조(2026년 10월 8일 시행). ${jail(pay)}입니다.`, pay.fine, '상시 근로자 5인 이상 사업장에 적용됩니다.', '연장근로와 밤 10시부터 아침 6시까지의 근로에는 50%를 더 주세요. 휴일근로는 8시간까지 50%, 넘는 시간은 100%를 더 줍니다. 연장과 야간이 겹치면 둘 다 더합니다.');
   if (s.r_dismissal === 'no') add('dismiss', 'warn', '해고를 30일 전에 알리지 않았습니다', `근로기준법 제26조, 제110조. ${jail(std)}입니다. 5인 미만 사업장에도 적용됩니다.`, std.fine, '계속 일한 기간이 3개월이 안 되는 경우 등은 예외입니다.', '해고하기 30일 전에 알리거나, 30일분 이상의 통상임금을 해고예고수당으로 주세요.');
   return { list, exposure: list.reduce((a, f) => a + f.cap, 0), min };

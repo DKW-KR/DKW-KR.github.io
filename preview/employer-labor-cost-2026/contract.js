@@ -1,5 +1,5 @@
 // 근로계약서와 교부확인서의 내용을 만든다. 화면 그리기는 app.js, 글자만 뽑기는 plain() 이 한다.
-import { rules, DAY } from './calc.js';
+import { rules, shortOf, DAY } from './calc.js';
 const N = n => Math.round(n).toLocaleString('ko-KR');
 export const koDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? `${+p[0]}년 ${+p[1]}월 ${+p[2]}일` : '____년 __월 __일'; };
 const clock = t => t ? `${t.slice(0, 2)}시 ${t.slice(3)}분` : '____시 ____분';
@@ -12,7 +12,7 @@ const oneYear = (a, b) => { const s = new Date(a), e = new Date(b); if (Number.i
 /** 계약서를 쓰기 전에 살펴볼 점. 최저임금은 계약 기간에 걸친 해마다 본다 */
 export function review(s, x, c) {
   const out = [], y0 = +String(s.c_start).slice(0, 4), y1 = s.c_empType === 'regular' ? Math.max(y0, 2027) : +String(s.c_end).slice(0, 4), max = Math.max(...s.days);
-  if (c.weekly > 0) for (const y of [2026, 2027]) if (y0 && y1 && y >= y0 && y <= y1) { const min = rules(y).min; if (c.hourlyEq + .5 < min) { out.push({ id: 'min', year: y, min, b: `${y}년 최저임금 ${N(min)}원보다 적은 계약입니다`, t: `시급으로 바꾸면 ${N(c.hourlyEq)}원입니다. 최저임금보다 적게 정할 수 없으니 임금을 먼저 고치세요.` }); break; } if (s.payType === 'hourly' && s.hourly < min) { out.push({ id: 'near', year: y, min, b: `시급만 보면 ${y}년 최저임금 ${N(min)}원보다 적습니다`, t: '매달 현금으로 주는 식대와 수당을 더해 기준을 넘는 계약입니다. 식사를 음식으로 주면 더할 수 없으니 시급을 올리는 편이 안전합니다.' }); break; } }
+  if (c.weekly > 0) for (const y of [2026, 2027]) if (y0 && y1 && y >= y0 && y <= y1) { const min = rules(y).min; if (c.minHours > 0 && shortOf(c.hourlyEq, c.minHours, min) > 0) { out.push({ id: 'min', year: y, min, b: `${y}년 최저임금 ${N(min)}원보다 적은 계약입니다`, t: `시급으로 바꾸면 ${N(Math.floor(c.hourlyEq + 1e-6))}원입니다. 최저임금보다 적게 정할 수 없으니 임금을 먼저 고치세요.` }); break; } if (s.payType === 'hourly' && s.hourly < min) { out.push({ id: 'near', year: y, min, b: `시급만 보면 ${y}년 최저임금 ${N(min)}원보다 적습니다`, t: '매달 현금으로 주는 식대와 수당을 더해 기준을 넘는 계약입니다. 식사를 음식으로 주면 더할 수 없으니 시급을 올리는 편이 안전합니다.' }); break; } }
   const need = breakNeed(max); if (need > s.c_breakMin) out.push({ id: 'break', b: `휴게시간이 ${need}분 이상이어야 합니다`, t: `하루 ${max}시간 일하는 날이 있습니다. 4시간이면 30분, 8시간이면 1시간 이상을 일하는 도중에 주어야 합니다. 2026년 12월 10일부터 4시간만 일하는 날은 직원이 분명하게 요청하면 예외로 할 수 있습니다.` });
   if (x.otClause === 'no' && (x.ot > 0 || c.overWeek > 0 || x.holDays > 0 || x.night > 0)) out.push({ id: 'ot', b: '초과근로 조항을 넣는 편이 좋습니다', t: '약속한 시간을 넘겨 일하는 때가 있다고 적으셨습니다. 단시간 직원에게 초과근로를 맡기려면 그 내용과 가산임금률을 계약서나 취업규칙에 적어야 합니다.' });
   if (!x.start && !x.starts.some(Boolean)) out.push({ id: 'time', b: '시작 시각과 끝나는 시각이 비어 있습니다', t: '왼쪽에서 시작 시각을 적으면 끝나는 시각까지 채워 드립니다. 비워 두면 인쇄한 뒤 손으로 적을 수 있습니다.' });
